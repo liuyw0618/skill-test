@@ -1,6 +1,7 @@
 ---
 name: source-verification
 description: Check that every reference in a bibliography really exists and is cited correctly, by looking each one up in public DOI registries (doi.org, Crossref) and flagging fabricated DOIs, wrong titles, authors or years, and retracted papers. Use this whenever a researcher wants to check, audit, verify or sanity-check references, citations, a .bib file, a reference list or a "References" section; asks whether a citation is real, hallucinated or made up; is about to submit a manuscript, thesis or revision; or has a reference list drafted or cleaned up with AI help. Use it even if the user only says "can you look over my references".
+license: MIT
 ---
 
 # Source verification

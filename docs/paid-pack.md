@@ -1,9 +1,11 @@
 # Paid pack definition (pre-sale)
 
-- Status: draft for Muse's review. **Price, delivery date, refund terms,
-  payment method and contact method require Martin's explicit approval
-  (Day 4) before anything is published or sold.** Values marked
-  "Proposed" are not approved.
+- Status: reviewed by Muse (conditional pass, 2026-12-20). Martin has
+  approved the delivery date, the refund terms (section 4) and the licences
+  (section 5). **Price confirmation, payment provider, delivery method and
+  contact method still require Martin's explicit approval (Day 4), and
+  nothing is published or sold before then.** Values marked "Proposed" are
+  not approved.
 - Owner of this document: Claude. The landing page (Codex) must state the
   terms below without adding to them.
 
@@ -14,9 +16,9 @@
 | Name | Research and Mathematical Modelling Skills Pack, v1.0 |
 | Price | US$9.90, one-time payment. No subscription. |
 | What is sold now | A pre-order. Nothing except the free Skill exists in finished form at the time of payment. |
-| Delivery date | Proposed: on or before **2027-01-22**. |
+| Delivery date | On or before **2027-01-22** (approved by Martin). |
 | Delivery method | Proposed: a download link (zip file) sent to the email address given at checkout. |
-| Refunds | See section 4. Summary: full refund on request until 14 days after delivery; automatic full refund if the pack is cancelled or late. |
+| Refunds | See section 4 (approved by Martin). Summary: full refund on request until 14 days after delivery; automatic full refund if the pack is cancelled or late. |
 | Who it is for | Researchers who write in LaTeX and run MATLAB or Python simulations, using an AI agent that supports Skills. |
 
 ## 2. Contents
@@ -61,7 +63,7 @@ Not included:
   templates only).
 - Internet access to `doi.org` and `api.crossref.org` for S5.
 
-## 4. Refund terms (proposed)
+## 4. Refund terms (approved by Martin, 2026-12-20)
 
 1. **Before delivery:** full refund on request, for any reason.
 2. **After delivery:** full refund on request within 14 days of the delivery
@@ -80,9 +82,9 @@ Not included:
    processing fees. (Martin to confirm whether the chosen processor returns
    fees.)
 
-## 5. Licence (proposed, Martin to decide)
+## 5. Licence (approved by Martin, 2026-12-20)
 
-- Free Skill: MIT licence.
+- Free Skill: MIT licence ([`LICENSE`](../skills/source-verification/LICENSE)).
 - Paid pack: use in your own research, teaching and study, on any number of
   your own devices. No redistribution or resale of the pack files.
 
@@ -106,13 +108,13 @@ These are acceptance criteria for the landing page (tests P-01 to P-08 in
 8. Not go live, and not connect a real payment provider, before Martin's
    written approval.
 
-## 7. Decisions needed from Martin
+## 7. Decisions from Martin
 
-| # | Decision | Proposed |
-|---|---|---|
-| M1 | Confirm price | US$9.90 one-time |
-| M2 | Delivery date | On or before 2027-01-22 (four weeks after the planned Day 5 pre-sale on 2026-12-24, leaving time for the graduation paper) |
-| M3 | Refund terms | Section 4 as written |
-| M4 | Payment provider and delivery method | Martin's choice; must support refunds and a download link |
-| M5 | Contact method for sign-ups | Martin's choice; only an email address is needed |
-| M6 | Licences | Section 5 as written |
+| # | Decision | Value | Status |
+|---|---|---|---|
+| M1 | Confirm price | Proposed: US$9.90 one-time | Open (Day 4) |
+| M2 | Delivery date | On or before 2027-01-22 | Approved 2026-12-20 |
+| M3 | Refund terms | Section 4 as written | Approved 2026-12-20 |
+| M4 | Payment provider and delivery method | Martin's choice; must support refunds and a download link | Open (Day 4) |
+| M5 | Contact method for sign-ups | Martin's choice; only an email address is needed | Open (Day 4) |
+| M6 | Licences | Section 5 as written | Approved 2026-12-20 |

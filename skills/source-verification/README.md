@@ -13,6 +13,7 @@ installation and reproducing the example.
 | Path | Purpose |
 |---|---|
 | `SKILL.md` | Instructions the agent follows. |
+| `LICENSE` | MIT licence for this Skill. |
 | `scripts/verify_refs.py` | Deterministic checker. Python 3.8+, standard library only. |
 | `examples/demo.bib` | Demonstration input: 4 correct real references, 4 altered or invented ones. |
 | `examples/demo-report.md` | Real output of a live run on 2026-12-20. |
@@ -64,6 +65,11 @@ Expected statuses for the live run: 3 VERIFIED (one of them flagged as
 retracted), 1 MATCHED, 2 MISMATCH, 1 DOI_NOT_FOUND, 1 NOT_FOUND. A live run
 can differ from the committed report if a registry record changes later; the
 date of each run is printed in the report.
+
+## Licence
+
+MIT; see [`LICENSE`](LICENSE). This licence covers this free Skill only,
+not the paid pack.
 
 ## Privacy
 

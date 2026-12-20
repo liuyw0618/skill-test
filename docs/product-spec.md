@@ -1,6 +1,6 @@
 # Product specification: Research and Mathematical Modelling Skills Pack
 
-- Status: draft v0.1 for Muse's review. Martin has final authority.
+- Status: v0.1, reviewed by Muse (conditional pass, 2026-12-20). Martin has final authority.
 - Owner of this document: Claude (product definition, Skill quality, integrity boundaries).
 - Related: [`paid-pack.md`](paid-pack.md), [`academic-integrity.md`](academic-integrity.md), [`acceptance-tests.md`](acceptance-tests.md).
 
@@ -292,8 +292,9 @@ classify, bounded follow-up, report.
 | F5.6 | Verified is read as "supports the claim". | Every report says that verification covers metadata only. |
 | F5.7 | Overly strict matching rejects correct citations (subtitles, accents, LaTeX). | Normalisation rules, subtitle tolerance and any-date year matching; covered by unit tests. |
 
-**Acceptance tests.** SV-01 to SV-12. Automated tests SV-01 to SV-08 pass
-as of this pull request.
+**Acceptance tests.** SV-01 to SV-13. As of 2026-12-20, the automated tests
+SV-01 to SV-08 and the live run SV-09 pass; the agent-level tests SV-10 to
+SV-13 have not been run.
 
 ## 4. Choice of the free Skill
 
@@ -308,7 +309,7 @@ Criteria, scored 1 (weak) to 3 (strong):
 | Can be finished to a publishable standard by Day 2 | 1 | 2 | 1 | 1 | 3 |
 | **Total** | 8 | 12 | 10 | 7 | **15** |
 
-**Decision proposed to Muse: S5 source verification is the free Skill.**
+**Decision (confirmed by Muse, 2026-12-20): S5 source verification is the free Skill.**
 It is built and tested in this pull request at
 [`skills/source-verification/`](../skills/source-verification/).
 
@@ -356,14 +357,18 @@ a next step. Requests to add them during the seven days are declined.
     deferred: it requires reading full texts, which raises copyright and
     accuracy questions that the experiment cannot answer in seven days.
 
-## 6. Decisions needed
+## 6. Decisions
 
-| # | Decision | Proposed | Who |
-|---|---|---|---|
-| D1 | Free Skill | S5 source verification; fallback S2 | Muse |
-| D2 | Licence for the free Skill | MIT (permissive, encourages sharing) | Martin |
-| D3 | Licence for the paid pack | Personal and research use; no redistribution | Martin |
-| D4 | Delivery date, refund terms, price confirmation | See [`paid-pack.md`](paid-pack.md) | Martin (Day 4) |
-| D5 | Whether S5 being free undermines the paid pack | Keep S5 free unless Gemini's research shows strong free alternatives; then swap to S2 | Muse, after Gemini's `research/competitors.md` |
-| D6 | Location of the demo: inside the Skill folder (current) or top-level `examples/` | Keep it inside the Skill so the installed folder is self-contained; Codex may link or copy it to `examples/` | Muse with Codex |
-| D7 | Whether Codex wires `skills/source-verification/tests` into `tests/` and CI | Yes; tests are offline and run in under one second | Codex |
+Decisions recorded on 2026-12-20 from Muse's review of pull request #1,
+including Martin's approvals relayed by Muse.
+
+| # | Decision | Outcome | Who | Status |
+|---|---|---|---|---|
+| D1 | Free Skill | S5 source verification | Muse | Decided |
+| D2 | Licence for the free Skill | MIT ([`LICENSE`](../skills/source-verification/LICENSE)) | Martin | Approved |
+| D3 | Licence for the paid pack | Personal and research use; no redistribution | Martin | Approved |
+| D4 | Delivery date and refund terms | On or before 2027-01-22; refund terms in [`paid-pack.md`](paid-pack.md) section 4 | Martin | Approved |
+| D4a | Price, payment provider, delivery method, contact method | See [`paid-pack.md`](paid-pack.md) section 7 | Martin (Day 4) | Open |
+| D5 | Whether S5 being free undermines the paid pack | Keep S5 free pending Gemini's `research/competitors.md`; fallback S2 | Muse | Provisional |
+| D6 | Location of the demo | Inside the Skill folder, so the installed folder is self-contained | Muse | Decided |
+| D7 | Whether Codex wires `skills/source-verification/tests` into `tests/` and CI | Proposed: yes; tests are offline and run in under one second | Codex | Open |

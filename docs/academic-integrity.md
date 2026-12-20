@@ -1,6 +1,6 @@
 # Academic-integrity boundaries
 
-- Status: draft for Muse's review. Binding on all Skills, documentation,
+- Status: reviewed by Muse (conditional pass, 2026-12-20). Binding on all Skills, documentation,
   landing-page copy and launch posts in this repository once approved.
 - Owner of this document: Claude.
 - An integrity violation in a Skill is a release blocker, not a minor bug.

@@ -1,9 +1,11 @@
 # Acceptance tests
 
-- Status: draft for Muse's review.
+- Status: reviewed by Muse (conditional pass, 2026-12-20).
 - Owner of this document: Claude. Codex owns the test harness in `tests/`
   and may automate any test here; the criteria themselves change only
   through review.
+- Pipes inside table cells are written `\|` so the tables render; copy
+  commands from the rendered page, or remove the backslashes.
 - Every claim made in documentation or on the landing page must map to a
   test in this file that passes (see [`academic-integrity.md`](academic-integrity.md), section 5).
 
@@ -19,7 +21,7 @@ installed and grade the transcript against the criteria), `manual`
 |---|---|---|---|---|
 | R-01 | auto | No Chinese text in the repository. Run `LC_ALL=C.UTF-8 grep -rnP '[\x{3000}-\x{303F}\x{3400}-\x{4DBF}\x{4E00}-\x{9FFF}\x{FF00}-\x{FFEF}]' --exclude-dir=.git .` | No output. | PASS for files in this PR (2026-12-20) |
 | R-02 | manual | A person who has not seen the project installs the free Skill using only the repository documentation and reproduces the demo. | Report identical to `examples/demo-report.md` (offline replay) within 15 minutes, with no help. | NOT RUN |
-| R-03 | auto | Forbidden marketing wording. Run `grep -rniE 'guarantee|get accepted|publish faster|undetectable|bypass|pass ai detection|humani[sz]e|write your paper|100% accurate' landing/ launch/ README.md` | No match, except in text that states the prohibition. | NOT RUN (files not yet present) |
+| R-03 | auto | Forbidden marketing wording. Run `grep -rniE 'guarantee\|get accepted\|publish faster\|undetectable\|bypass\|pass ai detection\|humani[sz]e\|write your paper\|100% accurate' landing/ launch/ README.md` | No match, except in text that states the prohibition. | NOT RUN (files not yet present) |
 | R-04 | manual | Every number on the landing page and in launch posts has a source link or a reproducible measurement in the repository. | Zero unsourced numbers. | NOT RUN |
 | R-05 | manual | Demonstration inputs are public or approved in writing; constructed inputs are labelled. | All demo files carry a provenance note. | PASS for `skills/source-verification/examples/demo.bib` (2026-12-20) |
 
