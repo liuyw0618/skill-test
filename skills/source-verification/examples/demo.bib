@@ -1,0 +1,95 @@
+% Demonstration input for the source-verification Skill.
+%
+% Entries 1-4 cite real, published works exactly as they appear in the
+% DOI registries. Entries 5-8 were deliberately altered or invented for this
+% test, each reproducing a common error seen in AI-drafted bibliographies.
+% The comment above each entry states what was changed. The expected and
+% actual results are in examples/demo-report.md.
+
+% 1. Real work, correct metadata, DOI given.
+@inproceedings{he2016resnet,
+  author    = {He, Kaiming and Zhang, Xiangyu and Ren, Shaoqing and Sun, Jian},
+  title     = {Deep Residual Learning for Image Recognition},
+  booktitle = {2016 IEEE Conference on Computer Vision and Pattern Recognition (CVPR)},
+  year      = {2016},
+  pages     = {770--778},
+  doi       = {10.1109/CVPR.2016.90}
+}
+
+% 2. Real work, correct metadata, NO DOI given (must be found by search).
+@article{hochreiter1997lstm,
+  author  = {Hochreiter, Sepp and Schmidhuber, J{\"u}rgen},
+  title   = {Long Short-Term Memory},
+  journal = {Neural Computation},
+  year    = {1997},
+  volume  = {9},
+  number  = {8},
+  pages   = {1735--1780}
+}
+
+% 3. Real work, correct metadata, DOI given. The paper was later retracted.
+@article{wakefield1998,
+  author  = {Wakefield, A. J. and Murch, S. H. and Anthony, A. and others},
+  title   = {Ileal-lymphoid-nodular hyperplasia, non-specific colitis, and pervasive developmental disorder in children},
+  journal = {The Lancet},
+  year    = {1998},
+  volume  = {351},
+  number  = {9103},
+  pages   = {637--641},
+  doi     = {10.1016/S0140-6736(97)11096-0}
+}
+
+% 4. Real work, correct metadata, DOI given as a URL.
+@article{shannon1948,
+  author  = {Shannon, C. E.},
+  title   = {A Mathematical Theory of Communication},
+  journal = {Bell System Technical Journal},
+  year    = {1948},
+  volume  = {27},
+  number  = {3},
+  pages   = {379--423},
+  url     = {https://doi.org/10.1002/j.1538-7305.1948.tb01338.x}
+}
+
+% 5. ALTERED: real DOI (LeCun, Bengio & Hinton, "Deep learning", Nature 2015)
+%    attached to a different title and first author.
+@article{hinton2015speech,
+  author  = {Hinton, Geoffrey and Deng, Li and Yu, Dong},
+  title   = {Deep Belief Networks for Large-Vocabulary Speech Recognition},
+  journal = {Nature},
+  year    = {2015},
+  volume  = {521},
+  pages   = {436--444},
+  doi     = {10.1038/nature14539}
+}
+
+% 6. ALTERED: real work (entry 4) cited with the wrong year.
+@article{shannon1949wrongyear,
+  author  = {Shannon, C. E.},
+  title   = {A Mathematical Theory of Communication},
+  journal = {Bell System Technical Journal},
+  year    = {1949},
+  doi     = {10.1002/j.1538-7305.1948.tb01338.x}
+}
+
+% 7. INVENTED: well-formed DOI with a real publisher prefix (Elsevier, 10.1016)
+%    and a plausible suffix that was never registered.
+@article{li2021fractional,
+  author  = {Li, Wei and Chen, Hao},
+  title   = {A Spectral Galerkin Method for Fractional Reaction-Diffusion Systems on Irregular Domains},
+  journal = {Journal of Computational Physics},
+  year    = {2021},
+  volume  = {428},
+  doi     = {10.1016/j.jcp.2021.999999}
+}
+
+% 8. INVENTED: plausible title, authors and venue, no DOI.
+@article{zhang2019adaptive,
+  author  = {Zhang, Wei and Morrison, Kathleen and Okafor, Chinedu},
+  title   = {Adaptive Multiscale Surrogate Models for Stochastic Epidemic Simulation on Heterogeneous Contact Networks},
+  journal = {SIAM Journal on Applied Mathematics},
+  year    = {2019},
+  volume  = {79},
+  number  = {4},
+  pages   = {1502--1527}
+}
