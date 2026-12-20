@@ -1,0 +1,1669 @@
+{
+ "recorded_at": "2026-12-20T10:32:52Z",
+ "responses": {
+  "https://api.crossref.org/works/10.1002/j.1538-7305.1948.tb01338.x": {
+   "body": {
+    "message": {
+     "DOI": "10.1002/j.1538-7305.1948.tb01338.x",
+     "ISSN": [
+      "0005-8580"
+     ],
+     "URL": "https://doi.org/10.1002/j.1538-7305.1948.tb01338.x",
+     "author": [
+      {
+       "affiliation": [],
+       "family": "Shannon",
+       "given": "C. E.",
+       "role": [
+        {
+         "role": "author",
+         "vocabulary": "crossref"
+        }
+       ],
+       "sequence": "first"
+      }
+     ],
+     "container-title": [
+      "Bell System Technical Journal"
+     ],
+     "created": {
+      "date-parts": [
+       [
+        2013,
+        7,
+        29
+       ]
+      ],
+      "date-time": "2013-07-29T11:25:06Z",
+      "timestamp": 1375097106000
+     },
+     "is-referenced-by-count": 57537,
+     "issn-type": [
+      {
+       "type": "print",
+       "value": "0005-8580"
+      }
+     ],
+     "issue": "3",
+     "issued": {
+      "date-parts": [
+       [
+        1948,
+        7
+       ]
+      ]
+     },
+     "journal-issue": {
+      "issue": "3",
+      "published-print": {
+       "date-parts": [
+        [
+         1948,
+         7
+        ]
+       ]
+      }
+     },
+     "language": "en",
+     "member": "263",
+     "original-title": [],
+     "page": "379-423",
+     "prefix": "10.1109",
+     "published": {
+      "date-parts": [
+       [
+        1948,
+        7
+       ]
+      ]
+     },
+     "published-online": {
+      "date-parts": [
+       [
+        2013,
+        7,
+        29
+       ]
+      ]
+     },
+     "published-print": {
+      "date-parts": [
+       [
+        1948,
+        7
+       ]
+      ]
+     },
+     "publisher": "Institute of Electrical and Electronics Engineers (IEEE)",
+     "reference-count": 0,
+     "references-count": 0,
+     "relation": {},
+     "score": 1,
+     "short-container-title": [],
+     "short-title": [],
+     "source": "Crossref",
+     "subject": [],
+     "subtitle": [],
+     "title": [
+      "A Mathematical Theory of Communication"
+     ],
+     "type": "journal-article",
+     "volume": "27"
+    },
+    "message-type": "work",
+    "message-version": "1.0.0",
+    "status": "ok"
+   },
+   "status": 200
+  },
+  "https://api.crossref.org/works/10.1016/S0140-6736%2897%2911096-0": {
+   "body": {
+    "message": {
+     "DOI": "10.1016/s0140-6736(97)11096-0",
+     "ISSN": [
+      "0140-6736"
+     ],
+     "URL": "https://doi.org/10.1016/s0140-6736(97)11096-0",
+     "alternative-id": [
+      "S0140673697110960"
+     ],
+     "author": [
+      {
+       "affiliation": [],
+       "family": "Wakefield",
+       "given": "AJ",
+       "role": [
+        {
+         "role": "author",
+         "vocabulary": "crossref"
+        }
+       ],
+       "sequence": "first"
+      },
+      {
+       "affiliation": [],
+       "family": "Murch",
+       "given": "SH",
+       "role": [
+        {
+         "role": "author",
+         "vocabulary": "crossref"
+        }
+       ],
+       "sequence": "additional"
+      },
+      {
+       "affiliation": [],
+       "family": "Anthony",
+       "given": "A",
+       "role": [
+        {
+         "role": "author",
+         "vocabulary": "crossref"
+        }
+       ],
+       "sequence": "additional"
+      },
+      {
+       "affiliation": [],
+       "family": "Linnell",
+       "given": "J",
+       "role": [
+        {
+         "role": "author",
+         "vocabulary": "crossref"
+        }
+       ],
+       "sequence": "additional"
+      },
+      {
+       "affiliation": [],
+       "family": "Casson",
+       "given": "DM",
+       "role": [
+        {
+         "role": "author",
+         "vocabulary": "crossref"
+        }
+       ],
+       "sequence": "additional"
+      },
+      {
+       "affiliation": [],
+       "family": "Malik",
+       "given": "M",
+       "role": [
+        {
+         "role": "author",
+         "vocabulary": "crossref"
+        }
+       ],
+       "sequence": "additional"
+      },
+      {
+       "affiliation": [],
+       "family": "Berelowitz",
+       "given": "M",
+       "role": [
+        {
+         "role": "author",
+         "vocabulary": "crossref"
+        }
+       ],
+       "sequence": "additional"
+      },
+      {
+       "affiliation": [],
+       "family": "Dhillon",
+       "given": "AP",
+       "role": [
+        {
+         "role": "author",
+         "vocabulary": "crossref"
+        }
+       ],
+       "sequence": "additional"
+      },
+      {
+       "affiliation": [],
+       "family": "Thomson",
+       "given": "MA",
+       "role": [
+        {
+         "role": "author",
+         "vocabulary": "crossref"
+        }
+       ],
+       "sequence": "additional"
+      },
+      {
+       "affiliation": [],
+       "family": "Harvey",
+       "given": "P",
+       "role": [
+        {
+         "role": "author",
+         "vocabulary": "crossref"
+        }
+       ],
+       "sequence": "additional"
+      },
+      {
+       "affiliation": [],
+       "family": "Valentine",
+       "given": "A",
+       "role": [
+        {
+         "role": "author",
+         "vocabulary": "crossref"
+        }
+       ],
+       "sequence": "additional"
+      },
+      {
+       "affiliation": [],
+       "family": "Davies",
+       "given": "SE",
+       "role": [
+        {
+         "role": "author",
+         "vocabulary": "crossref"
+        }
+       ],
+       "sequence": "additional"
+      },
+      {
+       "affiliation": [],
+       "family": "Walker-Smith",
+       "given": "JA",
+       "role": [
+        {
+         "role": "author",
+         "vocabulary": "crossref"
+        }
+       ],
+       "sequence": "additional"
+      }
+     ],
+     "container-title": [
+      "The Lancet"
+     ],
+     "created": {
+      "date-parts": [
+       [
+        2002,
+        7,
+        25
+       ]
+      ],
+      "date-time": "2002-07-25T12:19:56Z",
+      "timestamp": 1027599596000
+     },
+     "is-referenced-by-count": 2061,
+     "issn-type": [
+      {
+       "type": "print",
+       "value": "0140-6736"
+      }
+     ],
+     "issue": "9103",
+     "issued": {
+      "date-parts": [
+       [
+        1998,
+        2
+       ]
+      ]
+     },
+     "journal-issue": {
+      "issue": "9103",
+      "published-print": {
+       "date-parts": [
+        [
+         1998,
+         2
+        ]
+       ]
+      }
+     },
+     "language": "en",
+     "member": "78",
+     "original-title": [],
+     "page": "637-641",
+     "prefix": "10.1016",
+     "published": {
+      "date-parts": [
+       [
+        1998,
+        2
+       ]
+      ]
+     },
+     "published-print": {
+      "date-parts": [
+       [
+        1998,
+        2
+       ]
+      ]
+     },
+     "publisher": "Elsevier BV",
+     "reference-count": 26,
+     "references-count": 26,
+     "relation": {},
+     "score": 1,
+     "short-container-title": [
+      "The Lancet"
+     ],
+     "short-title": [],
+     "source": "Crossref",
+     "subject": [],
+     "subtitle": [],
+     "title": [
+      "RETRACTED: Ileal-lymphoid-nodular hyperplasia, non-specific colitis, and pervasive developmental disorder in children"
+     ],
+     "type": "journal-article",
+     "updated-by": [
+      {
+       "DOI": "10.1016/s0140-6736(04)15715-2",
+       "label": "Correction",
+       "record-id": "17269",
+       "source": "retraction-watch",
+       "type": "correction",
+       "updated": {
+        "date-parts": [
+         [
+          2004,
+          3,
+          6
+         ]
+        ],
+        "date-time": "2004-03-06T00:00:00Z",
+        "timestamp": 1078531200000
+       }
+      },
+      {
+       "DOI": "10.1016/s0140-6736(10)60175-4",
+       "label": "Retraction",
+       "record-id": "4036",
+       "source": "retraction-watch",
+       "type": "retraction",
+       "updated": {
+        "date-parts": [
+         [
+          2010,
+          2,
+          6
+         ]
+        ],
+        "date-time": "2010-02-06T00:00:00Z",
+        "timestamp": 1265414400000
+       }
+      }
+     ],
+     "volume": "351"
+    },
+    "message-type": "work",
+    "message-version": "1.0.0",
+    "status": "ok"
+   },
+   "status": 200
+  },
+  "https://api.crossref.org/works/10.1038/nature14539": {
+   "body": {
+    "message": {
+     "DOI": "10.1038/nature14539",
+     "ISSN": [
+      "0028-0836",
+      "1476-4687"
+     ],
+     "URL": "https://doi.org/10.1038/nature14539",
+     "alternative-id": [
+      "BFnature14539"
+     ],
+     "author": [
+      {
+       "affiliation": [],
+       "family": "LeCun",
+       "given": "Yann",
+       "role": [
+        {
+         "role": "author",
+         "vocabulary": "crossref"
+        }
+       ],
+       "sequence": "first"
+      },
+      {
+       "affiliation": [],
+       "family": "Bengio",
+       "given": "Yoshua",
+       "role": [
+        {
+         "role": "author",
+         "vocabulary": "crossref"
+        }
+       ],
+       "sequence": "additional"
+      },
+      {
+       "affiliation": [],
+       "family": "Hinton",
+       "given": "Geoffrey",
+       "role": [
+        {
+         "role": "author",
+         "vocabulary": "crossref"
+        }
+       ],
+       "sequence": "additional"
+      }
+     ],
+     "container-title": [
+      "Nature"
+     ],
+     "created": {
+      "date-parts": [
+       [
+        2015,
+        5,
+        26
+       ]
+      ],
+      "date-time": "2015-05-26T12:10:15Z",
+      "timestamp": 1432642215000
+     },
+     "is-referenced-by-count": 80628,
+     "issn-type": [
+      {
+       "type": "print",
+       "value": "0028-0836"
+      },
+      {
+       "type": "electronic",
+       "value": "1476-4687"
+      }
+     ],
+     "issue": "7553",
+     "issued": {
+      "date-parts": [
+       [
+        2015,
+        5,
+        27
+       ]
+      ]
+     },
+     "journal-issue": {
+      "issue": "7553",
+      "published-print": {
+       "date-parts": [
+        [
+         2015,
+         5,
+         28
+        ]
+       ]
+      }
+     },
+     "language": "en",
+     "member": "297",
+     "original-title": [],
+     "page": "436-444",
+     "prefix": "10.1038",
+     "published": {
+      "date-parts": [
+       [
+        2015,
+        5,
+        27
+       ]
+      ]
+     },
+     "published-online": {
+      "date-parts": [
+       [
+        2015,
+        5,
+        27
+       ]
+      ]
+     },
+     "published-print": {
+      "date-parts": [
+       [
+        2015,
+        5,
+        28
+       ]
+      ]
+     },
+     "publisher": "Springer Science and Business Media LLC",
+     "reference-count": 103,
+     "references-count": 103,
+     "relation": {
+      "has-review": [
+       {
+        "asserted-by": "object",
+        "id": "10.3410/f.725516248.793534414",
+        "id-type": "doi"
+       }
+      ]
+     },
+     "score": 1,
+     "short-container-title": [
+      "Nature"
+     ],
+     "short-title": [],
+     "source": "Crossref",
+     "subject": [],
+     "subtitle": [],
+     "title": [
+      "Deep learning"
+     ],
+     "type": "journal-article",
+     "update-policy": "https://doi.org/10.1007/springer_crossmark_policy",
+     "volume": "521"
+    },
+    "message-type": "work",
+    "message-version": "1.0.0",
+    "status": "ok"
+   },
+   "status": 200
+  },
+  "https://api.crossref.org/works/10.1109/CVPR.2016.90": {
+   "body": {
+    "message": {
+     "DOI": "10.1109/cvpr.2016.90",
+     "URL": "https://doi.org/10.1109/cvpr.2016.90",
+     "author": [
+      {
+       "affiliation": [],
+       "family": "He",
+       "given": "Kaiming",
+       "role": [
+        {
+         "role": "author",
+         "vocabulary": "crossref"
+        }
+       ],
+       "sequence": "first"
+      },
+      {
+       "affiliation": [],
+       "family": "Zhang",
+       "given": "Xiangyu",
+       "role": [
+        {
+         "role": "author",
+         "vocabulary": "crossref"
+        }
+       ],
+       "sequence": "additional"
+      },
+      {
+       "affiliation": [],
+       "family": "Ren",
+       "given": "Shaoqing",
+       "role": [
+        {
+         "role": "author",
+         "vocabulary": "crossref"
+        }
+       ],
+       "sequence": "additional"
+      },
+      {
+       "affiliation": [],
+       "family": "Sun",
+       "given": "Jian",
+       "role": [
+        {
+         "role": "author",
+         "vocabulary": "crossref"
+        }
+       ],
+       "sequence": "additional"
+      }
+     ],
+     "container-title": [
+      "2016 IEEE Conference on Computer Vision and Pattern Recognition (CVPR)"
+     ],
+     "created": {
+      "date-parts": [
+       [
+        2016,
+        12,
+        12
+       ]
+      ],
+      "date-time": "2016-12-12T20:38:49Z",
+      "timestamp": 1481575129000
+     },
+     "event": {
+      "end": {
+       "date-parts": [
+        [
+         2016,
+         6,
+         30
+        ]
+       ]
+      },
+      "location": "Las Vegas, NV, USA",
+      "name": "2016 IEEE Conference on Computer Vision and Pattern Recognition (CVPR)",
+      "start": {
+       "date-parts": [
+        [
+         2016,
+         6,
+         27
+        ]
+       ]
+      }
+     },
+     "is-referenced-by-count": 184231,
+     "issued": {
+      "date-parts": [
+       [
+        2016,
+        6
+       ]
+      ]
+     },
+     "member": "263",
+     "original-title": [],
+     "page": "770-778",
+     "prefix": "10.1109",
+     "published": {
+      "date-parts": [
+       [
+        2016,
+        6
+       ]
+      ]
+     },
+     "published-print": {
+      "date-parts": [
+       [
+        2016,
+        6
+       ]
+      ]
+     },
+     "publisher": "IEEE",
+     "reference-count": 49,
+     "references-count": 49,
+     "relation": {},
+     "score": 1,
+     "short-container-title": [],
+     "short-title": [],
+     "source": "Crossref",
+     "subject": [],
+     "subtitle": [],
+     "title": [
+      "Deep Residual Learning for Image Recognition"
+     ],
+     "type": "proceedings-article"
+    },
+    "message-type": "work",
+    "message-version": "1.0.0",
+    "status": "ok"
+   },
+   "status": 200
+  },
+  "https://api.crossref.org/works?query.bibliographic=Adaptive+Multiscale+Surrogate+Models+for+Stochastic+Epidemic+Simulation+on+Heterogeneous+Contact+Networks+zhang+2019&rows=5&select=DOI%2Ctitle%2Csubtitle%2Cauthor%2Cissued%2Cpublished-print%2Cpublished-online%2Ccontainer-title%2Ctype%2Cupdated-by": {
+   "body": {
+    "message": {
+     "facets": {},
+     "items": [
+      {
+       "DOI": "10.1137/25m1823623",
+       "author": [
+        {
+         "affiliation": [
+          {
+           "name": "Department of Computer Science, University of California, Santa Barbara, Santa Barbara, CA 93106 USA."
+          }
+         ],
+         "family": "Dendukuri",
+         "given": "Aditya",
+         "role": [
+          {
+           "role": "author",
+           "vocabulary": "crossref"
+          }
+         ],
+         "sequence": "first"
+        },
+        {
+         "ORCID": "https://orcid.org/0000-0003-2508-5605",
+         "affiliation": [
+          {
+           "name": "Department of Electrical and Computer Engineering, University of California, Santa Barbara, Santa Barbara, CA 93106 USA."
+          }
+         ],
+         "authenticated-orcid": true,
+         "family": "Chandrasekaran",
+         "given": "Shivkumar",
+         "role": [
+          {
+           "role": "author",
+           "vocabulary": "crossref"
+          }
+         ],
+         "sequence": "additional"
+        },
+        {
+         "affiliation": [
+          {
+           "name": "Department of Computer Science, University of California, Santa Barbara, Santa Barbara, CA 93106 USA."
+          }
+         ],
+         "family": "Petzold",
+         "given": "Linda",
+         "role": [
+          {
+           "role": "author",
+           "vocabulary": "crossref"
+          }
+         ],
+         "sequence": "additional"
+        }
+       ],
+       "container-title": [
+        "Multiscale Modeling &amp; Simulation"
+       ],
+       "issued": {
+        "date-parts": [
+         [
+          2026,
+          11,
+          4
+         ]
+        ]
+       },
+       "published-online": {
+        "date-parts": [
+         [
+          2026,
+          11,
+          4
+         ]
+        ]
+       },
+       "published-print": {
+        "date-parts": [
+         [
+          2026,
+          12,
+          31
+         ]
+        ]
+       },
+       "title": [
+        "Flux-Preserving Adaptive Finite State Projection for Multiscale Stochastic Reaction Networks"
+       ],
+       "type": "journal-article"
+      },
+      {
+       "DOI": "10.1016/j.mbs.2019.01.003",
+       "author": [
+        {
+         "affiliation": [],
+         "family": "Liu",
+         "given": "Xin",
+         "role": [
+          {
+           "role": "author",
+           "vocabulary": "crossref"
+          }
+         ],
+         "sequence": "first"
+        },
+        {
+         "affiliation": [],
+         "family": "Mubayi",
+         "given": "Anuj",
+         "role": [
+          {
+           "role": "author",
+           "vocabulary": "crossref"
+          }
+         ],
+         "sequence": "additional"
+        },
+        {
+         "affiliation": [],
+         "family": "Reinhold",
+         "given": "Dominik",
+         "role": [
+          {
+           "role": "author",
+           "vocabulary": "crossref"
+          }
+         ],
+         "sequence": "additional"
+        },
+        {
+         "affiliation": [],
+         "family": "Zhu",
+         "given": "Liu",
+         "role": [
+          {
+           "role": "author",
+           "vocabulary": "crossref"
+          }
+         ],
+         "sequence": "additional"
+        }
+       ],
+       "container-title": [
+        "Mathematical Biosciences"
+       ],
+       "issued": {
+        "date-parts": [
+         [
+          2019,
+          3
+         ]
+        ]
+       },
+       "published-print": {
+        "date-parts": [
+         [
+          2019,
+          3
+         ]
+        ]
+       },
+       "title": [
+        "Approximation methods for analyzing multiscale stochastic vector-borne epidemic models"
+       ],
+       "type": "journal-article"
+      },
+      {
+       "DOI": "10.1007/978-3-030-30900-8_1",
+       "author": [
+        {
+         "affiliation": [],
+         "family": "Britton",
+         "given": "Tom",
+         "role": [
+          {
+           "role": "author",
+           "vocabulary": "crossref"
+          }
+         ],
+         "sequence": "first"
+        },
+        {
+         "affiliation": [],
+         "family": "Pardoux",
+         "given": "Etienne",
+         "role": [
+          {
+           "role": "author",
+           "vocabulary": "crossref"
+          }
+         ],
+         "sequence": "additional"
+        }
+       ],
+       "container-title": [
+        "Lecture Notes in Mathematics",
+        "Stochastic Epidemic Models with Inference"
+       ],
+       "issued": {
+        "date-parts": [
+         [
+          2019
+         ]
+        ]
+       },
+       "published-online": {
+        "date-parts": [
+         [
+          2019,
+          12,
+          1
+         ]
+        ]
+       },
+       "published-print": {
+        "date-parts": [
+         [
+          2019
+         ]
+        ]
+       },
+       "title": [
+        "Chapter 1 Stochastic Epidemic Models"
+       ],
+       "type": "book-chapter"
+      },
+      {
+       "DOI": "10.15476/elte.2016.088",
+       "author": [
+        {
+         "affiliation": [],
+         "role": [
+          {
+           "role": "author",
+           "vocabulary": "crossref"
+          }
+         ],
+         "sequence": "additional"
+        },
+        {
+         "affiliation": [],
+         "family": "Szabó-Solticzky",
+         "given": "András",
+         "role": [
+          {
+           "role": "author",
+           "vocabulary": "crossref"
+          }
+         ],
+         "sequence": "first"
+        }
+       ],
+       "issued": {
+        "date-parts": [
+         [
+          null
+         ]
+        ]
+       },
+       "title": [
+        "Dynamic models of epidemic spread on adaptive networks"
+       ],
+       "type": "dissertation"
+      },
+      {
+       "DOI": "10.1016/j.jde.2018.07.054",
+       "author": [
+        {
+         "affiliation": [],
+         "family": "Zhang",
+         "given": "Xiaoguang",
+         "role": [
+          {
+           "role": "author",
+           "vocabulary": "crossref"
+          }
+         ],
+         "sequence": "first"
+        },
+        {
+         "ORCID": "https://orcid.org/0000-0002-7209-2296",
+         "affiliation": [],
+         "authenticated-orcid": false,
+         "family": "Shan",
+         "given": "Chunhua",
+         "role": [
+          {
+           "role": "author",
+           "vocabulary": "crossref"
+          }
+         ],
+         "sequence": "additional"
+        },
+        {
+         "affiliation": [],
+         "family": "Jin",
+         "given": "Zhen",
+         "role": [
+          {
+           "role": "author",
+           "vocabulary": "crossref"
+          }
+         ],
+         "sequence": "additional"
+        },
+        {
+         "affiliation": [],
+         "family": "Zhu",
+         "given": "Huaiping",
+         "role": [
+          {
+           "role": "author",
+           "vocabulary": "crossref"
+          }
+         ],
+         "sequence": "additional"
+        }
+       ],
+       "container-title": [
+        "Journal of Differential Equations"
+       ],
+       "issued": {
+        "date-parts": [
+         [
+          2019,
+          1
+         ]
+        ]
+       },
+       "published-print": {
+        "date-parts": [
+         [
+          2019,
+          1
+         ]
+        ]
+       },
+       "title": [
+        "Complex dynamics of epidemic models on adaptive networks"
+       ],
+       "type": "journal-article"
+      }
+     ],
+     "items-per-page": 5,
+     "query": {
+      "search-terms": null,
+      "start-index": 0
+     },
+     "total-results": 919946
+    },
+    "message-type": "work-list",
+    "message-version": "1.0.0",
+    "status": "ok"
+   },
+   "status": 200
+  },
+  "https://api.crossref.org/works?query.bibliographic=Long+Short-Term+Memory+hochreiter+1997&rows=5&select=DOI%2Ctitle%2Csubtitle%2Cauthor%2Cissued%2Cpublished-print%2Cpublished-online%2Ccontainer-title%2Ctype%2Cupdated-by": {
+   "body": {
+    "message": {
+     "facets": {},
+     "items": [
+      {
+       "DOI": "10.1162/neco.1997.9.8.1735",
+       "author": [
+        {
+         "affiliation": [
+          {
+           "name": "Fakultät für Informatik, Technische Universität München, 80290 München, Germany"
+          }
+         ],
+         "family": "Hochreiter",
+         "given": "Sepp",
+         "role": [
+          {
+           "role": "author",
+           "vocabulary": "crossref"
+          }
+         ],
+         "sequence": "first"
+        },
+        {
+         "affiliation": [
+          {
+           "name": "IDSIA, Corso Elvezia 36, 6900 Lugano, Switzerland"
+          }
+         ],
+         "family": "Schmidhuber",
+         "given": "Jürgen",
+         "role": [
+          {
+           "role": "author",
+           "vocabulary": "crossref"
+          }
+         ],
+         "sequence": "additional"
+        }
+       ],
+       "container-title": [
+        "Neural Computation"
+       ],
+       "issued": {
+        "date-parts": [
+         [
+          1997,
+          11,
+          1
+         ]
+        ]
+       },
+       "published-print": {
+        "date-parts": [
+         [
+          1997,
+          11,
+          1
+         ]
+        ]
+       },
+       "title": [
+        "Long Short-Term Memory"
+       ],
+       "type": "journal-article"
+      },
+      {
+       "DOI": "10.1007/s00506-021-00767-z",
+       "author": [
+        {
+         "affiliation": [],
+         "family": "Kratzert",
+         "given": "Frederik",
+         "role": [
+          {
+           "role": "author",
+           "vocabulary": "crossref"
+          }
+         ],
+         "sequence": "first"
+        },
+        {
+         "affiliation": [],
+         "family": "Gauch",
+         "given": "Martin",
+         "role": [
+          {
+           "role": "author",
+           "vocabulary": "crossref"
+          }
+         ],
+         "sequence": "additional"
+        },
+        {
+         "affiliation": [],
+         "family": "Nearing",
+         "given": "Grey",
+         "role": [
+          {
+           "role": "author",
+           "vocabulary": "crossref"
+          }
+         ],
+         "sequence": "additional"
+        },
+        {
+         "affiliation": [],
+         "family": "Hochreiter",
+         "given": "Sepp",
+         "role": [
+          {
+           "role": "author",
+           "vocabulary": "crossref"
+          }
+         ],
+         "sequence": "additional"
+        },
+        {
+         "affiliation": [],
+         "family": "Klotz",
+         "given": "Daniel",
+         "role": [
+          {
+           "role": "author",
+           "vocabulary": "crossref"
+          }
+         ],
+         "sequence": "additional"
+        }
+       ],
+       "container-title": [
+        "Österreichische Wasser- und Abfallwirtschaft"
+       ],
+       "issued": {
+        "date-parts": [
+         [
+          2021,
+          5,
+          17
+         ]
+        ]
+       },
+       "published-online": {
+        "date-parts": [
+         [
+          2021,
+          5,
+          17
+         ]
+        ]
+       },
+       "published-print": {
+        "date-parts": [
+         [
+          2021,
+          8
+         ]
+        ]
+       },
+       "title": [
+        "Niederschlags-Abfluss-Modellierung mit Long Short-Term Memory (LSTM)",
+        "Rainfall-Runoff modeling with Long Short-Term Memory Networks (LSTM)—an overview"
+       ],
+       "type": "journal-article"
+      },
+      {
+       "DOI": "10.3390/photonics8120535",
+       "author": [
+        {
+         "affiliation": [
+          {
+           "name": "ELLIS Unit Linz, LIT AI Lab, Institute for Machine Learning, Johannes Kepler University, 4040 Linz, Austria"
+          }
+         ],
+         "family": "Adler",
+         "given": "Thomas",
+         "role": [
+          {
+           "role": "author",
+           "vocabulary": "crossref"
+          }
+         ],
+         "sequence": "first"
+        },
+        {
+         "affiliation": [
+          {
+           "name": "Institute for Quantum Optics and Quantum Information, Austrian Academy of Sciences & Vienna Center for Quantum Science & Technology, University of Vienna, 1090 Vienna, Austria"
+          }
+         ],
+         "family": "Erhard",
+         "given": "Manuel",
+         "role": [
+          {
+           "role": "author",
+           "vocabulary": "crossref"
+          }
+         ],
+         "sequence": "additional"
+        },
+        {
+         "affiliation": [
+          {
+           "name": "Department of Chemistry, University of Toronto & Vector Institute for Artificial Intelligence, Toronto, ON M5G 1M1, Canada"
+          },
+          {
+           "name": "Department of Computer Science, University of Toronto & Vector Institute for Artificial Intelligence, Toronto, ON M5G 1M1, Canada"
+          }
+         ],
+         "family": "Krenn",
+         "given": "Mario",
+         "role": [
+          {
+           "role": "author",
+           "vocabulary": "crossref"
+          }
+         ],
+         "sequence": "additional"
+        },
+        {
+         "affiliation": [
+          {
+           "name": "ELLIS Unit Linz, LIT AI Lab, Institute for Machine Learning, Johannes Kepler University, 4040 Linz, Austria"
+          }
+         ],
+         "family": "Brandstetter",
+         "given": "Johannes",
+         "role": [
+          {
+           "role": "author",
+           "vocabulary": "crossref"
+          }
+         ],
+         "sequence": "additional"
+        },
+        {
+         "affiliation": [
+          {
+           "name": "ELLIS Unit Linz, LIT AI Lab, Institute for Machine Learning, Johannes Kepler University, 4040 Linz, Austria"
+          }
+         ],
+         "family": "Kofler",
+         "given": "Johannes",
+         "role": [
+          {
+           "role": "author",
+           "vocabulary": "crossref"
+          }
+         ],
+         "sequence": "additional"
+        },
+        {
+         "ORCID": "https://orcid.org/0000-0001-7449-2528",
+         "affiliation": [
+          {
+           "name": "ELLIS Unit Linz, LIT AI Lab, Institute for Machine Learning, Johannes Kepler University, 4040 Linz, Austria"
+          },
+          {
+           "name": "Institute of Advanced Research in Artificial Intelligence (IARAI), Landstraßer Hauptstraße 5, 1030 Vienna, Austria"
+          }
+         ],
+         "authenticated-orcid": false,
+         "family": "Hochreiter",
+         "given": "Sepp",
+         "role": [
+          {
+           "role": "author",
+           "vocabulary": "crossref"
+          }
+         ],
+         "sequence": "additional"
+        }
+       ],
+       "container-title": [
+        "Photonics"
+       ],
+       "issued": {
+        "date-parts": [
+         [
+          2021,
+          11,
+          26
+         ]
+        ]
+       },
+       "published-online": {
+        "date-parts": [
+         [
+          2021,
+          11,
+          26
+         ]
+        ]
+       },
+       "title": [
+        "Quantum Optical Experiments Modeled by Long Short-Term Memory"
+       ],
+       "type": "journal-article"
+      },
+      {
+       "DOI": "10.1016/s0306-9877(97)90082-7",
+       "author": [
+        {
+         "affiliation": [],
+         "family": "Wong",
+         "given": "C.W.",
+         "role": [
+          {
+           "role": "author",
+           "vocabulary": "crossref"
+          }
+         ],
+         "sequence": "first"
+        }
+       ],
+       "container-title": [
+        "Medical Hypotheses"
+       ],
+       "issued": {
+        "date-parts": [
+         [
+          1997,
+          11
+         ]
+        ]
+       },
+       "published-print": {
+        "date-parts": [
+         [
+          1997,
+          11
+         ]
+        ]
+       },
+       "title": [
+        "Two circuits to convert short-term memory into long-term memory"
+       ],
+       "type": "journal-article"
+      },
+      {
+       "DOI": "10.1037/e536982012-102",
+       "author": [
+        {
+         "affiliation": [],
+         "family": "Humphreys",
+         "given": "Michael S.",
+         "role": [
+          {
+           "role": "author",
+           "vocabulary": "crossref"
+          }
+         ],
+         "sequence": "first"
+        },
+        {
+         "affiliation": [],
+         "family": "An",
+         "given": "Gerald Teh",
+         "role": [
+          {
+           "role": "author",
+           "vocabulary": "crossref"
+          }
+         ],
+         "sequence": "additional"
+        }
+       ],
+       "container-title": [
+        "PsycEXTRA Dataset"
+       ],
+       "issued": {
+        "date-parts": [
+         [
+          1997
+         ]
+        ]
+       },
+       "published-print": {
+        "date-parts": [
+         [
+          1997
+         ]
+        ]
+       },
+       "subtitle": [
+        "(536982012-102)"
+       ],
+       "title": [
+        "Short-term memory is not an activated state of long-term memory"
+       ],
+       "type": "dataset"
+      }
+     ],
+     "items-per-page": 5,
+     "query": {
+      "search-terms": null,
+      "start-index": 0
+     },
+     "total-results": 4033834
+    },
+    "message-type": "work-list",
+    "message-version": "1.0.0",
+    "status": "ok"
+   },
+   "status": 200
+  },
+  "https://doi.org/api/handles/10.1002/j.1538-7305.1948.tb01338.x": {
+   "body": {
+    "handle": "10.1002/j.1538-7305.1948.tb01338.x",
+    "responseCode": 1,
+    "values": [
+     {
+      "data": {
+       "format": "string",
+       "value": "https://ieeexplore.ieee.org/document/6773024"
+      },
+      "index": 1,
+      "timestamp": "2020-10-14T14:25:04Z",
+      "ttl": 86400,
+      "type": "URL"
+     },
+     {
+      "data": {
+       "format": "string",
+       "value": "20130729112445284"
+      },
+      "index": 700050,
+      "timestamp": "2013-07-29T15:25:09Z",
+      "ttl": 86400,
+      "type": "700050"
+     },
+     {
+      "data": {
+       "format": "admin",
+       "value": {
+        "handle": "0.na/10.1109",
+        "index": 200,
+        "permissions": "111111110010"
+       }
+      },
+      "index": 100,
+      "timestamp": "2020-10-14T14:25:04Z",
+      "ttl": 86400,
+      "type": "HS_ADMIN"
+     }
+    ]
+   },
+   "status": 200
+  },
+  "https://doi.org/api/handles/10.1016/S0140-6736%2897%2911096-0": {
+   "body": {
+    "handle": "10.1016/S0140-6736(97)11096-0",
+    "responseCode": 1,
+    "values": [
+     {
+      "data": {
+       "format": "string",
+       "value": "https://linkinghub.elsevier.com/retrieve/pii/S0140673697110960"
+      },
+      "index": 1,
+      "timestamp": "2019-01-03T14:09:35Z",
+      "ttl": 86400,
+      "type": "URL"
+     },
+     {
+      "data": {
+       "format": "string",
+       "value": "20190501164221000"
+      },
+      "index": 700050,
+      "timestamp": "2019-05-01T16:43:20Z",
+      "ttl": 86400,
+      "type": "700050"
+     },
+     {
+      "data": {
+       "format": "admin",
+       "value": {
+        "handle": "0.na/10.1016",
+        "index": 200,
+        "permissions": "111111110010"
+       }
+      },
+      "index": 100,
+      "timestamp": "2014-02-21T18:53:43Z",
+      "ttl": 86400,
+      "type": "HS_ADMIN"
+     },
+     {
+      "data": {
+       "format": "string",
+       "value": "Link: <https://dul.usage.elsevier.com/doi/>; rel=dul"
+      },
+      "index": 1001,
+      "timestamp": "2019-05-01T16:43:20Z",
+      "ttl": 86400,
+      "type": "10320/headers"
+     }
+    ]
+   },
+   "status": 200
+  },
+  "https://doi.org/api/handles/10.1016/j.jcp.2021.999999": {
+   "body": null,
+   "status": 404
+  },
+  "https://doi.org/api/handles/10.1038/nature14539": {
+   "body": {
+    "handle": "10.1038/nature14539",
+    "responseCode": 1,
+    "values": [
+     {
+      "data": {
+       "format": "string",
+       "value": "https://www.nature.com/articles/nature14539"
+      },
+      "index": 1,
+      "timestamp": "2023-05-18T18:32:31Z",
+      "ttl": 86400,
+      "type": "URL"
+     },
+     {
+      "data": {
+       "format": "string",
+       "value": "20210427200223703"
+      },
+      "index": 700050,
+      "timestamp": "2021-04-27T18:35:37Z",
+      "ttl": 86400,
+      "type": "700050"
+     },
+     {
+      "data": {
+       "format": "admin",
+       "value": {
+        "handle": "0.na/10.1038",
+        "index": 200,
+        "permissions": "111111110010"
+       }
+      },
+      "index": 100,
+      "timestamp": "2023-05-18T18:32:31Z",
+      "ttl": 86400,
+      "type": "HS_ADMIN"
+     }
+    ]
+   },
+   "status": 200
+  },
+  "https://doi.org/api/handles/10.1109/CVPR.2016.90": {
+   "body": {
+    "handle": "10.1109/CVPR.2016.90",
+    "responseCode": 1,
+    "values": [
+     {
+      "data": {
+       "format": "string",
+       "value": "http://ieeexplore.ieee.org/document/7780459/"
+      },
+      "index": 1,
+      "timestamp": "2016-12-13T01:40:03Z",
+      "ttl": 86400,
+      "type": "URL"
+     },
+     {
+      "data": {
+       "format": "string",
+       "value": "20161215160019711"
+      },
+      "index": 700050,
+      "timestamp": "2016-12-17T08:03:45Z",
+      "ttl": 86400,
+      "type": "700050"
+     },
+     {
+      "data": {
+       "format": "admin",
+       "value": {
+        "handle": "0.na/10.1109",
+        "index": 200,
+        "permissions": "111111110010"
+       }
+      },
+      "index": 100,
+      "timestamp": "2016-12-13T01:40:03Z",
+      "ttl": 86400,
+      "type": "HS_ADMIN"
+     }
+    ]
+   },
+   "status": 200
+  }
+ }
+}

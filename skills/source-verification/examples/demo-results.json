@@ -1,0 +1,364 @@
+{
+  "tool_version": "0.1.0",
+  "checked_at": "2026-12-20T10:32:52Z",
+  "results": [
+    {
+      "id": "he2016resnet",
+      "cited": {
+        "id": "he2016resnet",
+        "title": "Deep Residual Learning for Image Recognition",
+        "authors": [
+          "He, Kaiming",
+          "Zhang, Xiangyu",
+          "Ren, Shaoqing",
+          "Sun, Jian"
+        ],
+        "year": "2016",
+        "doi": "10.1109/CVPR.2016.90",
+        "container": "2016 IEEE Conference on Computer Vision and Pattern Recognition (CVPR)",
+        "type": "inproceedings"
+      },
+      "status": "VERIFIED",
+      "reason": "",
+      "record": {
+        "source": "crossref",
+        "doi": "10.1109/cvpr.2016.90",
+        "title": "Deep Residual Learning for Image Recognition",
+        "first_author": "Kaiming He",
+        "years": [
+          2016
+        ],
+        "container": "2016 IEEE Conference on Computer Vision and Pattern Recognition (CVPR)",
+        "type": "proceedings-article"
+      },
+      "comparison": {
+        "problems": [],
+        "notes": [],
+        "title_similarity": 1.0,
+        "cited_first_author": "he",
+        "record_first_author": "he",
+        "record_years": [
+          2016
+        ]
+      },
+      "flags": [],
+      "suggested_doi": "",
+      "evidence": [
+        "https://doi.org/api/handles/10.1109/CVPR.2016.90",
+        "https://api.crossref.org/works/10.1109/CVPR.2016.90"
+      ]
+    },
+    {
+      "id": "hochreiter1997lstm",
+      "cited": {
+        "id": "hochreiter1997lstm",
+        "title": "Long Short-Term Memory",
+        "authors": [
+          "Hochreiter, Sepp",
+          "Schmidhuber, J{\\\"u}rgen"
+        ],
+        "year": "1997",
+        "doi": "",
+        "container": "Neural Computation",
+        "type": "article"
+      },
+      "status": "MATCHED",
+      "reason": "",
+      "record": {
+        "source": "crossref",
+        "doi": "10.1162/neco.1997.9.8.1735",
+        "title": "Long Short-Term Memory",
+        "first_author": "Sepp Hochreiter",
+        "years": [
+          1997
+        ],
+        "container": "Neural Computation",
+        "type": "journal-article"
+      },
+      "comparison": {
+        "problems": [],
+        "notes": [],
+        "title_similarity": 1.0,
+        "cited_first_author": "hochreiter",
+        "record_first_author": "hochreiter",
+        "record_years": [
+          1997
+        ]
+      },
+      "flags": [],
+      "suggested_doi": "10.1162/neco.1997.9.8.1735",
+      "evidence": [
+        "Crossref query.bibliographic search",
+        "https://api.crossref.org/works/10.1162/neco.1997.9.8.1735"
+      ]
+    },
+    {
+      "id": "wakefield1998",
+      "cited": {
+        "id": "wakefield1998",
+        "title": "Ileal-lymphoid-nodular hyperplasia, non-specific colitis, and pervasive developmental disorder in children",
+        "authors": [
+          "Wakefield, A. J.",
+          "Murch, S. H.",
+          "Anthony, A.",
+          "others"
+        ],
+        "year": "1998",
+        "doi": "10.1016/S0140-6736(97)11096-0",
+        "container": "The Lancet",
+        "type": "article"
+      },
+      "status": "VERIFIED",
+      "reason": "",
+      "record": {
+        "source": "crossref",
+        "doi": "10.1016/s0140-6736(97)11096-0",
+        "title": "RETRACTED: Ileal-lymphoid-nodular hyperplasia, non-specific colitis, and pervasive developmental disorder in children",
+        "first_author": "AJ Wakefield",
+        "years": [
+          1998
+        ],
+        "container": "The Lancet",
+        "type": "journal-article"
+      },
+      "comparison": {
+        "problems": [],
+        "notes": [],
+        "title_similarity": 1.0,
+        "cited_first_author": "wakefield",
+        "record_first_author": "wakefield",
+        "record_years": [
+          1998
+        ]
+      },
+      "flags": [
+        {
+          "flag": "correction",
+          "notice_doi": "10.1016/s0140-6736(04)15715-2",
+          "year": 2004,
+          "source": "retraction-watch"
+        },
+        {
+          "flag": "retracted",
+          "notice_doi": "10.1016/s0140-6736(10)60175-4",
+          "year": 2010,
+          "source": "retraction-watch"
+        }
+      ],
+      "suggested_doi": "",
+      "evidence": [
+        "https://doi.org/api/handles/10.1016/S0140-6736(97)11096-0",
+        "https://api.crossref.org/works/10.1016/S0140-6736(97)11096-0"
+      ]
+    },
+    {
+      "id": "shannon1948",
+      "cited": {
+        "id": "shannon1948",
+        "title": "A Mathematical Theory of Communication",
+        "authors": [
+          "Shannon, C. E."
+        ],
+        "year": "1948",
+        "doi": "10.1002/j.1538-7305.1948.tb01338.x",
+        "container": "Bell System Technical Journal",
+        "type": "article"
+      },
+      "status": "VERIFIED",
+      "reason": "",
+      "record": {
+        "source": "crossref",
+        "doi": "10.1002/j.1538-7305.1948.tb01338.x",
+        "title": "A Mathematical Theory of Communication",
+        "first_author": "C. E. Shannon",
+        "years": [
+          1948,
+          2013
+        ],
+        "container": "Bell System Technical Journal",
+        "type": "journal-article"
+      },
+      "comparison": {
+        "problems": [],
+        "notes": [],
+        "title_similarity": 1.0,
+        "cited_first_author": "shannon",
+        "record_first_author": "shannon",
+        "record_years": [
+          1948,
+          2013
+        ]
+      },
+      "flags": [],
+      "suggested_doi": "",
+      "evidence": [
+        "https://doi.org/api/handles/10.1002/j.1538-7305.1948.tb01338.x",
+        "https://api.crossref.org/works/10.1002/j.1538-7305.1948.tb01338.x"
+      ]
+    },
+    {
+      "id": "hinton2015speech",
+      "cited": {
+        "id": "hinton2015speech",
+        "title": "Deep Belief Networks for Large-Vocabulary Speech Recognition",
+        "authors": [
+          "Hinton, Geoffrey",
+          "Deng, Li",
+          "Yu, Dong"
+        ],
+        "year": "2015",
+        "doi": "10.1038/nature14539",
+        "container": "Nature",
+        "type": "article"
+      },
+      "status": "MISMATCH",
+      "reason": "DOI resolves to a record whose title, first_author disagree(s) with the citation",
+      "record": {
+        "source": "crossref",
+        "doi": "10.1038/nature14539",
+        "title": "Deep learning",
+        "first_author": "Yann LeCun",
+        "years": [
+          2015
+        ],
+        "container": "Nature",
+        "type": "journal-article"
+      },
+      "comparison": {
+        "problems": [
+          "title",
+          "first_author"
+        ],
+        "notes": [],
+        "title_similarity": 0.301,
+        "cited_first_author": "hinton",
+        "record_first_author": "lecun",
+        "record_years": [
+          2015
+        ]
+      },
+      "flags": [],
+      "suggested_doi": "",
+      "evidence": [
+        "https://doi.org/api/handles/10.1038/nature14539",
+        "https://api.crossref.org/works/10.1038/nature14539"
+      ]
+    },
+    {
+      "id": "shannon1949wrongyear",
+      "cited": {
+        "id": "shannon1949wrongyear",
+        "title": "A Mathematical Theory of Communication",
+        "authors": [
+          "Shannon, C. E."
+        ],
+        "year": "1949",
+        "doi": "10.1002/j.1538-7305.1948.tb01338.x",
+        "container": "Bell System Technical Journal",
+        "type": "article"
+      },
+      "status": "MISMATCH",
+      "reason": "DOI resolves to a record whose year disagree(s) with the citation",
+      "record": {
+        "source": "crossref",
+        "doi": "10.1002/j.1538-7305.1948.tb01338.x",
+        "title": "A Mathematical Theory of Communication",
+        "first_author": "C. E. Shannon",
+        "years": [
+          1948,
+          2013
+        ],
+        "container": "Bell System Technical Journal",
+        "type": "journal-article"
+      },
+      "comparison": {
+        "problems": [
+          "year"
+        ],
+        "notes": [],
+        "title_similarity": 1.0,
+        "cited_first_author": "shannon",
+        "record_first_author": "shannon",
+        "record_years": [
+          1948,
+          2013
+        ]
+      },
+      "flags": [],
+      "suggested_doi": "",
+      "evidence": [
+        "https://doi.org/api/handles/10.1002/j.1538-7305.1948.tb01338.x",
+        "https://api.crossref.org/works/10.1002/j.1538-7305.1948.tb01338.x"
+      ]
+    },
+    {
+      "id": "li2021fractional",
+      "cited": {
+        "id": "li2021fractional",
+        "title": "A Spectral Galerkin Method for Fractional Reaction-Diffusion Systems on Irregular Domains",
+        "authors": [
+          "Li, Wei",
+          "Chen, Hao"
+        ],
+        "year": "2021",
+        "doi": "10.1016/j.jcp.2021.999999",
+        "container": "Journal of Computational Physics",
+        "type": "article"
+      },
+      "status": "DOI_NOT_FOUND",
+      "reason": "doi.org reports that this DOI does not exist",
+      "record": null,
+      "comparison": null,
+      "flags": [],
+      "suggested_doi": "",
+      "evidence": [
+        "https://doi.org/api/handles/10.1016/j.jcp.2021.999999"
+      ]
+    },
+    {
+      "id": "zhang2019adaptive",
+      "cited": {
+        "id": "zhang2019adaptive",
+        "title": "Adaptive Multiscale Surrogate Models for Stochastic Epidemic Simulation on Heterogeneous Contact Networks",
+        "authors": [
+          "Zhang, Wei",
+          "Morrison, Kathleen",
+          "Okafor, Chinedu"
+        ],
+        "year": "2019",
+        "doi": "",
+        "container": "SIAM Journal on Applied Mathematics",
+        "type": "article"
+      },
+      "status": "NOT_FOUND",
+      "reason": "no Crossref record matched title, first author and year; not proof of fabrication (books, theses, reports and many older works have no DOI) - check the original source",
+      "record": {
+        "source": "crossref (closest candidate, not a match)",
+        "doi": "10.15476/elte.2016.088",
+        "title": "Dynamic models of epidemic spread on adaptive networks",
+        "first_author": "",
+        "years": [],
+        "container": "",
+        "type": "dissertation"
+      },
+      "comparison": {
+        "problems": [
+          "title",
+          "first_author"
+        ],
+        "notes": [
+          "registry record has no date; year not compared"
+        ],
+        "title_similarity": 0.478,
+        "cited_first_author": "zhang",
+        "record_first_author": "szabosolticzky",
+        "record_years": []
+      },
+      "flags": [],
+      "suggested_doi": "",
+      "evidence": [
+        "Crossref query.bibliographic search"
+      ]
+    }
+  ]
+}
