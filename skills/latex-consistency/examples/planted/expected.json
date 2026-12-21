@@ -1,0 +1,24 @@
+{
+  "description": "Answer key for the synthetic planted-error project. Each entry is one planted error: rule, kind, file:line of the finding, the related location for findings that cite two places, and a text snippet that must appear on that line (so the key cannot drift from the files).",
+  "deterministic": [
+    {"rule": "undefined-label", "file": "sections/analysis.tex", "line": 17, "snippet": "\\ref{thm:stability}"},
+    {"rule": "duplicate-label", "file": "sections/analysis.tex", "line": 21, "snippet": "\\label{eq:model}", "related": "sections/model.tex:8"},
+    {"rule": "unused-label", "file": "sections/model.tex", "line": 14, "snippet": "\\label{fig:domain}"},
+    {"rule": "hard-coded-reference", "file": "sections/analysis.tex", "line": 18, "snippet": "Theorem 3"},
+    {"rule": "mixed-equation-refs", "file": "sections/analysis.tex", "line": 19, "snippet": "equation \\ref{eq:flux}"},
+    {"rule": "theorem-counter-shared", "file": "main.tex", "line": 7, "snippet": "\\newtheorem{proposition}{Proposition}[section]"},
+    {"rule": "theorem-counter-shared", "file": "main.tex", "line": 8, "snippet": "\\newtheorem{corollary}{Corollary}"},
+    {"rule": "theorem-counter-within", "file": "main.tex", "line": 8, "snippet": "\\newtheorem{corollary}{Corollary}"}
+  ],
+  "judgement": [
+    {"rule": "notation-redefined", "file": "sections/analysis.tex", "line": 15, "snippet": "Let $u$ denote the temperature", "related": "sections/intro.tex:6"},
+    {"rule": "notation-variant", "file": "sections/analysis.tex", "line": 3, "snippet": "\\varepsilon", "related": "sections/model.tex:2"},
+    {"rule": "notation-used-before-defined", "file": "sections/intro.tex", "line": 4, "snippet": "\\kappa", "related": "sections/model.tex:2"},
+    {"rule": "notation-table-conflict", "file": "sections/analysis.tex", "line": 16, "snippet": "Let $\\rho$ denote the spectral radius", "related": "sections/model.tex:20"}
+  ],
+  "traps_that_must_not_be_reported": [
+    "sections/intro.tex:10 \\cite[Theorem 3]{ref1} and Lemma 2 of \\cite{ref1} (citations of another work)",
+    "sections/intro.tex:12 commented-out \\ref{eq:missing} and Theorem 4",
+    "sections/intro.tex:14 verbatim \\label{eq:transport}, Theorem 5 and \\ref{nowhere}"
+  ]
+}

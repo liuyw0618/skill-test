@@ -1,0 +1,164 @@
+{
+  "tool": "check_latex.py 0.1.0",
+  "main": "main.tex",
+  "files_read": [
+    "main.tex",
+    "sections/intro.tex",
+    "sections/model.tex",
+    "sections/analysis.tex"
+  ],
+  "missing_inputs": [],
+  "findings": [
+    {
+      "rule": "theorem-counter-shared",
+      "kind": "deterministic",
+      "severity": "warning",
+      "file": "main.tex",
+      "line": 7,
+      "message": "'proposition' is numbered with counter 'proposition' while theorem, lemma share counter 'theorem'; a Proposition can then carry the same number as an earlier statement of another kind",
+      "related": [
+        {
+          "file": "main.tex",
+          "line": 5
+        },
+        {
+          "file": "main.tex",
+          "line": 6
+        }
+      ]
+    },
+    {
+      "rule": "theorem-counter-shared",
+      "kind": "deterministic",
+      "severity": "warning",
+      "file": "main.tex",
+      "line": 8,
+      "message": "'corollary' is numbered with counter 'corollary' while theorem, lemma share counter 'theorem'; a Corollary can then carry the same number as an earlier statement of another kind",
+      "related": [
+        {
+          "file": "main.tex",
+          "line": 5
+        },
+        {
+          "file": "main.tex",
+          "line": 6
+        }
+      ]
+    },
+    {
+      "rule": "theorem-counter-within",
+      "kind": "deterministic",
+      "severity": "warning",
+      "file": "main.tex",
+      "line": 8,
+      "message": "'corollary' is numbered without a parent counter while most theorem-class environments are numbered within section",
+      "related": []
+    },
+    {
+      "rule": "unused-label",
+      "kind": "deterministic",
+      "severity": "info",
+      "file": "sections/model.tex",
+      "line": 14,
+      "message": "label 'fig:domain' is never referenced",
+      "related": []
+    },
+    {
+      "rule": "undefined-label",
+      "kind": "deterministic",
+      "severity": "error",
+      "file": "sections/analysis.tex",
+      "line": 17,
+      "message": "\\ref{thm:stability} refers to a label that is not defined",
+      "related": []
+    },
+    {
+      "rule": "hard-coded-reference",
+      "kind": "deterministic",
+      "severity": "warning",
+      "file": "sections/analysis.tex",
+      "line": 18,
+      "message": "'Theorem 3' is typed as text; use \\ref/\\eqref (or \\cref) so the number follows the document",
+      "related": []
+    },
+    {
+      "rule": "mixed-equation-refs",
+      "kind": "deterministic",
+      "severity": "warning",
+      "file": "sections/analysis.tex",
+      "line": 19,
+      "message": "equation 'eq:flux' is referenced with \\ref; the document otherwise uses \\eqref for equations (3 of 4 references)",
+      "related": []
+    },
+    {
+      "rule": "duplicate-label",
+      "kind": "deterministic",
+      "severity": "error",
+      "file": "sections/analysis.tex",
+      "line": 21,
+      "message": "label 'eq:model' is defined more than once; first definition at sections/model.tex:8",
+      "related": [
+        {
+          "file": "sections/model.tex",
+          "line": 8
+        }
+      ]
+    },
+    {
+      "rule": "notation-used-before-defined",
+      "kind": "judgement",
+      "severity": "warning",
+      "file": "sections/intro.tex",
+      "line": 4,
+      "message": "$\\kappa$ appears in mathematics at sections/intro.tex:4 before it is defined at sections/model.tex:2 (\"the thermal diffusivity\")",
+      "related": [
+        {
+          "file": "sections/model.tex",
+          "line": 2
+        }
+      ]
+    },
+    {
+      "rule": "notation-variant",
+      "kind": "judgement",
+      "severity": "warning",
+      "file": "sections/analysis.tex",
+      "line": 3,
+      "message": "both \\epsilon (sections/model.tex:2) and \\varepsilon (sections/analysis.tex:3) are used; confirm whether they denote different quantities",
+      "related": [
+        {
+          "file": "sections/model.tex",
+          "line": 2
+        }
+      ]
+    },
+    {
+      "rule": "notation-redefined",
+      "kind": "judgement",
+      "severity": "warning",
+      "file": "sections/analysis.tex",
+      "line": 15,
+      "message": "$u$ is given two meanings: \"the velocity of the fluid\" (text, sections/intro.tex:6) and \"the temperature of the wall\" (text, sections/analysis.tex:15); confirm whether both are intended",
+      "related": [
+        {
+          "file": "sections/intro.tex",
+          "line": 6
+        }
+      ]
+    },
+    {
+      "rule": "notation-table-conflict",
+      "kind": "judgement",
+      "severity": "warning",
+      "file": "sections/analysis.tex",
+      "line": 16,
+      "message": "$\\rho$ is given two meanings: \"density of the fluid\" (notation table, sections/model.tex:20) and \"the spectral radius of the iteration matrix\" (text, sections/analysis.tex:16); confirm whether both are intended",
+      "related": [
+        {
+          "file": "sections/model.tex",
+          "line": 20
+        }
+      ]
+    }
+  ]
+}
