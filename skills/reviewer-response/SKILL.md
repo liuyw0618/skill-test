@@ -24,9 +24,10 @@ reaches the letter.
   references, the letter says the Skill suggests none and asks the author
   which works they choose to cite.
 - **The author's words.** The response to each point is the author's own
-  text from the change log. You may fix grammar in text the author asks you
-  to edit, but you must not add a claim, number or citation, and you must
-  keep the meaning.
+  text from the change log. If the author asks, you may correct grammar,
+  and only grammar, in that text: no added claim, number or citation, no
+  change of meaning. Put the corrected text in `changes.json` for the
+  author to approve, then rebuild and check the letter.
 - **No flattery, no pleading.** One neutral thank-you line at the top of
   the letter; no "insightful comment", no promises about acceptance.
 

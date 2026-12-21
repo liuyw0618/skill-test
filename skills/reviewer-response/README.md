@@ -24,6 +24,25 @@ not been done.
 
 No fixture is a real review, manuscript or change log.
 
+## Install
+
+The Skill is a folder. Install it by placing the whole folder where your
+agent loads Skills from.
+
+- **Claude Code (personal):** copy the folder to
+  `~/.claude/skills/reviewer-response/`.
+- **Claude Code (one project):** copy it to
+  `<project>/.claude/skills/reviewer-response/`.
+- **Claude apps:** zip the folder (the zip must contain the
+  `reviewer-response/` folder at its top level) and upload it as a custom Skill.
+  Code execution must be enabled for the scripts to run.
+
+Requirements: Python 3.8 or later; the scripts use the standard library
+only.
+
+Restart the session after installing. Check that the Skill is available
+by asking the agent which Skills it has; `reviewer-response` should be listed.
+
 ## Sample
 
 **Inputs.** Two synthetic reviewers raise 11 points about the S1 synthetic
