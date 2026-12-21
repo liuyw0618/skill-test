@@ -1,0 +1,208 @@
+{
+  "label": "SAMPLE. Written by Claude during development, following SKILL.md, for the synthetic manuscript in ../synthetic-paper. The writer knew the planted flaws, so this shows the format and the checks; it is not a blind test of the Skill.",
+  "manuscript": "synthetic-paper/main.tex",
+  "standing": "Synthetic test manuscript written for this repository; no author permission is needed.",
+  "coverage": {
+    "read": "All 102 lines of main.tex: abstract, introduction, model, parameter table, simulation study, both figure captions, results, conclusions and bibliography.",
+    "not_read": "Figure contents (the figures are placeholders); no data or code was supplied."
+  },
+  "summary": "The reduction is clearly described, but four checkable problems weaken the paper: the abstract's headline number does not match the results, the stated assumption contradicts the model equations, one model parameter has no value, and the conclusions claim far more than one synthetic season can show. The simulation study cannot be reproduced as described.",
+  "axes": {
+    "A1": {
+      "status": "no issues found",
+      "reason": "The question (a faster reduced SIR model for weekly forecasts) and the claimed contribution (a two-state reduction preserving final size) are stated in the introduction."
+    },
+    "A2": {
+      "status": "findings listed"
+    },
+    "A3": {
+      "status": "findings listed"
+    },
+    "A4": {
+      "status": "findings listed"
+    },
+    "A5": {
+      "status": "findings listed"
+    },
+    "A6": {
+      "status": "findings listed"
+    }
+  },
+  "findings": [
+    {
+      "id": "F1",
+      "axis": "A4",
+      "kind": "deterministic",
+      "rule": "claim-number-not-in-body",
+      "severity": "major",
+      "location": {
+        "file": "main.tex",
+        "line": 17
+      },
+      "evidence": "42\\% relative to the full compartmental model",
+      "related": [
+        {
+          "file": "main.tex",
+          "line": 86,
+          "evidence": "the reduced model lowers the mean absolute error by 31\\%"
+        }
+      ],
+      "problem": "The abstract reports a 42% reduction in mean absolute error; the results report 31% for the same comparison. No result in the paper gives 42%.",
+      "request": "Make the abstract report the number the results support, or add the result that gives 42% and say how it differs from the 31% average."
+    },
+    {
+      "id": "F2",
+      "axis": "A2",
+      "kind": "judgement",
+      "severity": "major",
+      "location": {
+        "file": "main.tex",
+        "line": 31
+      },
+      "evidence": "We assume a closed population: there are no births,",
+      "related": [
+        {
+          "file": "main.tex",
+          "line": 37,
+          "evidence": "\\frac{dS}{dt} = \\mu N - \\beta \\frac{S I}{N} - \\mu S"
+        }
+      ],
+      "problem": "The stated assumption excludes births and deaths, but the full model has birth and death terms with rate mu. Either the assumption or the equations do not describe the model that was simulated.",
+      "request": "State which model was simulated, and make the assumption and the equations agree."
+    },
+    {
+      "id": "F3",
+      "axis": "A2",
+      "kind": "judgement",
+      "severity": "major",
+      "location": {
+        "file": "main.tex",
+        "line": 42
+      },
+      "evidence": "$\\gamma$ the recovery rate",
+      "related": [
+        {
+          "file": "main.tex",
+          "lines": [
+            49,
+            53
+          ],
+          "evidence": "$\\beta$ & transmission rate & 0.42 per day"
+        }
+      ],
+      "problem": "The recovery rate gamma appears in the model, but no value is given anywhere; the parameter table lists N, beta, I_0 and mu only. The simulations cannot be repeated without it.",
+      "request": "Give the value of gamma used in the simulations, with its unit, in the parameter table."
+    },
+    {
+      "id": "F4",
+      "axis": "A3",
+      "kind": "deterministic",
+      "rule": "stochastic-without-seed",
+      "severity": "minor",
+      "location": {
+        "file": "main.tex",
+        "line": 63
+      },
+      "evidence": "Monte Carlo ensemble of 200 runs,",
+      "related": [
+        {
+          "file": "main.tex",
+          "line": 64,
+          "evidence": "each with randomly drawn initial infections around $I_0$."
+        }
+      ],
+      "problem": "The ensemble uses random initial infections, but neither the random seeds nor the distribution of the draws is given, so the reported errors cannot be reproduced exactly.",
+      "request": "State the distribution of the initial infections and the random seeds (or how they were set)."
+    },
+    {
+      "id": "F5",
+      "axis": "A3",
+      "kind": "deterministic",
+      "rule": "no-availability-statement",
+      "severity": "minor",
+      "location": {
+        "file": "main.tex",
+        "scope": "manuscript"
+      },
+      "problem": "The paper has no data or code availability statement, although all results come from a synthetic season and code the reader cannot see.",
+      "request": "Add a data and code availability statement saying where the generating code and the synthetic season can be obtained."
+    },
+    {
+      "id": "F6",
+      "axis": "A4",
+      "kind": "judgement",
+      "severity": "major",
+      "location": {
+        "file": "main.tex",
+        "lines": [
+          93,
+          95
+        ]
+      },
+      "evidence": "This proves that the reduced model is optimal for all seasonal epidemics and should replace full models in operational forecasting.",
+      "related": [
+        {
+          "file": "main.tex",
+          "lines": [
+            15,
+            16
+          ],
+          "evidence": "On a synthetic season,"
+        }
+      ],
+      "problem": "The evidence is one synthetic season generated by the full model itself. It cannot prove optimality, and says nothing yet about other seasons or real surveillance data.",
+      "request": "Limit the conclusions (and the last sentence of the abstract) to what one synthetic season shows, and state the untested cases as limitations."
+    },
+    {
+      "id": "F7",
+      "axis": "A5",
+      "kind": "judgement",
+      "severity": "major",
+      "location": {
+        "file": "main.tex",
+        "lines": [
+          25,
+          26
+        ]
+      },
+      "evidence": "closest existing approach is the moment-closure method of \\cite{baseline2019}, which also reduces the state dimension.",
+      "related": [
+        {
+          "file": "main.tex",
+          "lines": [
+            85,
+            87
+          ],
+          "evidence": "Averaged over all horizons, the reduced model lowers the mean absolute error by 31\\% relative to the full model."
+        }
+      ],
+      "problem": "The introduction names baseline2019 as the closest method, but the results compare only with the full model. The reader cannot tell whether the new reduction improves on the existing one.",
+      "request": "Compare with the moment-closure method on the same season, or explain why that comparison is not possible."
+    },
+    {
+      "id": "F8",
+      "axis": "A6",
+      "kind": "deterministic",
+      "rule": "float-not-referenced",
+      "severity": "minor",
+      "location": {
+        "file": "main.tex",
+        "line": 81
+      },
+      "evidence": "\\label{fig:sensitivity}",
+      "problem": "The sensitivity figure is never referenced or discussed in the text.",
+      "request": "Refer to the figure where the sensitivity is discussed and say what it shows, or remove it."
+    }
+  ],
+  "dismissed": [],
+  "revisions": [
+    "F2",
+    "F3",
+    "F1",
+    "F6",
+    "F7",
+    "F4",
+    "F5",
+    "F8"
+  ]
+}

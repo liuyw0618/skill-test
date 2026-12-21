@@ -1,0 +1,108 @@
+{
+  "description": "Answer key for the synthetic manuscript. Eight flaws were planted on purpose. Each entry gives the axis, whether a script can find it (deterministic) or it needs reading (judgement), the file:line where it is located, and a snippet that must appear on that line. Judgement flaws have a second location (related) where the conflicting text is.",
+  "flaws": [
+    {
+      "id": "P1",
+      "axis": "A4",
+      "kind": "deterministic",
+      "rule": "claim-number-not-in-body",
+      "file": "main.tex",
+      "line": 17,
+      "snippet": "42\\%",
+      "what": "The abstract claims a 42% error reduction; the results report 31%.",
+      "related": {
+        "file": "main.tex",
+        "line": 86,
+        "snippet": "31\\%"
+      }
+    },
+    {
+      "id": "P2",
+      "axis": "A6",
+      "kind": "deterministic",
+      "rule": "float-not-referenced",
+      "file": "main.tex",
+      "line": 81,
+      "snippet": "\\label{fig:sensitivity}",
+      "what": "The sensitivity figure is never referenced or discussed."
+    },
+    {
+      "id": "P3",
+      "axis": "A3",
+      "kind": "deterministic",
+      "rule": "stochastic-without-seed",
+      "file": "main.tex",
+      "line": 63,
+      "snippet": "Monte Carlo ensemble of 200 runs",
+      "what": "A Monte Carlo ensemble with random initial conditions, but no seed or way to reproduce the draws."
+    },
+    {
+      "id": "P4",
+      "axis": "A3",
+      "kind": "deterministic",
+      "rule": "no-availability-statement",
+      "file": "main.tex",
+      "line": null,
+      "scope": "manuscript",
+      "snippet": null,
+      "what": "No data or code availability statement."
+    },
+    {
+      "id": "P5",
+      "axis": "A2",
+      "kind": "judgement",
+      "file": "main.tex",
+      "line": 42,
+      "snippet": "$\\gamma$ the recovery rate",
+      "what": "The recovery rate gamma is used in the model but has no value anywhere; the parameter table omits it.",
+      "related": {
+        "file": "main.tex",
+        "line": 51,
+        "snippet": "$\\beta$ & transmission rate & 0.42 per day"
+      }
+    },
+    {
+      "id": "P6",
+      "axis": "A2",
+      "kind": "judgement",
+      "file": "main.tex",
+      "line": 31,
+      "snippet": "We assume a closed population: there are no births,",
+      "what": "The stated assumption (no births or deaths) contradicts the model, which has birth and death terms mu.",
+      "related": {
+        "file": "main.tex",
+        "line": 37,
+        "snippet": "\\mu N - \\beta"
+      }
+    },
+    {
+      "id": "P7",
+      "axis": "A4",
+      "kind": "judgement",
+      "file": "main.tex",
+      "line": 94,
+      "snippet": "reduced model is optimal for all seasonal epidemics",
+      "what": "The conclusion claims a proof of optimality for all epidemics from one synthetic season.",
+      "related": {
+        "file": "main.tex",
+        "line": 15,
+        "snippet": "On a synthetic"
+      }
+    },
+    {
+      "id": "P8",
+      "axis": "A5",
+      "kind": "judgement",
+      "file": "main.tex",
+      "line": 26,
+      "snippet": "\\cite{baseline2019}, which also reduces the state dimension",
+      "what": "The closest cited method is named in the introduction but never compared with in the results.",
+      "related": {
+        "file": "main.tex",
+        "line": 85,
+        "snippet": "Figure~\\ref{fig:error} shows the forecast error by horizon"
+      }
+    }
+  ],
+  "control": "../synthetic-paper-control/main.tex has all eight flaws fixed; the scanner must report nothing there."
+}

@@ -1,0 +1,10 @@
+{
+  "tool": "scan_manuscript.py 0.1.0",
+  "manuscript": "main.tex",
+  "files_read": [
+    "main.tex"
+  ],
+  "lines_read": 111,
+  "missing_inputs": [],
+  "findings": []
+}

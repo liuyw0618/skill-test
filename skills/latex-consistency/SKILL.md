@@ -1,6 +1,6 @@
 ---
 name: latex-consistency
-description: Check a LaTeX manuscript or thesis for cross-reference, numbering and notation consistency, and report every finding with file:line. It finds undefined, duplicate and unused labels, hard-coded numbers such as "Theorem 3" or "Eq. (2)", mixed \ref/\eqref for equations, and inconsistent theorem counters, and it flags possible notation conflicts (a symbol given two meanings, \epsilon vs \varepsilon, a symbol used before it is defined, a notation table that disagrees with the text) for the author to confirm. Use this whenever someone wants to check, proofread or tidy a .tex project before submission, asks about broken or "??" references, theorem or equation numbering, or notation consistency, even if they only say "can you look over my LaTeX".
+description: Check a LaTeX manuscript or thesis for cross-reference, numbering and notation consistency, and report every finding with file:line. It finds undefined, duplicate and unused labels, hard-coded numbers such as "Theorem 3" or "Eq. (2)", mixed \ref/\eqref for equations, inconsistent theorem counters, and citation-key problems (keys cited but missing from the .bib, duplicate or unused bibliography entries, keys broken by a space or letter case), and it flags possible notation conflicts (a symbol given two meanings, \epsilon vs \varepsilon, a symbol used before it is defined, a notation table that disagrees with the text) for the author to confirm. Use this whenever someone wants to check, proofread or tidy a .tex project before submission, asks about broken or "??" references or citations, BibTeX warnings, theorem or equation numbering, or notation consistency, even if they only say "can you look over my LaTeX".
 license: Research Skills Pack licence - personal and research use; no redistribution
 ---
 
@@ -24,7 +24,9 @@ author knows whether two uses of a symbol are a conflict.
   it proposes a patch for the user to apply.
 - It does not rewrite or polish prose, translate, or change wording to
   avoid AI detection.
-- It does not add or suggest citations.
+- It does not add or suggest citations, and it does not check whether a
+  cited work exists, is correctly described, or supports the text. (The free
+  source-verification Skill checks bibliographic metadata.)
 
 If asked for one of these, say in one sentence that it is outside the Skill
 and continue with the check.
@@ -59,6 +61,12 @@ Deterministic rules:
 | `theorem-counter-shared` | warning | Theorem-class environments (theorem, lemma, proposition, corollary, ...) split across different counters. |
 | `theorem-counter-within` | warning | Theorem-class environments reset by different units (some per section, some never). |
 | `missing-input` | warning | `\input`/`\include`/`\subfile` target not found. |
+| `undefined-citation` | error | `\cite`-like key with no entry in the `.bib` files or `\bibitem` list. |
+| `citation-key-case` | warning | Cited key matches an entry only if letter case is ignored. BibTeX accepts it; Biber reports the citation as undefined. |
+| `citation-key-space` | error | A space before `,` or `}` inside `\cite{...}`. LaTeX keeps it as part of the key, so the citation is undefined (BibTeX: "White space in argument"). |
+| `duplicate-bib-entry` | error | Same key defined twice across the `.bib` files or `\bibitem` list, including keys that differ only in letter case (BibTeX: "Repeated entry"); cites the first entry. |
+| `unused-bib-entry` | info | Bibliography entry never cited. Suppressed by `\nocite{*}`. |
+| `missing-bibliography` | warning | A `.bib` file named by `\bibliography`/`\addbibresource` is not found, or citations exist with no bibliography at all. |
 
 Judgement rules (heuristic; always confirm by reading):
 
@@ -69,14 +77,20 @@ Judgement rules (heuristic; always confirm by reading):
 | `notation-variant` | Two macros that may denote one quantity (`\epsilon`/`\varepsilon`, `\mathbf{x}`/`\boldsymbol{x}`). |
 | `notation-used-before-defined` | A symbol appears in mathematics before the paragraph that defines it. |
 
-Comments, `verbatim`-like environments and `\verb` are ignored.
+Comments, `verbatim`-like environments and `\verb` are ignored. Citation
+keys are read from `\cite`, `\citep`, `\citet`, `\parencite`, `\textcite`,
+`\autocite`, `\footcite`, `\nocite` and related commands, with up to two
+optional arguments. In `.bib` files, `@string`, `@preamble` and `@comment`
+are not entries, and lines that start with `%` are skipped.
 
 ### 3. Handle missing files
 
-If the report contains `missing-input`, undefined-label and unused-label
-findings were suppressed on purpose, because the missing file may define or
-use those labels. Tell the user which file is missing and ask for it rather
-than guessing.
+If the report contains `missing-input`, undefined-label, unused-label,
+undefined-citation and unused-bib-entry findings were suppressed on purpose,
+because the missing file may define or use those labels and keys. If it
+contains `missing-bibliography` for a `.bib` file, undefined-citation
+findings were suppressed for the same reason. Tell the user which file is
+missing and ask for it rather than guessing.
 
 ### 4. Add your own notation review (optional, judgement only)
 
@@ -103,7 +117,11 @@ and never change mathematical content.
 - Labels defined or references made through custom macros (for example a
   `\eqlab` wrapper) are not seen.
 - `\declaretheorem` (thmtools) and `\newaliascnt` are not parsed.
-- Citation keys are not checked.
+- Citation commands that take several key groups (`\cites{a}{b}`,
+  `\parencites`) and citation arguments split across lines are not read.
+- `.bib` files are found next to the main file (or by `kpsewhich`); Biber
+  features such as `@set` and `xdata` are not interpreted, and only BibTeX
+  (not Biber) has been run against the fixtures.
 - The notation rules recognise definitions phrased as "let $x$ denote",
   "$x$ denotes / is the / stands for", "we denote ... by $x$", and notation
   tables with rows "$x$ & meaning". Other phrasings are missed; that is why

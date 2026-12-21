@@ -16,6 +16,17 @@ Deterministic rules (the same input always gives the same findings):
   theorem-counter-shared  theorem-class environments split across counters (warning)
   theorem-counter-within  theorem-class environments reset by different units (warning)
   missing-input         \\input/\\include/\\subfile target not found (warning)
+  undefined-citation    \\cite-like key with no bibliography entry (error)
+  citation-key-case     cited key matches an entry only if letter case is
+                        ignored; BibTeX accepts it, Biber does not (warning)
+  citation-key-space    a key followed by a space inside \\cite{...}; LaTeX keeps
+                        the space, so the citation is undefined (error)
+  duplicate-bib-entry   the same key defined twice in the .bib files or
+                        \\bibitem list, including keys that differ only in
+                        letter case, which BibTeX reports as repeated (error)
+  unused-bib-entry      bibliography entry never cited (info)
+  missing-bibliography  a .bib file named by \\bibliography/\\addbibresource is
+                        not found, or citations exist with no bibliography (warning)
 
 Judgement rules (heuristic candidates for a person to confirm; never proof
 of an error, and never a statement about mathematical correctness):
@@ -25,8 +36,19 @@ of an error, and never a statement about mathematical correctness):
   notation-used-before-defined  symbol appears in mathematics before its definition
 
 Comments, verbatim-like environments and \\verb are ignored. If an included
-file is missing, undefined-label and unused-label findings are suppressed,
-because the missing file may define or reference those labels.
+file is missing, undefined-label, unused-label, undefined-citation and
+unused-bib-entry findings are suppressed, because the missing file may define
+or use those labels and keys. If a .bib file is missing, undefined-citation
+findings are suppressed for the same reason.
+
+Citation keys come from \\cite, \\citep, \\citet, \\parencite, \\textcite,
+\\autocite, \\footcite, \\nocite and their relatives (see CITE_COMMANDS).
+\\nocite{*} marks every entry as used. Bibliography entries come from the
+.bib files named by \\bibliography{a,b} or \\addbibresource{a.bib}, and from
+\\bibitem in a thebibliography environment. In .bib files, @string,
+@preamble and @comment are not entries, and lines whose first non-blank
+character is % are skipped (Biber's rule; BibTeX itself would still read an
+entry there).
 
 Exit codes: 0 = no findings; 1 = findings; 2 = usage or input error.
 """
@@ -43,7 +65,7 @@ import subprocess
 import sys
 from collections import Counter, OrderedDict, defaultdict
 
-__version__ = "0.1.0"
+__version__ = "0.2.0"
 
 VERBATIM_ENVS = {"verbatim", "verbatim*", "Verbatim", "Verbatim*", "lstlisting",
                  "minted", "comment", "BVerbatim", "LVerbatim"}
@@ -63,6 +85,12 @@ VARIANT_PAIRS = [("\\epsilon", "\\varepsilon"), ("\\phi", "\\varphi"),
                  ("\\theta", "\\vartheta"), ("\\rho", "\\varrho"), ("\\sigma", "\\varsigma"),
                  ("\\pi", "\\varpi")]
 BOLD_MACROS = ["\\mathbf", "\\boldsymbol", "\\bm", "\\vec"]
+CITE_COMMANDS = {"cite", "Cite", "citep", "Citep", "citet", "Citet", "citealp", "Citealp",
+                 "citealt", "Citealt", "citeauthor", "Citeauthor", "citeyear", "citeyearpar",
+                 "citenum", "parencite", "Parencite", "textcite", "Textcite", "autocite",
+                 "Autocite", "footcite", "footcitetext", "smartcite", "Smartcite",
+                 "supercite", "fullcite", "nocite"}
+NOT_BIB_ENTRIES = {"string", "preamble", "comment"}
 SEVERITY_ORDER = {"error": 0, "warning": 1, "info": 2}
 
 
@@ -273,8 +301,9 @@ def rule_labels(project, data) -> list:
                                    f"label '{key}' is never referenced"))
     for f, n, target in project.missing:
         unresolved = sorted({r[1] for r in refs if r[1] not in labels})
-        msg = f"included file '{target}' was not found; undefined-label and unused-label " \
-              f"checks are suppressed because it may define or use labels"
+        msg = f"included file '{target}' was not found; undefined-label, unused-label, " \
+              f"undefined-citation and unused-bib-entry checks are suppressed because it " \
+              f"may define or use labels and citations"
         if unresolved:
             msg += f" (references not resolved in the files read: {', '.join(unresolved)})"
         out.append(Finding("missing-input", "deterministic", "warning", f, n, msg))
@@ -364,6 +393,149 @@ def rule_theorem_counters(data) -> list:
                     f"'{e}' is numbered {('within ' + within(e)) if within(e) else 'without a parent counter'} "
                     f"while most theorem-class environments are numbered "
                     f"{('within ' + common) if common else 'without a parent counter'}"))
+    return out
+
+
+# --------------------------------------------------------------------------
+# Citations (deterministic)
+# --------------------------------------------------------------------------
+
+CITE_RE = re.compile(r"\\(" + "|".join(sorted(CITE_COMMANDS, key=len, reverse=True)) +
+                     r")\*?((?:\s*\[[^\]]*\]){0,2})\s*\{([^}]*)\}")
+BIBRES_RE = re.compile(r"\\(bibliography|addbibresource)\s*(?:\[[^\]]*\])?\s*\{([^}]+)\}")
+BIBITEM_RE = re.compile(r"\\bibitem\s*(?:\[[^\]]*\])?\s*\{([^}]+)\}")
+
+
+def parse_bib(text: str) -> list[tuple[str, int]]:
+    """Return (key, line) for each entry. Only an '@' outside every entry starts
+    an entry, so an '@' inside a field (an e-mail address, say) is not one."""
+    line_starts = [0] + [m.end() for m in re.finditer("\n", text)]
+    skipped = {i + 1 for i, ln in enumerate(text.split("\n")) if ln.lstrip().startswith("%")}
+    head = re.compile(r"@\s*([A-Za-z]+)\s*([{(])\s*([^,\s{}()]*)")
+    out, i, n = [], 0, len(text)
+    while True:
+        j = text.find("@", i)
+        if j < 0:
+            return out
+        line = bisect.bisect_right(line_starts, j)
+        m = head.match(text, j)
+        if not m or line in skipped:
+            i = j + 1
+            continue
+        if m.group(1).lower() not in NOT_BIB_ENTRIES and m.group(3):
+            out.append((m.group(3), line))
+        opener, k, depth = m.group(2), m.end(2), 0
+        while k < n:
+            ch = text[k]
+            if ch == "{":
+                depth += 1
+            elif ch == "}":
+                if depth == 0 and opener == "{":
+                    break
+                depth -= 1
+            elif ch == ")" and opener == "(" and depth == 0:
+                break
+            k += 1
+        i = k + 1
+
+
+def scan_citations(project: Project) -> dict:
+    cites, items, resources = [], [], []   # cites: (cmd, key, file, line)
+    spaced = []                             # (cmd, [keys], file, line)
+    for f, n, line in project.lines:
+        for m in CITE_RE.finditer(line):
+            bad = []
+            for raw in m.group(3).split(","):
+                if raw.strip():
+                    cites.append((m.group(1), raw.strip(), f, n))
+                    if raw != raw.rstrip():
+                        bad.append(raw.strip())
+            if bad:
+                spaced.append((m.group(1), bad, f, n))
+        for m in BIBRES_RE.finditer(line):
+            for name in m.group(2).split(","):
+                if name.strip():
+                    resources.append((m.group(1), name.strip(), f, n))
+        for m in BIBITEM_RE.finditer(line):
+            items.append((m.group(1).strip(), f, n))
+    entries = [(key, f, n) for key, f, n in items]
+    missing_bib = []
+    for cmd, name, f, n in resources:
+        target = name if name.lower().endswith(".bib") else name + ".bib"
+        path = os.path.join(project.root, target)
+        if not os.path.isfile(path):
+            if not _is_system_file(target):
+                missing_bib.append((name, f, n))
+            continue
+        with open(path, encoding="utf-8", errors="replace") as fh:
+            for key, line in parse_bib(fh.read()):
+                entries.append((key, project.rel(path), line))
+    return {"cites": cites, "entries": entries, "resources": resources,
+            "missing_bib": missing_bib, "has_bibitems": bool(items), "spaced": spaced}
+
+
+def rule_citations(project, cdata) -> list:
+    out = []
+    cites, entries = cdata["cites"], cdata["entries"]
+    by_key, first_fold, duplicated = {}, {}, set()
+    for key, f, n in entries:
+        fold = key.lower()
+        if fold in first_fold:
+            duplicated.add(fold)
+            k0, f0, n0 = first_fold[fold]
+            same = k0 == key
+            out.append(Finding(
+                "duplicate-bib-entry", "deterministic", "error", f, n,
+                (f"bibliography key '{key}' is defined more than once; first entry at {f0}:{n0}"
+                 if same else
+                 f"bibliography key '{key}' differs only in letter case from '{k0}' at "
+                 f"{f0}:{n0}; BibTeX reports this as a repeated entry (Biber treats them "
+                 f"as different keys)"),
+                [{"file": f0, "line": n0}]))
+        else:
+            first_fold[fold] = (key, f, n)
+        by_key.setdefault(key, (f, n))
+    has_source = bool(cdata["resources"]) or cdata["has_bibitems"]
+    real_cites = [c for c in cites if c[1] != "*"]
+    if real_cites and not has_source:
+        c = real_cites[0]
+        out.append(Finding("missing-bibliography", "deterministic", "warning", c[2], c[3],
+                           "citations are used but no bibliography was found (no "
+                           "\\bibliography, \\addbibresource or thebibliography); citation "
+                           "keys were not checked"))
+        return out
+    for cmd, keys, f, n in cdata["spaced"]:
+        out.append(Finding("citation-key-space", "deterministic", "error", f, n,
+                           f"\\{cmd}{{...}}: key{'s' if len(keys) > 1 else ''} "
+                           f"{', '.join(repr(k) for k in keys)} "
+                           f"{'are' if len(keys) > 1 else 'is'} followed by a space; LaTeX "
+                           f"keeps the space as part of the key, so the citation is undefined "
+                           f"(BibTeX: 'White space in argument')"))
+    for name, f, n in cdata["missing_bib"]:
+        out.append(Finding("missing-bibliography", "deterministic", "warning", f, n,
+                           f"bibliography file '{name}' was not found; undefined-citation "
+                           f"checks are suppressed because it may define the missing keys"))
+    if not project.missing and not cdata["missing_bib"]:
+        for cmd, key, f, n in real_cites:
+            if key in by_key:
+                continue
+            near = [k for k in by_key if k.lower() == key.lower()]
+            if near:
+                out.append(Finding("citation-key-case", "deterministic", "warning", f, n,
+                                   f"\\{cmd}{{{key}}} matches the entry '{near[0]}' only if "
+                                   f"letter case is ignored; BibTeX accepts this, Biber reports "
+                                   f"the citation as undefined"))
+            else:
+                out.append(Finding("undefined-citation", "deterministic", "error", f, n,
+                                   f"\\{cmd}{{{key}}} cites a key with no bibliography entry"))
+    if not project.missing and not any(c[1] == "*" for c in cites):
+        # Case-insensitive, so that a key cited with the wrong case (already
+        # reported as undefined) does not also make its entry look unused.
+        cited = {c[1].lower() for c in real_cites}
+        for key, (f, n) in by_key.items():
+            if key.lower() not in cited and key.lower() not in duplicated:
+                out.append(Finding("unused-bib-entry", "deterministic", "info", f, n,
+                                   f"bibliography entry '{key}' is never cited"))
     return out
 
 
@@ -554,7 +726,8 @@ def check(main: str, notation: bool = True) -> dict:
     project = Project(main)
     data = scan(project)
     findings = rule_labels(project, data) + rule_hard_coded(project, data) + \
-        rule_mixed_eqrefs(data) + rule_theorem_counters(data)
+        rule_mixed_eqrefs(data) + rule_theorem_counters(data) + \
+        rule_citations(project, scan_citations(project))
     if notation:
         findings += rule_notation(project)
     order = {f: i for i, f in enumerate(project.files)}
@@ -594,8 +767,9 @@ def render_md(report: dict) -> str:
               "consistency. It does not check whether any mathematics is correct.",
               "- Judgement findings are heuristic candidates; confirm each by reading both "
               "locations.",
-              "- Not checked: citation keys, labels created by custom macros, "
-              "\\declaretheorem (thmtools), and files that could not be found.", ""]
+              "- Not checked: labels created by custom macros, \\declaretheorem "
+              "(thmtools), multi-key citation commands such as \\cites, whether a cited "
+              "work exists or supports the text, and files that could not be found.", ""]
     return "\n".join(lines)
 
 

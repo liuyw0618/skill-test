@@ -21,12 +21,19 @@ EXAMPLES = os.path.join(SKILL, "examples")
 PLANTED = os.path.join(EXAMPLES, "planted", "main.tex")
 CLEAN = os.path.join(EXAMPLES, "clean", "main.tex")
 MISSING = os.path.join(EXAMPLES, "missing-input", "main.tex")
+CIT_PLANTED = os.path.join(EXAMPLES, "citations-planted", "main.tex")
+CIT_CLEAN = os.path.join(EXAMPLES, "citations-clean", "main.tex")
+ALL_PROJECTS = (PLANTED, CLEAN, MISSING, CIT_PLANTED, CIT_CLEAN)
+CITATION_RULES = {"undefined-citation", "citation-key-case", "citation-key-space",
+                  "duplicate-bib-entry", "unused-bib-entry", "missing-bibliography"}
 sys.path.insert(0, os.path.join(SKILL, "scripts"))
 
 import check_latex as cl  # noqa: E402
 
 with open(os.path.join(EXAMPLES, "planted", "expected.json")) as fh:
     EXPECTED = json.load(fh)
+with open(os.path.join(EXAMPLES, "citations-planted", "expected.json")) as fh:
+    CIT_EXPECTED = json.load(fh)
 
 
 def tree_digest(folder):
@@ -118,6 +125,127 @@ class TestPlantedProject(unittest.TestCase):
                 "It does not check whether any mathematics is correct", ""))
 
 
+class TestCitationAnswerKeyIsHonest(unittest.TestCase):
+    def test_snippets_are_on_the_stated_lines(self):
+        for e in CIT_EXPECTED["deterministic"]:
+            with open(os.path.join(EXAMPLES, "citations-planted", e["file"])) as fh:
+                line = fh.read().split("\n")[e["line"] - 1]
+            self.assertIn(e["snippet"], line, e)
+
+
+class TestCitationsPlanted(unittest.TestCase):
+    @classmethod
+    def setUpClass(cls):
+        cls.report = cl.check(CIT_PLANTED)
+
+    def test_every_planted_citation_error_found_at_correct_file_line(self):
+        expected = {(e["rule"], e["file"], e["line"]) for e in CIT_EXPECTED["deterministic"]}
+        self.assertEqual(keyset(self.report["findings"]), expected)
+
+    def test_each_citation_rule_is_exercised(self):
+        rules = {f["rule"] for f in self.report["findings"]}
+        self.assertEqual(rules, CITATION_RULES - {"missing-bibliography"})
+
+    def test_duplicates_cite_the_first_entry(self):
+        dups = {(f["file"], f["line"]): f["related"] for f in self.report["findings"]
+                if f["rule"] == "duplicate-bib-entry"}
+        for e in CIT_EXPECTED["deterministic"]:
+            if e["rule"] == "duplicate-bib-entry":
+                f, n = e["related"].split(":")
+                self.assertEqual(dups[(e["file"], e["line"])], [{"file": f, "line": int(n)}])
+
+    def test_traps_are_not_reported(self):
+        text = json.dumps(self.report)
+        for ghost in ("ghost2000", "ghost2001", "ghost2002", "ghost2003", "jpc", "example.org"):
+            self.assertNotIn(ghost, text)
+        self.assertNotIn("hard-coded-reference", {f["rule"] for f in self.report["findings"]})
+
+
+class TestCitationsClean(unittest.TestCase):
+    def test_clean_control_is_silent(self):
+        self.assertEqual(cl.check(CIT_CLEAN)["findings"], [])
+        self.assertEqual(cl.main([CIT_CLEAN, "--md", os.devnull]), 0)
+
+
+class TestCitationUnits(unittest.TestCase):
+    def _check(self, files):
+        with tempfile.TemporaryDirectory() as tmp:
+            for name, text in files.items():
+                with open(os.path.join(tmp, name), "w") as fh:
+                    fh.write(text)
+            return cl.check(os.path.join(tmp, "m.tex"))["findings"]
+
+    def test_parse_bib_skips_strings_comments_and_field_at_signs(self):
+        bib = ("% @article{c1, title={x}}\n@string{j = {J}}\n@article{a1,\n note = {x@y.org},\n"
+               " title = {{Nested} (1)}\n}\n@comment{@article{c2,}}\n@Book(b1, title = {T (2nd ed.)})\n")
+        self.assertEqual(cl.parse_bib(bib), [("a1", 3), ("b1", 8)])
+
+    def test_nocite_star_marks_all_entries_used(self):
+        fs = self._check({"m.tex": "\\nocite{*}\n\\bibliography{r}\n",
+                          "r.bib": "@misc{a,}\n@misc{b,}\n"})
+        self.assertEqual(fs, [])
+
+    def test_thebibliography_items_are_entries(self):
+        fs = self._check({"m.tex": "\\cite{a} \\cite{z}\n\\begin{thebibliography}{9}\n"
+                                   "\\bibitem{a} A.\n\\bibitem{b} B.\n\\bibitem{a} A again.\n"
+                                   "\\end{thebibliography}\n"})
+        self.assertEqual(sorted((f["rule"], f["line"]) for f in fs),
+                         [("duplicate-bib-entry", 5), ("undefined-citation", 1),
+                          ("unused-bib-entry", 4)])
+
+    def test_missing_bib_file_suppresses_undefined_citations(self):
+        fs = self._check({"m.tex": "\\cite{a,q}\n\\bibliography{r,gone}\n",
+                          "r.bib": "@misc{a,}\n"})
+        self.assertEqual([(f["rule"], f["line"]) for f in fs], [("missing-bibliography", 2)])
+        self.assertIn("gone", fs[0]["message"])
+
+    def test_missing_input_suppresses_undefined_and_unused_citations(self):
+        fs = self._check({"m.tex": "\\cite{q}\n\\input{gone}\n\\bibliography{r}\n",
+                          "r.bib": "@misc{a,}\n"})
+        self.assertEqual([f["rule"] for f in fs], ["missing-input"])
+
+    def test_biblatex_resources_and_optional_arguments(self):
+        fs = self._check({"m.tex": "\\addbibresource{r.bib}\n\\parencite[see][12]{a}"
+                                   " \\textcite{b} \\autocite*{c}\n",
+                          "r.bib": "@misc{a,}\n@misc{b,}\n"})
+        self.assertEqual([(f["rule"], f["message"]) for f in fs],
+                         [("undefined-citation", "\\autocite{c} cites a key with no bibliography entry")])
+
+    def test_leading_space_after_comma_is_fine(self):
+        fs = self._check({"m.tex": "\\cite{a, b}\n\\bibliography{r}\n",
+                          "r.bib": "@misc{a,}\n@misc{b,}\n"})
+        self.assertEqual(fs, [])
+
+
+@unittest.skipUnless(shutil.which("pdflatex") and shutil.which("bibtex"), "pdflatex/bibtex not installed")
+class TestCitationsAgreeWithBibtex(unittest.TestCase):
+    def _run(self, main):
+        with tempfile.TemporaryDirectory() as tmp:
+            shutil.copytree(os.path.dirname(main), tmp, dirs_exist_ok=True)
+            run = lambda *c: subprocess.run(c, cwd=tmp, capture_output=True, text=True)
+            run("pdflatex", "-interaction=nonstopmode", "main")
+            bib = run("bibtex", "main")
+            run("pdflatex", "-interaction=nonstopmode", "main")
+            run("pdflatex", "-interaction=nonstopmode", "main")
+            with open(os.path.join(tmp, "main.log"), errors="replace") as fh:
+                log = fh.read()
+            return bib.returncode, bib.stdout, log
+
+    def test_bibtex_confirms_the_planted_errors(self):
+        _, out, log = self._run(CIT_PLANTED)
+        for e in CIT_EXPECTED["deterministic"]:
+            if e["bibtex"].startswith(("I didn't", "White space", "Repeated")):
+                self.assertIn(e["bibtex"].split(";")[0], out, e)
+        self.assertIn("Citation `alpha2019 ' on page 1 undefined", log)
+        self.assertNotIn("Epsilon2017' on page", log)  # BibTeX resolves the case variant
+
+    def test_clean_control_has_no_bibtex_or_citation_warnings(self):
+        code, out, log = self._run(CIT_CLEAN)
+        self.assertEqual(code, 0, out)
+        self.assertNotIn("Warning--", out)
+        self.assertNotIn("undefined", log)
+
+
 class TestCleanControl(unittest.TestCase):
     def test_clean_project_is_silent(self):
         report = cl.check(CLEAN)
@@ -127,13 +255,13 @@ class TestCleanControl(unittest.TestCase):
 
 class TestReadOnly(unittest.TestCase):
     def test_source_files_unchanged_after_runs(self):
-        before = {p: tree_digest(os.path.dirname(p)) for p in (PLANTED, CLEAN, MISSING)}
+        before = {p: tree_digest(os.path.dirname(p)) for p in ALL_PROJECTS}
         with tempfile.TemporaryDirectory() as tmp:
-            for p in (PLANTED, CLEAN, MISSING):
+            for p in ALL_PROJECTS:
                 cl.main([p, "--json", os.path.join(tmp, "r.json"), "--md", os.path.join(tmp, "r.md")])
                 subprocess.run([sys.executable, os.path.join(SKILL, "scripts", "check_latex.py"), p],
                                capture_output=True)
-        after = {p: tree_digest(os.path.dirname(p)) for p in (PLANTED, CLEAN, MISSING)}
+        after = {p: tree_digest(os.path.dirname(p)) for p in ALL_PROJECTS}
         self.assertEqual(before, after)
 
     def test_refuses_to_write_report_into_project(self):
@@ -174,8 +302,11 @@ class TestUnits(unittest.TestCase):
             with open(p, "w") as fh:
                 fh.write("\\cite[Theorem 2.1]{a}, Lemma 4 of \\cite{a}, Theorem~5 in \\cite{b}.\n"
                          "See Section 3 and Eq.~(4).\n")
-            rules = [(f["rule"], f["line"]) for f in cl.check(p)["findings"]]
+            findings = cl.check(p)["findings"]
+        rules = [(f["rule"], f["line"]) for f in findings if f["rule"] == "hard-coded-reference"]
         self.assertEqual(rules, [("hard-coded-reference", 2), ("hard-coded-reference", 2)])
+        # The snippet cites works but has no bibliography: reported once, not per key.
+        self.assertEqual([f["rule"] for f in findings].count("missing-bibliography"), 1)
 
 
 @unittest.skipUnless(shutil.which("pdflatex"), "pdflatex not installed")
@@ -204,7 +335,8 @@ class TestAgreesWithLatex(unittest.TestCase):
 
 class TestCommittedReports(unittest.TestCase):
     def test_committed_reports_match_a_fresh_run(self):
-        for name, main in (("planted", PLANTED), ("clean", CLEAN), ("missing-input", MISSING)):
+        for name, main in (("planted", PLANTED), ("clean", CLEAN), ("missing-input", MISSING),
+                           ("citations-planted", CIT_PLANTED), ("citations-clean", CIT_CLEAN)):
             report = cl.check(main)
             with open(os.path.join(EXAMPLES, "reports", f"{name}.json")) as fh:
                 self.assertEqual(json.load(fh), json.loads(json.dumps(report)), name)

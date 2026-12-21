@@ -1,0 +1,75 @@
+{
+  "tool": "scan_manuscript.py 0.1.0",
+  "manuscript": "main.tex",
+  "files_read": [
+    "main.tex"
+  ],
+  "lines_read": 102,
+  "missing_inputs": [],
+  "findings": [
+    {
+      "rule": "claim-number-not-in-body",
+      "kind": "deterministic",
+      "axis": "A4",
+      "file": "main.tex",
+      "line": 17,
+      "evidence": "42\\% relative to the full compartmental model, while running 15 times",
+      "message": "'42\\%' is stated in the abstract but the number 42 appears nowhere in the body of the paper; check it against the results"
+    },
+    {
+      "rule": "stochastic-without-seed",
+      "kind": "deterministic",
+      "axis": "A3",
+      "file": "main.tex",
+      "line": 63,
+      "evidence": "noise. Forecast skill is assessed with a Monte Carlo ensemble of 200 runs,",
+      "message": "'Monte Carlo' describes a random or Monte Carlo method, but no random seed is mentioned anywhere in the manuscript"
+    },
+    {
+      "rule": "float-not-referenced",
+      "kind": "deterministic",
+      "axis": "A6",
+      "file": "main.tex",
+      "line": 81,
+      "evidence": "\\label{fig:sensitivity}",
+      "message": "figure 'fig:sensitivity' is never referenced in the text"
+    },
+    {
+      "rule": "no-availability-statement",
+      "kind": "deterministic",
+      "axis": "A3",
+      "file": "main.tex",
+      "line": null,
+      "evidence": "searched the whole manuscript for: data/code/software availability, available at/from/on/in, github.com, gitlab.com, zenodo, osf.io, doi.org/, supplementary code/data/material",
+      "message": "no data or code availability statement was found",
+      "scope": "manuscript"
+    },
+    {
+      "rule": "strong-claim-wording",
+      "kind": "candidate",
+      "axis": "A4",
+      "file": "main.tex",
+      "line": 93,
+      "evidence": "accurately and 15 times faster than the full model. This proves that the",
+      "message": "'proves' in the conclusions: check that the results support a claim this strong (candidate for judgement, not a problem by itself)"
+    },
+    {
+      "rule": "strong-claim-wording",
+      "kind": "candidate",
+      "axis": "A4",
+      "file": "main.tex",
+      "line": 94,
+      "evidence": "reduced model is optimal for all seasonal epidemics and should replace",
+      "message": "'optimal' in the conclusions: check that the results support a claim this strong (candidate for judgement, not a problem by itself)"
+    },
+    {
+      "rule": "strong-claim-wording",
+      "kind": "candidate",
+      "axis": "A4",
+      "file": "main.tex",
+      "line": 94,
+      "evidence": "reduced model is optimal for all seasonal epidemics and should replace",
+      "message": "'for all' in the conclusions: check that the results support a claim this strong (candidate for judgement, not a problem by itself)"
+    }
+  ]
+}
