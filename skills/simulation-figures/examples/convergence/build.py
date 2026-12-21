@@ -155,12 +155,13 @@ def build(source: str, out: str) -> dict:
     cols, info = load_data.load_table(source)
     for c in ("method", "n_steps", "h", "error", "status"):
         if c not in cols:
-            raise SystemExit(f"source is missing column '{c}'")
+            raise load_data.DataError(f"source is missing column '{c}'")
     keep, excl_log = exclusions.apply_rule(cols, SPEC["exclusion_rule"], ["method", "n_steps"])
     nonfinite_kept = int((~np.isfinite(cols["error"][keep])).sum())
     if nonfinite_kept:
-        raise SystemExit(f"{nonfinite_kept} kept rows have non-finite error; state a rule "
-                         "for them instead of letting the plot drop them silently")
+        raise load_data.DataError(f"{nonfinite_kept} kept rows have non-finite error; "
+                                  "state a rule for them instead of letting the plot "
+                                  "drop them silently")
 
     # Figure
     fig_path = os.path.join(out, "figure.pdf")
@@ -309,7 +310,11 @@ def main(argv=None):
     p.add_argument("--source", default=os.path.join(HERE, "data", "source.csv"))
     p.add_argument("--out", default=os.path.join(HERE, "after"))
     args = p.parse_args(argv)
-    audit = build(args.source, args.out)
+    try:
+        audit = build(args.source, args.out)
+    except load_data.DataError as exc:
+        print(f"error: {exc}", file=sys.stderr)
+        return 2
     f = audit["figure"]
     ok = f["width_ok"] and f["min_font_ok"] and not audit["table"]["self_check_failures"]
     print(f"figure: {f['measured_width_mm']} mm wide, smallest text "

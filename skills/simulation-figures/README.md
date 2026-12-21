@@ -18,12 +18,12 @@ marked NOT RUN at the end of this file have not been done.
 | `scripts/table_tools.py` | Booktabs writer from computed cells; table checker. |
 | `scripts/audit_pdf.py` | Measures PDF width, smallest/largest text and fonts. |
 | `examples/convergence/generate_source_data.py` | Generates the **synthetic** source data (logistic ODE solved with Euler, Heun and RK4). |
-| `examples/convergence/data/` | The same 24-row table as `.csv`, `.mat` v7, `.mat` v7.3 and `.npz`. |
+| `examples/convergence/data/` | The same 24-row table as `.csv`, `.mat` v7, `.mat` v7.3 and `.npz`, plus two `.mat` files saved by MATLAB R2025a from `source.csv` (provenance and hashes in [`PROVENANCE.md`](examples/convergence/data/PROVENANCE.md)). |
 | `examples/convergence/before.py`, `before/` | Default plotting and table code on the same data, and its measured audit. |
 | `examples/convergence/build.py`, `after/` | The Skill's output: `figure.pdf`, `table.tex`, `table_values.json`, `caption.tex`, `audit.json`, `audit.md`. |
 | `examples/convergence/recompute.py` | Independent recomputation of every table value. |
 | `examples/convergence/preview.tex` | Compiles the outputs as a manuscript would use them. |
-| `tests/test_simulation_figures.py` | Offline tests (25). |
+| `tests/test_simulation_figures.py` | Offline tests (37). |
 
 ## Requirements
 
@@ -61,7 +61,7 @@ python3 examples/convergence/generate_source_data.py
 ```
 
 ```bash
-# Build the "after" outputs from any of the four formats (into a scratch folder,
+# Build the "after" outputs from any file in data/ (into a scratch folder,
 # so the committed after/ is not overwritten)
 python3 examples/convergence/build.py --source examples/convergence/data/source_v73.mat --out /tmp/after-v73
 ```
@@ -84,15 +84,20 @@ python3 -m unittest discover -s tests -v
 
 ## Limitations and NOT RUN items
 
-- NOT RUN: loading a `.mat` file saved by MATLAB itself. The `.mat` samples
-  were written by SciPy (v7) and h5py (v7.3) in MATLAB's layouts.
+- Tested against two files saved by MATLAB R2025a on Windows (v7 and v7.3),
+  each holding the table as one 1-by-1 struct. Every value loads bit-for-bit
+  equal to `source.csv`, and both builds give the committed table. Other
+  MATLAB releases and other layouts that MATLAB can write have not been
+  tested.
 - NOT RUN: an agent session using this Skill on a user's own data
   (acceptance tests RF-06 and integrity test I-05).
 - NOT RUN: checking the figure against a specific journal's artwork
   requirements. 88.9 mm (3.5 in) is a common single-column width; the user
   must confirm their journal's value.
-- Not supported: MATLAB structs, tables and timetables; multi-dimensional
-  arrays; MATLAB-side figure templates.
+- Not supported, and refused with an error rather than guessed: struct
+  arrays, nested structs, MATLAB `table`, `timetable` and `string` objects,
+  and multi-dimensional arrays. MATLAB-side figure templates are not
+  provided.
 - PDF bytes are identical between runs in the same environment; other
   Matplotlib versions produce different bytes (the tests compare
   measurements, not bytes, across environments).

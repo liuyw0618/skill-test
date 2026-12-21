@@ -12,13 +12,20 @@ Supported layouts:
          are parsed as float64; columns that do not parse are kept as text.
          Empty fields are kept as NaN (numeric) or "" (text) and counted in
          the notes; they are never filled in.
-- .mat   v7 (and v5/v6): read with scipy.io.loadmat. Each column is a
-         top-level variable holding a vector (numeric) or a char matrix /
-         cell array of strings (text).
+- .mat   v7 (and v5/v6): read with scipy.io.loadmat. Each column is either
+         a top-level variable or a field of a top-level 1-by-1 struct
+         (for example `data.method`, `data.error` after `save(f, 'data')`),
+         holding a vector (numeric) or a char matrix / cell array of
+         strings (text). Integer classes (uint16, int32, ...) are kept and
+         named in the notes.
 - .mat   v7.3 (HDF5): read with h5py. Same variables, in MATLAB's
          column-major HDF5 layout (an m-by-1 vector is stored as 1-by-m,
-         a char matrix as uint16 codes). Cell arrays of strings are read
-         through their object references.
+         a char matrix as uint16 codes, a struct as an HDF5 group). Cell
+         arrays of strings are read through their object references.
+
+Not supported (the loader stops with an error rather than guessing): struct
+arrays, nested structs, MATLAB `table`, `timetable` and `string` objects,
+and matrices with more than one row and column.
 - .npz   One array per column, numeric or Unicode.
 
 Usage (prints the structure, for step 1 of the Skill's workflow):
@@ -97,6 +104,32 @@ def _is_mat73(path: str) -> bool:
         return fh.read(8) == b"\x89HDF\r\n\x1a\n"
 
 
+def _add(cols: OrderedDict, name: str, value) -> None:
+    if name in cols:
+        raise DataError(f"column '{name}' appears twice (as a variable and as a "
+                        "struct field, or in two structs)")
+    cols[name] = value
+
+
+def _decode_v7(name: str, val, notes: list) -> np.ndarray:
+    if val.dtype == object:  # cell array of strings
+        out = []
+        for c in val.ravel():
+            c = np.asarray(c)
+            if c.dtype.kind not in "U" and c.size:
+                raise DataError(f"'{name}': cell array holds {c.dtype} values; only "
+                                "cell arrays of character vectors are supported")
+            out.append(str(c.ravel()[0]).rstrip() if c.size else "")
+        notes.append(f"'{name}': cell array decoded to text")
+        return np.array(out, dtype=str)
+    if val.dtype.kind == "U":
+        notes.append(f"'{name}': char matrix decoded to text, trailing blanks removed")
+        return np.array([s.rstrip() for s in val.ravel()], dtype=str)
+    if val.dtype.kind in "iu":
+        notes.append(f"'{name}': MATLAB integer class {val.dtype} kept as integer")
+    return _as_column(name, val, notes)
+
+
 def load_mat_v7(path: str):
     try:
         from scipy.io import loadmat
@@ -108,15 +141,20 @@ def load_mat_v7(path: str):
     for name, val in raw.items():
         if name.startswith("__"):
             continue
-        if val.dtype == object:  # cell array of strings
-            cols[name] = np.array([str(np.asarray(c).ravel()[0]) if np.asarray(c).size
-                                   else "" for c in val.ravel()], dtype=str)
-            notes.append(f"'{name}': cell array decoded to text")
-        elif val.dtype.kind == "U":
-            cols[name] = np.array([s.rstrip() for s in val.ravel()], dtype=str)
-            notes.append(f"'{name}': char matrix decoded to text, trailing blanks removed")
+        if val.dtype.names:  # struct
+            if val.size != 1:
+                raise DataError(f"'{name}' is a {val.shape} struct array; only a 1-by-1 "
+                                "struct of column vectors is supported")
+            rec = val.ravel()[0]
+            notes.append(f"'{name}': 1-by-1 struct; fields read as columns, in "
+                         f"stored order: {', '.join(val.dtype.names)}")
+            for field in val.dtype.names:
+                fval = np.asarray(rec[field])
+                if fval.dtype.names:
+                    raise DataError(f"'{name}.{field}' is a nested struct; not supported")
+                _add(cols, field, _decode_v7(f"{name}.{field}", fval, notes))
         else:
-            cols[name] = _as_column(name, val, notes)
+            _add(cols, name, _decode_v7(name, val, notes))
     return cols, notes
 
 
@@ -129,31 +167,69 @@ def load_mat_v73(path: str):
              "column-major layout"]
     cols = OrderedDict()
 
+    def matlab_class(obj) -> str:
+        cls = obj.attrs.get("MATLAB_class", b"")
+        return cls.decode() if isinstance(cls, bytes) else str(cls)
+
     def decode_chars(ds) -> list:
+        if ds.attrs.get("MATLAB_empty", 0):
+            return [""]
         codes = np.asarray(ds).T  # rows x chars
         if codes.ndim == 1:
             codes = codes[None, :]
         return ["".join(chr(c) for c in row if c != 0).rstrip() for row in codes]
 
+    def decode(name: str, ds) -> np.ndarray:
+        cls = matlab_class(ds)
+        if cls == "char":
+            notes.append(f"'{name}': char matrix (uint16 codes) decoded to text")
+            return np.array(decode_chars(ds), dtype=str)
+        if cls == "cell":
+            refs = np.asarray(ds).T.ravel()
+            out = []
+            for r in refs:
+                item = f[r]
+                if matlab_class(item) not in ("char", "canonical empty") and \
+                        not item.attrs.get("MATLAB_empty", 0):
+                    raise DataError(f"'{name}': cell array holds {matlab_class(item)!r} "
+                                    "values; only cell arrays of character vectors are "
+                                    "supported")
+                out.append("".join(decode_chars(item)))
+            notes.append(f"'{name}': cell array of strings decoded to text")
+            return np.array(out, dtype=str)
+        if cls in ("string", "table", "timetable", "datetime", "categorical") or \
+                "MATLAB_object_decode" in ds.attrs:
+            raise DataError(f"'{name}' is a MATLAB {cls or 'object'}; save it as a "
+                            "numeric vector, char matrix or cell array of character "
+                            "vectors")
+        if cls not in ("double", "single"):
+            notes.append(f"'{name}': MATLAB class {cls} kept as stored")
+        return _as_column(name, np.asarray(ds).T, notes)
+
     with h5py.File(path, "r") as f:
         for name in f.keys():
             if name.startswith("#"):
                 continue
-            ds = f[name]
-            if not isinstance(ds, h5py.Dataset):
-                raise DataError(f"'{name}' is a struct or group; save columns as "
-                                "top-level variables")
-            cls = ds.attrs.get("MATLAB_class", b"")
-            cls = cls.decode() if isinstance(cls, bytes) else str(cls)
-            if cls == "char":
-                cols[name] = np.array(decode_chars(ds), dtype=str)
-                notes.append(f"'{name}': char matrix (uint16 codes) decoded to text")
-            elif cls == "cell":
-                refs = np.asarray(ds).T.ravel()
-                cols[name] = np.array(["".join(decode_chars(f[r])) for r in refs], dtype=str)
-                notes.append(f"'{name}': cell array of strings decoded to text")
+            obj = f[name]
+            if isinstance(obj, h5py.Group):
+                if matlab_class(obj) != "struct":
+                    raise DataError(f"'{name}' is an HDF5 group of MATLAB class "
+                                    f"{matlab_class(obj)!r}; not supported")
+                fields = obj.attrs.get("MATLAB_fields")
+                order = (["".join(c.decode() for c in fld) for fld in fields]
+                         if fields is not None else list(obj.keys()))
+                notes.append(f"'{name}': 1-by-1 struct; fields read as columns, in "
+                             f"stored order: {', '.join(order)}")
+                for field in order:
+                    member = obj[field]
+                    if isinstance(member, h5py.Group):
+                        raise DataError(f"'{name}.{field}' is a nested struct; not supported")
+                    if member.dtype == h5py.ref_dtype and matlab_class(member) != "cell":
+                        raise DataError(f"'{name}' is a struct array; only a 1-by-1 "
+                                        "struct of column vectors is supported")
+                    _add(cols, field, decode(f"{name}.{field}", member))
             else:
-                cols[name] = _as_column(name, np.asarray(ds).T, notes)
+                _add(cols, name, decode(name, obj))
     return cols, notes
 
 

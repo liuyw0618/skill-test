@@ -46,15 +46,26 @@ def read(path: str) -> dict:
     if is_hdf5:
         import h5py
         with h5py.File(path, "r") as f:
+            # MATLAB itself saves `save(f, 'data', '-v7.3')` with a 1-by-1
+            # struct as an HDF5 group whose text fields are cell arrays.
+            g = f["data"] if "data" in f else f
+
             def text(name):
-                return ["".join(map(chr, col)).strip() for col in f[name][()].T]
+                ds = g[name]
+                if ds.dtype == h5py.ref_dtype:   # cell array of char vectors
+                    return ["".join(map(chr, f[r][()].ravel())).strip()
+                            for r in ds[()].T.ravel()]
+                return ["".join(map(chr, col)).strip() for col in ds[()].T]
             return {"method": text("method"), "status": text("status"),
-                    **{k: f[k][()].ravel().tolist() for k in ("n_steps", "h", "error")}}
+                    **{k: g[k][()].ravel().tolist() for k in ("n_steps", "h", "error")}}
     from scipy.io import loadmat
-    m = loadmat(path)
-    return {"method": [s.strip() for s in m["method"]],
-            "status": [s.strip() for s in m["status"]],
-            **{k: m[k].ravel().tolist() for k in ("n_steps", "h", "error")}}
+    m = loadmat(path, squeeze_me=True, struct_as_record=False)
+    src = m["data"] if "data" in m else m
+    get = (lambda k: getattr(src, k)) if "data" in m else (lambda k: src[k])
+    return {"method": [str(s).strip() for s in get("method")],
+            "status": [str(s).strip() for s in get("status")],
+            **{k: np.asarray(get(k), dtype=float).ravel().tolist()
+               for k in ("n_steps", "h", "error")}}
 
 
 def recompute(path: str) -> dict:

@@ -118,11 +118,16 @@ venue's policy.
 
 ## Limits
 
-- Supported inputs: `.csv`, `.mat` v7 (and v5/v6), `.mat` v7.3, `.npz`, with
-  one variable per column. MATLAB structs, tables and timetables, and
-  multi-dimensional arrays, are not read; save columns as separate vectors.
-- The `.mat` example files were written by Python in MATLAB's layouts, not
-  by MATLAB.
+- Supported inputs: `.csv`, `.mat` v7 (and v5/v6), `.mat` v7.3 and `.npz`.
+  Each column is a top-level vector or a field of one top-level 1-by-1
+  struct, such as `data.error` after `save(f, 'data')`. Text columns are
+  char matrices or cell arrays of character vectors. The loader stops with
+  an error for struct arrays, nested structs, MATLAB `table`, `timetable`
+  and `string` objects, and multi-dimensional arrays. Ask the user to save
+  such data as vectors; do not reshape it by guesswork.
+- Loading has been tested on files saved by MATLAB R2025a (v7 and v7.3) and
+  on Python-written files in MATLAB's layouts. Other MATLAB releases have not
+  been tested.
 - MATLAB figure output (as opposed to MATLAB data input) is not provided.
 - Font measurement covers text drawn as text. Text converted to paths is not
   measured.

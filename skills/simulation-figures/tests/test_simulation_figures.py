@@ -36,7 +36,13 @@ import load_data  # noqa: E402
 import recompute  # noqa: E402
 import table_tools as tt  # noqa: E402
 
-SOURCES = ["source.csv", "source_v7.mat", "source_v73.mat", "source.npz"]
+MATLAB_SAVED = {  # saved by MATLAB R2025a from source.csv; see data/PROVENANCE.md
+    "matlab_r2025a_v7.mat": ("mat-v7", b"MATLAB 5.0 MAT-file, Platform: PCWIN64",
+                             "6a6af609cafcac389762653460a9d74c0404c378ed2c12718e1ac71b8a2658dd"),
+    "matlab_r2025a_v73.mat": ("mat-v7.3", b"MATLAB 7.3 MAT-file, Platform: PCWIN64",
+                              "6a8ba07263515532e6bb7cb0fdd1d9bec5c1f5fc08e4acbe9f743a99ef715c54"),
+}
+SOURCES = ["source.csv", "source_v7.mat", "source_v73.mat", "source.npz"] + list(MATLAB_SAVED)
 
 
 def table_cells(path):
@@ -59,7 +65,9 @@ class TestLoaders(unittest.TestCase):
     def test_format_detection(self):
         fmts = {n: load_data.load_table(os.path.join(DATA, n))[1]["format"] for n in SOURCES}
         self.assertEqual(fmts, {"source.csv": "csv", "source_v7.mat": "mat-v7",
-                                "source_v73.mat": "mat-v7.3", "source.npz": "npz"})
+                                "source_v73.mat": "mat-v7.3", "source.npz": "npz",
+                                "matlab_r2025a_v7.mat": "mat-v7",
+                                "matlab_r2025a_v73.mat": "mat-v7.3"})
 
     def test_empty_csv_fields_are_kept_as_nan_and_logged(self):
         cols, info = load_data.load_table(os.path.join(DATA, "source.csv"))
@@ -108,6 +116,135 @@ class TestTableIsRecomputedFromSource(unittest.TestCase):
         self.assertAlmostEqual(v["euler/order"], 0.97, delta=0.005)
         self.assertAlmostEqual(v["heun/order"], 1.86, delta=0.005)
         self.assertAlmostEqual(v["rk4/order"], 3.83, delta=0.005)
+
+
+class TestMatlabSavedFixtures(unittest.TestCase):
+    """Files saved by MATLAB R2025a itself from source.csv (not written by Python)."""
+
+    def test_fixtures_are_unchanged(self):
+        for name, (_, _, digest) in MATLAB_SAVED.items():
+            self.assertEqual(load_data.sha256(os.path.join(DATA, name)), digest, name)
+
+    def test_headers_show_matlab_wrote_them(self):
+        for name, (_, header, _) in MATLAB_SAVED.items():
+            with open(os.path.join(DATA, name), "rb") as fh:
+                self.assertTrue(fh.read(116).startswith(header), name)
+
+    def test_every_value_is_bitwise_equal_to_the_csv(self):
+        ref, _ = load_data.load_table(os.path.join(DATA, "source.csv"))
+        for name in MATLAB_SAVED:
+            cols, info = load_data.load_table(os.path.join(DATA, name))
+            self.assertEqual(list(cols), list(ref), name)
+            self.assertEqual(info["rows"], 24, name)
+            for k, want in ref.items():
+                got = cols[k]
+                if want.dtype.kind == "f":
+                    got = got.astype(np.float64)
+                    nan = np.isnan(want)
+                    np.testing.assert_array_equal(np.isnan(got), nan, err_msg=f"{name}:{k}")
+                    np.testing.assert_array_equal(got[~nan].view(np.uint64),
+                                                  want[~nan].view(np.uint64),
+                                                  err_msg=f"{name}:{k}")
+                else:
+                    self.assertEqual(got.tolist(), want.tolist(), f"{name}:{k}")
+
+    def test_struct_layout_and_types_are_logged(self):
+        for name in MATLAB_SAVED:
+            _, info = load_data.load_table(os.path.join(DATA, name))
+            self.assertTrue(any("'data': 1-by-1 struct; fields read as columns" in n
+                                for n in info["notes"]), name)
+            self.assertTrue(any("'data.method': cell array" in n for n in info["notes"]), name)
+        _, info = load_data.load_table(os.path.join(DATA, "matlab_r2025a_v7.mat"))
+        self.assertIn("'data.n_steps': MATLAB integer class uint16 kept as integer",
+                      info["notes"])
+
+    def test_recomputation_is_identical_to_the_csv(self):
+        ref = recompute.recompute(os.path.join(DATA, "source.csv"))
+        for name in MATLAB_SAVED:
+            self.assertEqual(recompute.recompute(os.path.join(DATA, name)), ref, name)
+
+    def test_build_gives_identical_outputs(self):
+        # Compared with a CSV build in the same environment: PDF bytes depend on
+        # the Matplotlib version, so the committed after/ files are not used here.
+        with tempfile.TemporaryDirectory() as tmp:
+            ref = os.path.join(tmp, "csv")
+            build.build(os.path.join(DATA, "source.csv"), ref)
+            for name in MATLAB_SAVED:
+                out = os.path.join(tmp, name)
+                a = build.build(os.path.join(DATA, name), out)
+                self.assertEqual(a["source"]["format"], MATLAB_SAVED[name][0])
+                self.assertEqual(a["exclusions"]["n_excluded"], 2)
+                for f in ("figure.pdf", "caption.tex", "table_values.json"):
+                    with open(os.path.join(out, f), "rb") as x, \
+                            open(os.path.join(ref, f), "rb") as y:
+                        self.assertEqual(x.read(), y.read(), f"{name}: {f}")
+                with open(os.path.join(out, "table.tex")) as x, \
+                        open(os.path.join(ref, "table.tex")) as y:
+                    got, want = x.read().splitlines(), y.read().splitlines()
+                diff = [(g, w) for g, w in zip(got, want) if g != w]
+                self.assertEqual(len(got), len(want))
+                self.assertEqual(len(diff), 1, diff)
+                self.assertTrue(diff[0][0].startswith(f"% Source: {name} (sha256 "), diff)
+                self.assertEqual(table_cells(os.path.join(out, "table.tex")),
+                                 table_cells(os.path.join(AFTER, "table.tex")), name)
+
+    def test_bad_source_is_an_error_not_an_exit(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            src = os.path.join(tmp, "bad.csv")
+            with open(src, "w") as fh:
+                fh.write("method,h\neuler,0.5\n")
+            with self.assertRaisesRegex(load_data.DataError, "missing column 'n_steps'"):
+                build.build(src, os.path.join(tmp, "out"))
+            self.assertEqual(build.main(["--source", src, "--out", os.path.join(tmp, "o")]), 2)
+
+
+class TestMatLayoutsTheLoaderRefuses(unittest.TestCase):
+    """Layouts the loader does not support must stop with an error, not be guessed."""
+
+    def _v7(self, tmp, **variables):
+        from scipy.io import savemat
+        path = os.path.join(tmp, "t.mat")
+        savemat(path, variables)
+        return path
+
+    def test_struct_array_is_refused(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            s = np.zeros((1, 2), dtype=[("a", object)])
+            s[0, 0]["a"], s[0, 1]["a"] = np.arange(3.0), np.arange(3.0)
+            with self.assertRaisesRegex(load_data.DataError, "struct array"):
+                load_data.load_table(self._v7(tmp, data=s))
+
+    def test_nested_struct_is_refused(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            path = self._v7(tmp, data={"a": np.arange(3.0), "inner": {"b": np.arange(3.0)}})
+            with self.assertRaisesRegex(load_data.DataError, "nested struct"):
+                load_data.load_table(path)
+
+    def test_name_clash_between_variable_and_field_is_refused(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            path = self._v7(tmp, a=np.arange(3.0), data={"a": np.arange(3.0)})
+            with self.assertRaisesRegex(load_data.DataError, "appears twice"):
+                load_data.load_table(path)
+
+    def test_empty_cell_is_read_as_empty_text(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            cell = np.empty((3, 1), dtype=object)
+            cell[0, 0], cell[1, 0], cell[2, 0] = "ok", "", "diverged"
+            cols, _ = load_data.load_table(self._v7(tmp, data={"status": cell}))
+            self.assertEqual(cols["status"].tolist(), ["ok", "", "diverged"])
+
+    def test_v73_string_object_is_refused(self):
+        import h5py
+        with tempfile.TemporaryDirectory() as tmp:
+            path = os.path.join(tmp, "t.mat")
+            with h5py.File(path, "w", userblock_size=512) as f:
+                ds = f.create_dataset("labels", data=np.zeros((1, 6), dtype=np.uint32))
+                ds.attrs["MATLAB_class"] = np.bytes_(b"string")
+                ds.attrs["MATLAB_object_decode"] = np.int32(3)
+            with open(path, "r+b") as fh:
+                fh.write(b"MATLAB 7.3 MAT-file")
+            with self.assertRaisesRegex(load_data.DataError, "MATLAB string"):
+                load_data.load_table(path)
 
 
 class TestHandTypedValuesFail(unittest.TestCase):
