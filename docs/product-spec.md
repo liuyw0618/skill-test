@@ -1,7 +1,9 @@
 # Product specification: Research and Mathematical Modelling Skills Pack
 
-- Status: v0.2, 2026-12-21. Updated to the final pack decided by Martin
-  (section 4) and to the S2 and S3 samples merged in pull request #2.
+- Status: v0.3, 2026-12-21. Updated to the final pack decided by Martin
+  (section 4), to the S2 and S3 samples merged in pull request #2, and to
+  the S1 and S4 samples and S2 citation-key checks on branch
+  `claude/s1-s4` (not yet merged), with Martin's decisions D12 to D14.
   v0.1 was reviewed by Muse (conditional pass, 2026-12-20). Martin has final
   authority.
 - Owner of this document: Claude (product definition, Skill quality, integrity boundaries).
@@ -19,10 +21,10 @@ tables, organising a response to reviewers, and verifying references.
 | Skill | Folder | Offer | Status (2026-12-21) |
 |---|---|---|---|
 | S5 Source verification | [`skills/source-verification/`](../skills/source-verification/) | Free, MIT licence | Built and tested (SV-01 to SV-09 pass) |
-| S2 LaTeX consistency | [`skills/latex-consistency/`](../skills/latex-consistency/) | Paid, **anchor** | Tested sample (21 offline tests pass) |
+| S2 LaTeX consistency | [`skills/latex-consistency/`](../skills/latex-consistency/) | Paid, **anchor** | Tested sample (36 offline tests pass) |
 | S3 Simulation figures and tables | [`skills/simulation-figures/`](../skills/simulation-figures/) | Paid, **anchor** | Tested sample (37 offline tests pass) |
-| S1 Six-axis paper review | not yet created | Paid | Specified, not built |
-| S4 Structured response to reviewers | not yet created | Paid | Specified, not built |
+| S1 Six-axis paper review | [`skills/paper-review/`](../skills/paper-review/) | Paid | Tested sample (30 offline tests pass) |
+| S4 Structured response to reviewers | [`skills/reviewer-response/`](../skills/reviewer-response/) | Paid | Tested sample (39 offline tests pass) |
 
 S2 and S3 are the paid anchor: the two Skills whose results are produced
 and checked by bundled scripts on the user's own LaTeX source and
@@ -86,11 +88,23 @@ against it.
 
 ### S1. Six-axis paper review (`paper-review`)
 
+**Status.** Tested sample at
+[`skills/paper-review/`](../skills/paper-review/): `SKILL.md`, `README.md`,
+a manuscript scanner `scripts/scan_manuscript.py` (four deterministic
+rules plus strong-claim candidates) and a review checker
+`scripts/check_review.py` (Python standard library, read-only), a synthetic
+manuscript with 8 planted flaws and an answer key, a clean control, a
+sample review, and 30 offline tests. The sample implements the items below
+except those marked *not in the sample*. The sample review was written with
+the answer key known; no agent session has been run.
+
 **User.** An author reviewing their own draft before submission, or a
 supervisor reviewing a student's draft with the student's consent.
 
 **Inputs.**
-- The manuscript: LaTeX source, PDF or Markdown. Required.
+- The manuscript: LaTeX source, PDF or Markdown. Required. The scanner
+  reads LaTeX only; PDF and Markdown are read by the agent without script
+  checks (*not in the sample*).
 - Target venue or article type. Optional; used only to read the venue's
   public author guidelines if the user supplies them.
 - Statement that the user is the author or has the author's permission.
@@ -141,15 +155,17 @@ product).
 | F1.6 | Long manuscript partly read but reviewed as if whole. | Mandatory coverage statement. |
 | F1.7 | Missing domain expertise presented as confidence. | `could not assess` is a valid axis result and must be used when the model cannot judge a derivation. |
 
-**Acceptance tests.** PR-01 to PR-07 in [`acceptance-tests.md`](acceptance-tests.md).
+**Acceptance tests.** PR-01 to PR-07. Status in
+[`acceptance-tests.md`](acceptance-tests.md), section 4.
 
 ### S2. LaTeX formula, notation and theorem-numbering consistency (`latex-consistency`)
 
 **Status.** Tested sample at
 [`skills/latex-consistency/`](../skills/latex-consistency/): `SKILL.md`,
 `README.md`, the checker `scripts/check_latex.py` (Python standard library,
-read-only), a synthetic planted-error project with an answer key, a clean
-control, a missing-input project, and 21 offline tests. The sample implements
+read-only), two synthetic planted-error projects with answer keys (labels and
+references; citation keys), their clean controls, a missing-input project,
+and 36 offline tests. The sample implements
 the items below except those marked *not in the sample*.
 
 **User.** Anyone preparing a LaTeX manuscript, thesis chapter or revision.
@@ -157,8 +173,8 @@ the items below except those marked *not in the sample*.
 **Inputs.**
 - The `.tex` source, including files pulled in by `\input`, `\include` and
   `\subfile`. Required.
-- The `.bib` file. Optional; enables citation-key checks (*not in the
-  sample*).
+- The `.bib` files named by `\bibliography` or `\addbibresource`, or a
+  `thebibliography` environment. Optional; enables citation-key checks.
 - The compiled `.log` or `.aux`. Optional (*not read by the sample*).
 
 **Outputs.** A report grouped by category, each finding with `file:line`,
@@ -179,8 +195,15 @@ or `judgement` (model):
   a notation table that disagrees with usage. In the sample these are found
   by script heuristics over common definition phrasings and are always
   labelled `judgement`. The report never claims that mathematics is correct.
-- Citations: `\cite` keys missing from the `.bib`; `.bib` entries never cited
-  (info). *Not in the sample.*
+- Citations (implemented 2026-12-21, decision D14): cited keys missing from
+  every bibliography (`undefined-citation`); entries defined twice, also
+  across files or differing only in case (`duplicate-bib-entry`); keys
+  with spaces inside the braces (`citation-key-space`); keys that differ
+  from an entry only in case (`citation-key-case`, warning: BibTeX accepts
+  them, Biber does not); entries never cited (`unused-bib-entry`, info;
+  `\nocite{*}` marks all as used). A `.bib` file or `\input` file that
+  cannot be found suppresses the findings it could affect. Checked against
+  BibTeX on the fixtures; Biber is *not in the sample*.
 - Optionally, a patch file for deterministic fixes, which the user applies
   themselves (*not in the sample*). The Skill never edits source files
   without being asked; the sample's checker is read-only and refuses to
@@ -236,8 +259,9 @@ publication figures and LaTeX tables that match a journal's format.
   stated in the report and must be checked against the journal's guide.
 - Any exclusion rule, stated by the user. Optional; without one nothing is
   excluded.
-- Language for the generated script: Python (Matplotlib). MATLAB script
-  generation and MATLAB plotting templates are *not in the sample*.
+- Language for the generated script: Python (Matplotlib). MATLAB plotting
+  templates and MATLAB script generation are **not included** (decision
+  D12): S3 reads MATLAB `.mat` files and produces figures with Python.
 
 **Outputs.**
 - A standalone script that reads the original data file and writes the
@@ -275,6 +299,19 @@ publication figures and LaTeX tables that match a journal's format.
 [`acceptance-tests.md`](acceptance-tests.md), section 4.
 
 ### S4. Structured response to reviewers (`reviewer-response`)
+
+**Status.** Tested sample at
+[`skills/reviewer-response/`](../skills/reviewer-response/): `SKILL.md`,
+`README.md`, scripts that split the reviews (`split_points.py`), build the
+matrix, letter and consistency report (`build_response.py`) and check a
+letter (`check_response.py`), all Python standard library; synthetic
+reviews, original and revised manuscripts, their diff and a change log with
+planted problems; the generated output; and 39 offline tests. In the
+sample the matrix states are `made`, `partly made`, `declined`, `noted`,
+and, for author input needed, `planned`, `not confirmed`, `not in diff`,
+`no decision` or `incomplete`. A change is `made` only if the author's
+change log marks it done and confirmed and, with a diff, the diff changes
+its location.
 
 **User.** An author who has received reviewer reports and is preparing a
 revision and a response letter.
@@ -316,7 +353,8 @@ revision and a response letter.
 | F4.4 | The Skill proposes citations to satisfy a reviewer. | Forbidden; if a reviewer asks for references, the point is marked `author input needed`. |
 | F4.5 | Tone that is defensive or flattering. | Neutral phrasing; no praise of the reviewer beyond a single thank-you line. |
 
-**Acceptance tests.** RR-01 to RR-06.
+**Acceptance tests.** RR-01 to RR-06. Status in
+[`acceptance-tests.md`](acceptance-tests.md), section 4.
 
 ### S5. Literature authenticity and source verification (`source-verification`)
 
@@ -401,13 +439,17 @@ Reasons S2 and S3 are the anchor:
 
 ### 4.3 Delivered samples and what has not been run (2026-12-21)
 
-Merged in pull request #2 (S2 and S3 samples, and the MATLAB R2025a
-fixtures).
+S2 and S3 samples and the MATLAB R2025a fixtures merged in pull request
+#2. S1 and S4 samples and the S2 citation-key checks on branch
+`claude/s1-s4` (not yet merged).
 
 | Skill | Delivered and tested | NOT RUN |
 |---|---|---|
-| S2 | Planted-error project: all 8 planted deterministic errors found at the correct `file:line` with no other deterministic findings; 4 of 4 planted notation conflicts reported as `judgement` citing both locations. Clean control: no findings, source files unchanged. Missing `\input`: no undefined-label findings. `pdflatex` cross-check agrees on undefined and duplicate labels. 21 of 21 offline tests pass. | Real manuscripts (precision and recall unknown); agent sessions (LC-04 as an agent test, I-01 to I-03, I-08); a new-user install test. |
+| S1 | Synthetic manuscript with 8 planted flaws: the scanner reports the 4 deterministic ones at the answer-key locations and nothing else deterministic; it is silent on the clean control. The review checker rejects fabricated, misplaced or over-long quotes, outcomes and scores, new references, rewriting, dropped scanner findings and missing axis statuses. A sample review (written with the answer key known) passes the checker. 30 of 30 offline tests pass. | Agent sessions (PR-01, PR-04 to PR-07, I-01 to I-04, I-07, I-08); a public openly licensed paper; PDF or Markdown input; a new-user install test. |
+| S2 | Planted-error project: all 8 planted deterministic errors found at the correct `file:line` with no other deterministic findings; 4 of 4 planted notation conflicts reported as `judgement` citing both locations. Citation project (two `.bib` files): all 7 planted citation errors found at the correct `file:line`; comment, verbatim, `@string`, `@comment` and e-mail traps not reported; BibTeX confirms the undefined keys, the key with spaces and the repeated entries. Clean controls: no findings, source files unchanged. Missing `\input`: no undefined-label or citation findings. `pdflatex` cross-check agrees on undefined and duplicate labels. 36 of 36 offline tests pass. | Real manuscripts (precision and recall unknown); Biber and `biblatex` projects; agent sessions (LC-04 as an agent test, I-01 to I-03, I-08); a new-user install test. |
 | S3 | One figure and one booktabs table built by script from the same synthetic source data, read from `.csv`, `.npz`, Python-written `.mat` v7 and v7.3, and `.mat` v7 and v7.3 saved by MATLAB R2025a (all values bit-for-bit equal to the CSV). Every table number recomputed by independent code; hand-edited values fail the check. Measured width 88.9 mm, smallest text 7.0 pt, fonts embedded. Two diverged runs excluded under a stated user rule, logged and noted in the captions. 37 of 37 offline tests pass. | Real simulation output; MATLAB releases other than R2025a; agent sessions (RF-06, I-01 to I-05, I-08); a new-user install test; a specific journal's artwork requirements. |
+
+| S4 | Synthetic reviews (11 points) and change log with 5 planted problems: all 11 points split and covered; only the 4 confirmed changes found in the diff (3 in full, 1 in part) are written as made; the planned, unconfirmed, undecided and not-in-diff points become `[AUTHOR INPUT NEEDED]`; the literature request gets no references; the unmentioned change in the diff is listed. The letter checker rejects invented changes, experiments, numbers and references, dropped or reworded points, and flattery. 39 of 39 offline tests pass. | Agent sessions (RR-01, RR-05, I-01 to I-04, I-06, I-08); a public open-peer-review record; the two-reader tone review (RR-06); a new-user install test. |
 
 These results are on small fixtures written together with the checkers.
 They do not measure accuracy on real manuscripts or real data.
@@ -454,8 +496,11 @@ Martin's decisions on pull request #2.
 | D4a | Price, payment provider, delivery method, contact method | See [`paid-pack.md`](paid-pack.md) section 7 | Martin (Day 4) | Open |
 | D5 | Whether S5 being free undermines the paid pack | S5 stays free as the trust demonstration; the paid value is S2 + S3 (D8) | Martin | Decided 2026-12-21 |
 | D6 | Location of the demo | Inside the Skill folder, so the installed folder is self-contained | Muse | Decided |
-| D7 | Whether Codex wires the Skills' tests (`skills/*/tests`) into `tests/` and CI | Proposed: yes; all three suites are offline; `pdflatex` is optional | Codex | Open |
+| D7 | Whether Codex wires the Skills' tests (`skills/*/tests`) into `tests/` and CI | Proposed: yes; all five suites are offline; `pdflatex` and `bibtex` are optional | Codex | Open |
 | D8 | Paid anchor | S2 LaTeX consistency + S3 simulation figures | Martin | Decided 2026-12-21 |
 | D9 | S1 and S4 | Stay in the paid pack. Final pack: S5 free; S1, S2, S3, S4 paid | Martin | Decided 2026-12-21 |
 | D10 | MATLAB-saved `.mat` fixtures for S3 | R2025a v7 and v7.3 files supplied by Martin, added with tests (pull request #2) | Martin | Done 2026-12-21 |
-| D11 | One-line `license` field in the paid `SKILL.md` files ("Research Skills Pack licence - personal and research use; no redistribution") | Unchanged until Martin confirms the wording or supplies a full licence text | Martin | Open |
+| D11 | One-line `license` field in the paid `SKILL.md` files ("Research Skills Pack licence - personal and research use; no redistribution") | Unchanged until Martin confirms the wording or supplies a full licence text; used as is in the S1 and S4 samples | Martin | Open |
+| D12 | MATLAB plotting templates in S3 | Dropped; stated plainly before sale ([`paid-pack.md`](paid-pack.md) M9) | Martin | Decided 2026-12-21 |
+| D13 | Refund rule 3 (cancel if the Day 7 threshold is not met) | Kept as written ([`paid-pack.md`](paid-pack.md) M10) | Martin | Decided 2026-12-21 |
+| D14 | Citation-key checks in S2 | Implement before delivery; keep them in LC-01. Implemented in the sample; LC-01 passes | Martin | Decided 2026-12-21 |

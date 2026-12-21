@@ -1,0 +1,101 @@
+% SYNTHETIC MANUSCRIPT FOR TESTING THE PAPER-REVIEW SKILL.
+% Written for this repository; it is not a real paper, it reports no real
+% data, and its eight flaws were planted on purpose (see answer-key.json).
+% The cited works are invented placeholders.
+\documentclass{article}
+\usepackage{amsmath,graphicx}
+\begin{document}
+\title{A Reduced-Order SIR Model for Seasonal Influenza Forecasting}
+\author{Synthetic Author}
+\date{}
+\maketitle
+
+\begin{abstract}
+We propose a reduced-order susceptible--infected--recovered (SIR) model for
+forecasting the weekly incidence of seasonal influenza. On a synthetic
+season, the reduced model reduces the mean absolute forecast error by
+42\% relative to the full compartmental model, while running 15 times
+faster. These results show that reduced-order models can replace full
+models in operational forecasting.
+\end{abstract}
+
+\section{Introduction}
+Compartmental models remain the standard tool for influenza forecasting.
+Full models with age structure are accurate but slow to calibrate. The
+closest existing approach is the moment-closure method of
+\cite{baseline2019}, which also reduces the state dimension. Our
+contribution is a two-state reduction of the SIR model that preserves the
+final epidemic size and can be calibrated in seconds.
+
+\section{Model}
+\paragraph{Assumptions.} We assume a closed population: there are no births,
+deaths or migration during the season, so the total population $N$ is
+constant.
+
+The full model is
+\begin{equation}
+\frac{dS}{dt} = \mu N - \beta \frac{S I}{N} - \mu S, \qquad
+\frac{dI}{dt} = \beta \frac{S I}{N} - \gamma I - \mu I, \qquad
+\frac{dR}{dt} = \gamma I - \mu R,
+\label{eq:full}
+\end{equation}
+where $\beta$ is the transmission rate, $\gamma$ the recovery rate and
+$\mu$ the per-capita birth and death rate. The reduced model replaces $S$ by
+its quasi-steady approximation and evolves $(I, R)$ only.
+
+\begin{table}[h]
+\centering
+\begin{tabular}{lll}
+Parameter & Meaning & Value \\
+$N$ & population size & $10^6$ \\
+$\beta$ & transmission rate & 0.42 per day \\
+$I_0$ & initial infections & 10 \\
+$\mu$ & birth and death rate & $3.9\times 10^{-5}$ per day \\
+\end{tabular}
+\caption{Model parameters.}
+\label{tab:params}
+\end{table}
+
+Parameter values are listed in Table~\ref{tab:params}.
+
+\section{Simulation study}
+We generate a synthetic season from the full model and add observation
+noise. Forecast skill is assessed with a Monte Carlo ensemble of 200 runs,
+each with randomly drawn initial infections around $I_0$. Both models are
+calibrated by least squares on the first eight weeks and forecast the
+remaining weeks.
+
+\begin{figure}[h]
+\centering
+\fbox{\parbox{0.8\linewidth}{\centering Placeholder: forecast error against
+forecast horizon.}}
+\caption{Mean absolute forecast error by horizon.}
+\label{fig:error}
+\end{figure}
+
+\begin{figure}[h]
+\centering
+\fbox{\parbox{0.8\linewidth}{\centering Placeholder: sensitivity of the
+error to $\beta$.}}
+\caption{Sensitivity of the forecast error to the transmission rate.}
+\label{fig:sensitivity}
+\end{figure}
+
+\section{Results}
+Figure~\ref{fig:error} shows the forecast error by horizon. Averaged over
+all horizons, the reduced model lowers the mean absolute error by 31\%
+relative to the full model. Calibration takes 0.8 seconds for the reduced
+model and 12 seconds for the full model, a speed-up of 15 times. The
+largest gains occur at horizons of three to five weeks.
+
+\section{Conclusions}
+The reduced-order model forecasts a synthetic influenza season more
+accurately and 15 times faster than the full model. This proves that the
+reduced model is optimal for all seasonal epidemics and should replace
+full models in operational forecasting.
+
+\begin{thebibliography}{9}
+\bibitem{baseline2019} A.~Placeholder, \emph{An invented moment-closure
+method used only as a citation placeholder}, 2019.
+\end{thebibliography}
+\end{document}

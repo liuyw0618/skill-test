@@ -1,0 +1,84 @@
+{
+  "tool": "check_latex.py 0.2.0",
+  "main": "main.tex",
+  "files_read": [
+    "main.tex",
+    "sections/body.tex"
+  ],
+  "missing_inputs": [],
+  "findings": [
+    {
+      "rule": "undefined-citation",
+      "kind": "deterministic",
+      "severity": "error",
+      "file": "sections/body.tex",
+      "line": 4,
+      "message": "\\citep{deltta2021} cites a key with no bibliography entry",
+      "related": []
+    },
+    {
+      "rule": "citation-key-case",
+      "kind": "deterministic",
+      "severity": "warning",
+      "file": "sections/body.tex",
+      "line": 5,
+      "message": "\\cite{Epsilon2017} matches the entry 'epsilon2017' only if letter case is ignored; BibTeX accepts this, Biber reports the citation as undefined",
+      "related": []
+    },
+    {
+      "rule": "undefined-citation",
+      "kind": "deterministic",
+      "severity": "error",
+      "file": "sections/body.tex",
+      "line": 10,
+      "message": "\\cite{zeta2016} cites a key with no bibliography entry",
+      "related": []
+    },
+    {
+      "rule": "citation-key-space",
+      "kind": "deterministic",
+      "severity": "error",
+      "file": "sections/body.tex",
+      "line": 11,
+      "message": "\\citep{...}: keys 'alpha2019', 'beta2020' are followed by a space; LaTeX keeps the space as part of the key, so the citation is undefined (BibTeX: 'White space in argument')",
+      "related": []
+    },
+    {
+      "rule": "duplicate-bib-entry",
+      "kind": "deterministic",
+      "severity": "error",
+      "file": "extra.bib",
+      "line": 2,
+      "message": "bibliography key 'gamma2018' is defined more than once; first entry at refs.bib:19",
+      "related": [
+        {
+          "file": "refs.bib",
+          "line": 19
+        }
+      ]
+    },
+    {
+      "rule": "duplicate-bib-entry",
+      "kind": "deterministic",
+      "severity": "error",
+      "file": "extra.bib",
+      "line": 9,
+      "message": "bibliography key 'Beta2020' differs only in letter case from 'beta2020' at refs.bib:12; BibTeX reports this as a repeated entry (Biber treats them as different keys)",
+      "related": [
+        {
+          "file": "refs.bib",
+          "line": 12
+        }
+      ]
+    },
+    {
+      "rule": "unused-bib-entry",
+      "kind": "deterministic",
+      "severity": "info",
+      "file": "refs.bib",
+      "line": 40,
+      "message": "bibliography entry 'theta2015' is never cited",
+      "related": []
+    }
+  ]
+}

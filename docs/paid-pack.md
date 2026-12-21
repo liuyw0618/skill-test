@@ -3,7 +3,9 @@
 - Status: reviewed by Muse (conditional pass, 2026-12-20); updated
   2026-12-21 to the final pack decided by Martin (S5 free; S1, S2, S3, S4
   paid; S2 + S3 as the anchor) and to the S2 and S3 samples merged in pull
-  request #2. Martin has approved the delivery date, the refund terms
+  request #2; updated again 2026-12-21 with Martin's decisions M9 and M10
+  and with the S1 and S4 samples and S2 citation-key checks on branch
+  `claude/s1-s4` (not yet merged). Martin has approved the delivery date, the refund terms
   (section 4) and the licences (section 5). **Price confirmation, payment
   provider, delivery method and contact method still require Martin's
   explicit approval (Day 4), and
@@ -18,7 +20,7 @@
 |---|---|
 | Name | Research and Mathematical Modelling Skills Pack, v1.0 |
 | Price | US$9.90, one-time payment. No subscription. |
-| What is sold now | A pre-order. On 2026-12-21 the free Skill (S5) is finished; S2 and S3 exist as tested samples, not yet finished; S1 and S4 are specified but not built. |
+| What is sold now | A pre-order. On 2026-12-21 the free Skill (S5) is finished; the four paid Skills (S1 to S4) exist as tested samples, none of them finished. |
 | Delivery date | On or before **2027-01-22** (approved by Martin). |
 | Delivery method | Proposed: a download link (zip file) sent to the email address given at checkout. |
 | Refunds | See section 4 (approved by Martin). Summary: full refund on request until 14 days after delivery; automatic full refund if the pack is cancelled or late. |
@@ -33,10 +35,10 @@ bundled scripts on the buyer's own LaTeX source and simulation data.
 
 | Skill | Offer | Status on 2026-12-21 | What the buyer receives at delivery |
 |---|---|---|---|
-| S2 LaTeX consistency check (`latex-consistency`) | Paid, anchor | Tested sample: 21 offline tests pass on a synthetic planted-error project, a clean control and a missing-input project. Not yet run on real manuscripts or in agent sessions. Citation-key checks and patch generation are not implemented. | `SKILL.md`, a read-only checker script (Python, standard library), worked examples with an answer key, and test results. |
-| S3 Simulation figures and tables (`simulation-figures`) | Paid, anchor | Tested sample: 37 offline tests pass on synthetic convergence data read from `.csv`, `.npz` and `.mat` v7 and v7.3, including files saved by MATLAB R2025a. Not yet run on real simulation output or in agent sessions. | `SKILL.md`, Python scripts (data loading, booktabs table writer and checker, exclusion log, PDF measurement), a before/after worked example on clearly labelled synthetic data, and test results. MATLAB plotting templates: see decision M9. |
-| S1 Six-axis paper review | Paid | Specified, not built | `SKILL.md`, a worked example on a public openly licensed paper, and its acceptance-test record. |
-| S4 Structured response to reviewers | Paid | Specified, not built | `SKILL.md`, a response-matrix template, a worked example on a public open-review record, and test results. |
+| S2 LaTeX consistency check (`latex-consistency`) | Paid, anchor | Tested sample: 36 offline tests pass on two synthetic planted-error projects (labels and references; citation keys), their clean controls and a missing-input project. Citation-key checks are implemented: undefined keys, duplicate and unused bibliography entries, keys with spaces or differing only in case, each with `file:line`, cross-checked against BibTeX. Not yet run on real manuscripts or in agent sessions. Patch generation is not implemented. | `SKILL.md`, a read-only checker script (Python, standard library), worked examples with an answer key, and test results. |
+| S3 Simulation figures and tables (`simulation-figures`) | Paid, anchor | Tested sample: 37 offline tests pass on synthetic convergence data read from `.csv`, `.npz` and `.mat` v7 and v7.3, including files saved by MATLAB R2025a. Not yet run on real simulation output or in agent sessions. | `SKILL.md`, Python scripts (data loading, booktabs table writer and checker, exclusion log, PDF measurement), a before/after worked example on clearly labelled synthetic data, and test results. **MATLAB plotting templates are not included** (decision M9): S3 reads MATLAB `.mat` files and produces figures with Python. |
+| S1 Six-axis paper review (`paper-review`) | Paid | Tested sample: 30 offline tests pass on a synthetic manuscript with 8 planted flaws (4 script-checked, 4 judgement) and a clean control; the scanner finds the 4 script-checked flaws and is silent on the control, and the review checker rejects unanchored quotes, outcomes, scores and new references. Not yet run in agent sessions or on a real paper. | `SKILL.md`, a manuscript scanner and a review checker (Python, standard library), the synthetic worked example, a worked example on a public openly licensed paper, and its acceptance-test record. |
+| S4 Structured response to reviewers (`reviewer-response`) | Paid | Tested sample: 39 offline tests pass on synthetic reviews (11 points), a synthetic revision and its diff, and a change log with 5 planted problems; only confirmed changes found in the diff are written as made, the rest are marked `[AUTHOR INPUT NEEDED]`, and the letter checker rejects invented changes, numbers and references. Not yet run in agent sessions or on a public open-review record. | `SKILL.md`, scripts that split the reviews, build the response matrix and letter draft, and check the letter (Python, standard library), the synthetic worked example, a worked example on a public open-review record, and test results. |
 | S5 Source verification | Free (MIT) | Finished and tested in this repository; not yet published | Same Skill, plus any fixes made before delivery. |
 
 Each Skill is specified in [`product-spec.md`](product-spec.md). A Skill is
@@ -101,8 +103,8 @@ These are acceptance criteria for the landing page (tests P-01 to P-08 in
 
 1. State the price, the delivery date, the delivery method and all refund
    rules from section 4 above the payment button.
-2. Say clearly that this is a pre-order, and which paid Skills are tested
-   samples (S2, S3) and which are not yet built (S1, S4), as in section 2.
+2. Say clearly that this is a pre-order, that the paid Skills (S1 to S4)
+   exist as tested samples and none is finished, as in section 2.
 3. Show the four paid Skills and the free Skill with one sentence each,
    matching [`product-spec.md`](product-spec.md), with S2 + S3 presented as
    the anchor of the pack.
@@ -114,6 +116,8 @@ These are acceptance criteria for the landing page (tests P-01 to P-08 in
 7. State what data is collected at checkout or sign-up and why.
 8. Not go live, and not connect a real payment provider, before Martin's
    written approval.
+9. State that S3 does not include MATLAB plotting templates: it reads
+   MATLAB `.mat` files and produces its figures with Python (decision M9).
 
 ## 7. Decisions from Martin
 
@@ -127,5 +131,6 @@ These are acceptance criteria for the landing page (tests P-01 to P-08 in
 | M6 | Licences | Section 5 as written | Approved 2026-12-20 |
 | M7 | Pack contents | S5 free; S1, S2, S3, S4 paid; S2 + S3 as the anchor | Decided 2026-12-21 |
 | M8 | One-line `license` field in the paid `SKILL.md` files ("Research Skills Pack licence - personal and research use; no redistribution") | Unchanged until Martin confirms it or supplies a full licence text | Open |
-| M9 | Whether S3 at delivery includes MATLAB plotting templates (promised in the 2026-12-20 version of this page; not in the sample) | Proposed: drop them and say so before sale; S3 reads MATLAB data files and produces figures with Python | Open |
-| M10 | Refund rule 3 cancels the pre-sale if the Day 7 validation threshold is not met, while Martin has decided to build the final version whatever that result | Proposed: keep rule 3 unchanged (it protects buyers) unless Martin rewrites it | Open |
+| M9 | Whether S3 at delivery includes MATLAB plotting templates (promised in the 2026-12-20 version of this page) | Dropped: not included, and stated plainly before sale (section 2; section 6, rule 9). S3 reads MATLAB data files and produces figures with Python | Decided 2026-12-21 |
+| M10 | Refund rule 3 cancels the pre-sale if the Day 7 validation threshold is not met, while Martin has decided to build the final version whatever that result | Keep rule 3 as written | Decided 2026-12-21 |
+| M11 | S2 citation-key checks (promised in LC-01) | Implement before delivery; keep them in LC-01 | Decided 2026-12-21; implemented in the sample (LC-01 PASS) |

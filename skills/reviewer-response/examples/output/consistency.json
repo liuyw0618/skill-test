@@ -1,0 +1,43 @@
+{
+  "points": 11,
+  "states": {
+    "declined": 1,
+    "made": 3,
+    "no decision": 1,
+    "not confirmed": 1,
+    "not in diff": 1,
+    "noted": 2,
+    "partly made": 1,
+    "planned": 1
+  },
+  "open_items": [
+    {
+      "id": "R1.3",
+      "reason": "planned, not made"
+    },
+    {
+      "id": "R1.4",
+      "reason": "not confirmed"
+    },
+    {
+      "id": "R2.1",
+      "reason": "no decision"
+    },
+    {
+      "id": "R2.2",
+      "reason": "location not in diff"
+    }
+  ],
+  "change_log_ids_not_in_reviews": [],
+  "diff_given": true,
+  "diff_changes_not_mentioned": [
+    {
+      "file": "revised.tex",
+      "lines": [
+        99,
+        101
+      ]
+    }
+  ],
+  "uncovered_review_lines": []
+}

@@ -1,0 +1,149 @@
+{
+  "points": [
+    {
+      "id": "R1.0",
+      "reviewer": 1,
+      "number": 0,
+      "text": "The manuscript proposes a two-state reduction of the SIR model for weekly influenza forecasting and tests it on one synthetic season.",
+      "source": {
+        "file": "reviews.txt",
+        "lines": [
+          7,
+          8
+        ]
+      }
+    },
+    {
+      "id": "R1.1",
+      "reviewer": 1,
+      "number": 1,
+      "text": "The Assumptions paragraph states a closed population with no births or deaths, but the model equations contain birth and death terms. Please make these consistent.",
+      "source": {
+        "file": "reviews.txt",
+        "lines": [
+          10,
+          12
+        ]
+      }
+    },
+    {
+      "id": "R1.2",
+      "reviewer": 1,
+      "number": 2,
+      "text": "The recovery rate gamma is used in the model, but no value is given. Please report it.",
+      "source": {
+        "file": "reviews.txt",
+        "lines": [
+          14,
+          15
+        ]
+      }
+    },
+    {
+      "id": "R1.3",
+      "reviewer": 1,
+      "number": 3,
+      "text": "The introduction names the moment-closure method as the closest approach, yet the results compare only with the full model. Please add a comparison with that method on the same season.",
+      "source": {
+        "file": "reviews.txt",
+        "lines": [
+          17,
+          19
+        ]
+      }
+    },
+    {
+      "id": "R1.4",
+      "reviewer": 1,
+      "number": 4,
+      "text": "The abstract reports a 42% error reduction, while the Results section reports 31%. Please correct the abstract or explain the difference.",
+      "source": {
+        "file": "reviews.txt",
+        "lines": [
+          21,
+          22
+        ]
+      }
+    },
+    {
+      "id": "R2.0",
+      "reviewer": 2,
+      "number": 0,
+      "text": "The reduced model is interesting and the paper is easy to follow.",
+      "source": {
+        "file": "reviews.txt",
+        "lines": [
+          26,
+          26
+        ]
+      }
+    },
+    {
+      "id": "R2.1",
+      "reviewer": 2,
+      "number": 1,
+      "text": "The related-work discussion is thin. The authors should cite more recent literature on reduced-order epidemic models.",
+      "source": {
+        "file": "reviews.txt",
+        "lines": [
+          28,
+          29
+        ]
+      }
+    },
+    {
+      "id": "R2.2",
+      "reviewer": 2,
+      "number": 2,
+      "text": "The Monte Carlo ensemble uses random initial infections, but the random seeds are not reported. Please state them so that the results can be reproduced.",
+      "source": {
+        "file": "reviews.txt",
+        "lines": [
+          31,
+          33
+        ]
+      }
+    },
+    {
+      "id": "R2.3",
+      "reviewer": 2,
+      "number": 3,
+      "text": "The conclusions claim that the reduced model is optimal for all seasonal epidemics. One synthetic season cannot support this.",
+      "source": {
+        "file": "reviews.txt",
+        "lines": [
+          35,
+          36
+        ]
+      }
+    },
+    {
+      "id": "R2.4",
+      "reviewer": 2,
+      "number": 4,
+      "text": "An ensemble of 200 runs seems small. Please repeat the study with 10,000 runs.",
+      "source": {
+        "file": "reviews.txt",
+        "lines": [
+          38,
+          39
+        ]
+      }
+    },
+    {
+      "id": "R2.5",
+      "reviewer": 2,
+      "number": 5,
+      "text": "The sensitivity figure is never referenced or discussed.",
+      "source": {
+        "file": "reviews.txt",
+        "lines": [
+          41,
+          41
+        ]
+      }
+    }
+  ],
+  "uncovered_lines": [],
+  "duplicate_ids": []
+}

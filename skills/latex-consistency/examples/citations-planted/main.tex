@@ -1,0 +1,15 @@
+% SYNTHETIC TEST PROJECT for citation-key checks. Every error in it was
+% planted on purpose and is listed in expected.json. It is not a real
+% manuscript, and the bibliography entries are invented placeholders, not
+% real publications.
+\documentclass{article}
+\usepackage{natbib}
+\begin{document}
+\title{A Synthetic Test Document for Citation Checking}
+\author{Test fixture}
+\date{}
+\maketitle
+\input{sections/body}
+\bibliographystyle{plainnat}
+\bibliography{refs,extra}
+\end{document}

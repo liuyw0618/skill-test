@@ -2,7 +2,7 @@
 
 - Main file: `main.tex`; files read: `main.tex`, `sections/intro.tex`, `sections/model.tex`, `sections/analysis.tex`
 - Findings: 8 deterministic, 4 judgement
-- Tool: check_latex.py 0.1.0 (read-only; no file was modified)
+- Tool: check_latex.py 0.2.0 (read-only; no file was modified)
 
 ## Deterministic findings
 
@@ -30,4 +30,4 @@
 
 - This report checks cross-references, numbering declarations and notation consistency. It does not check whether any mathematics is correct.
 - Judgement findings are heuristic candidates; confirm each by reading both locations.
-- Not checked: citation keys, labels created by custom macros, \declaretheorem (thmtools), and files that could not be found.
+- Not checked: labels created by custom macros, \declaretheorem (thmtools), multi-key citation commands such as \cites, whether a cited work exists or supports the text, and files that could not be found.

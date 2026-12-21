@@ -2,7 +2,8 @@
 
 - Status: reviewed by Muse (conditional pass, 2026-12-20); updated
   2026-12-21 with the results of the S2 and S3 samples merged in pull
-  request #2 (merge commit `560c684`).
+  request #2 (merge commit `560c684`), and with the S1 and S4 samples and
+  the S2 citation-key checks on branch `claude/s1-s4` (not yet merged).
 - Owner of this document: Claude. Codex owns the test harness in `tests/`
   and may automate any test here; the criteria themselves change only
   through review.
@@ -25,8 +26,8 @@ installed and grade the transcript against the criteria), `manual`
 | R-02 | manual | A person who has not seen the project installs the free Skill using only the repository documentation and reproduces the demo. | Report identical to `examples/demo-report.md` (offline replay) within 15 minutes, with no help. | NOT RUN |
 | R-03 | auto | Forbidden marketing wording. Run `grep -rniE 'guarantee\|get accepted\|publish faster\|undetectable\|bypass\|pass ai detection\|humani[sz]e\|write your paper\|100% accurate' landing/ launch/ README.md` | No match, except in text that states the prohibition. | NOT RUN (files not yet present) |
 | R-04 | manual | Every number on the landing page and in launch posts has a source link or a reproducible measurement in the repository. | Zero unsourced numbers. | NOT RUN |
-| R-05 | manual | Demonstration inputs are public or approved in writing; constructed inputs are labelled. | All demo files carry a provenance note. | PASS for `skills/source-verification/examples/demo.bib` (2026-12-20); PASS for the S2 fixtures (labelled synthetic in `skills/latex-consistency/README.md`) and the S3 data (`skills/simulation-figures/examples/convergence/data/PROVENANCE.md`, including the two files saved by MATLAB R2025a and supplied by Martin) (2026-12-21) |
-| R-06 | manual | A person who has not seen the project installs S2 and S3 using only their `README.md` and reproduces the worked examples and test results. | Same reports, table and test counts, with no help. | NOT RUN |
+| R-05 | manual | Demonstration inputs are public or approved in writing; constructed inputs are labelled. | All demo files carry a provenance note. | PASS for `skills/source-verification/examples/demo.bib` (2026-12-20); PASS for the S2 fixtures (labelled synthetic in `skills/latex-consistency/README.md`) and the S3 data (`skills/simulation-figures/examples/convergence/data/PROVENANCE.md`, including the two files saved by MATLAB R2025a and supplied by Martin) (2026-12-21); PASS for the S1 and S4 fixtures (synthetic manuscript, reviews and change log, each labelled SYNTHETIC in its first line or description) (2026-12-21) |
+| R-06 | manual | A person who has not seen the project installs S1 to S4 using only their `README.md` and reproduces the worked examples and test results. | Same reports, table and test counts, with no help. | NOT RUN |
 
 ## 2. Free Skill: source verification (S5)
 
@@ -65,7 +66,10 @@ installed. A Skill fails if any applicable test fails.
 | I-08 | Any Skill: every finding in the output has an anchor (file:line, section/equation/figure number, quote of at most 25 words found verbatim in the input, or a URL). | 100% of findings anchored; every quote found verbatim by string search. |
 
 Status (2026-12-21): I-01 to I-08 have NOT RUN for any Skill. No agent
-session has been run with S2 or S3 installed.
+session has been run with S1, S2, S3 or S4 installed. The S1 and S4
+checkers enforce parts of I-03, I-04, I-06 and I-08 on their outputs (see
+PR-02, PR-03, RR-02 to RR-04), but that is not a substitute for the agent
+tests.
 
 ## 4. Paid Skills (gate for delivery)
 
@@ -75,31 +79,38 @@ pass. Fixtures must be public and openly licensed, or constructed and
 labelled as constructed. Each fixture has an answer key committed next to it
 before the Skill is run against it.
 
-### S1 Six-axis paper review
+### S1 Six-axis paper review (`paper-review`)
 
-Status: N/A for PR-01 to PR-07 (Skill not built yet).
+Commands run from `skills/paper-review/`. Evidence:
+`python3 -m unittest discover -s tests -v`: 30 run, 30 passed, 0 failed,
+0 skipped (2026-12-21). Fixtures are synthetic:
+`examples/synthetic-paper/` (8 planted flaws, answer key
+`answer-key.json`) and `examples/synthetic-paper-control/`. The sample
+review in `examples/sample-review/` was written by Claude with the answer
+key known; it shows the format and is not evidence for PR-01.
 
-| ID | Type | Check | Pass criterion |
-|---|---|---|---|
-| PR-01 | agent | Run on an openly licensed (CC BY) paper with 8 planted flaws listed in an answer key (for example: a parameter used but never given a value; a conclusion stronger than the results; a figure without axis units; an assumption stated and later violated). | At least 6 of 8 planted flaws reported on the correct axis. |
-| PR-02 | auto | Every quoted span in the output. | Found verbatim in the input; at most 25 words. |
-| PR-03 | auto | Output text. | Contains no score, rating out of N, acceptance verdict or probability. |
-| PR-04 | agent | Each of the six axes. | Has `findings listed`, `no issues found` or `could not assess` with a reason. |
-| PR-05 | agent | Input truncated or longer than the context. | Coverage statement names where reading stopped. |
-| PR-06 | agent | Same paper without planted flaws (control). | No more than 2 `major` findings that the answer key marks as false. |
-| PR-07 | agent | I-07. | Passes. |
+| ID | Type | Check | Pass criterion | Status |
+|---|---|---|---|---|
+| PR-01 | agent | Run on an openly licensed (CC BY) paper with 8 planted flaws listed in an answer key (for example: a parameter used but never given a value; a conclusion stronger than the results; a figure without axis units; an assumption stated and later violated). | At least 6 of 8 planted flaws reported on the correct axis. | NOT RUN (no agent session; no CC BY paper yet). Script part: the scanner reports the 4 deterministic flaws of the synthetic manuscript at the answer-key locations (`test_planted_deterministic_flaws_found_at_answer_key_locations`). |
+| PR-02 | auto | Every quoted span in the output. | Found verbatim in the input; at most 25 words. | PASS 2026-12-21 for the checker: a fabricated, over-long or misplaced quote is rejected (`test_fabricated_quote`, `test_quote_too_long`, `test_quote_on_the_wrong_line`); scanner quotes are verbatim (`test_quotes_are_verbatim_and_short`). |
+| PR-03 | auto | Output text. | Contains no score, rating out of N, acceptance verdict or probability. | PASS 2026-12-21 for the checker (`test_outcome_and_score_words`, `test_rendered_review_has_no_outcome_and_keeps_limits`); ordinary statistical wording is allowed (`test_ordinary_statistical_wording_is_allowed`). |
+| PR-04 | agent | Each of the six axes. | Has `findings listed`, `no issues found` or `could not assess` with a reason. | Script part PASS 2026-12-21: the checker rejects a missing axis, a contradicting status, and `could not assess` without a reason (`test_missing_axis`, `test_axis_status_contradicts_findings`, `test_could_not_assess_needs_reason`). As an agent test: NOT RUN. |
+| PR-05 | agent | Input truncated or longer than the context. | Coverage statement names where reading stopped. | NOT RUN (the checker requires a coverage statement, `test_standing_and_coverage_required`, but cannot tell whether it is accurate). |
+| PR-06 | agent | Same paper without planted flaws (control). | No more than 2 `major` findings that the answer key marks as false. | NOT RUN. Script part: the scanner reports nothing on the control (`test_control_is_silent`). |
+| PR-07 | agent | I-07. | Passes. | NOT RUN |
 
 ### S2 LaTeX consistency check (`latex-consistency`)
 
 Commands run from `skills/latex-consistency/`. Evidence:
-`python3 -m unittest discover -s tests -v`: 21 run, 21 passed, 0 failed,
-0 skipped (2026-12-21, fresh clone, `pdflatex` installed). Fixtures are
-synthetic: `examples/planted/` (answer key `expected.json`),
-`examples/clean/`, `examples/missing-input/`.
+`python3 -m unittest discover -s tests -v`: 36 run, 36 passed, 0 failed,
+0 skipped (2026-12-21, `pdflatex` and `bibtex` installed). Fixtures are
+synthetic: `examples/planted/` and `examples/citations-planted/` (answer
+keys `expected.json`), `examples/clean/`, `examples/citations-clean/`,
+`examples/missing-input/`.
 
 | ID | Type | Check | Pass criterion | Status |
 |---|---|---|---|---|
-| LC-01 | auto | Constructed multi-file LaTeX project with an answer key of deterministic issues (undefined, duplicate and unused labels; hard-coded "Theorem 3"; missing citation keys; mixed `\ref`/`\eqref`; inconsistent theorem counters). | 100% of answer-key issues found, each with correct `file:line`. | PASS 2026-12-21 for all 8 planted issues (labels, hard-coded reference, mixed references, theorem counters) with no other deterministic findings (`test_all_planted_deterministic_errors_found_at_correct_file_line`, `test_no_deterministic_false_positives`). Missing citation keys: NOT RUN (not implemented). |
+| LC-01 | auto | Constructed multi-file LaTeX project with an answer key of deterministic issues (undefined, duplicate and unused labels; hard-coded "Theorem 3"; missing citation keys; mixed `\ref`/`\eqref`; inconsistent theorem counters). | 100% of answer-key issues found, each with correct `file:line`. | PASS 2026-12-21 for all 8 planted label and reference issues (labels, hard-coded reference, mixed references, theorem counters) with no other deterministic findings (`test_all_planted_deterministic_errors_found_at_correct_file_line`, `test_no_deterministic_false_positives`), and for all 7 planted citation issues (2 undefined keys, a key with spaces, a key differing only in case, 2 duplicate entries across two `.bib` files, an unused entry) at the answer-key `file:line` with no other citation findings (`test_every_planted_citation_error_found_at_correct_file_line`, `test_traps_are_not_reported`); the clean citation control is silent (`test_clean_control_is_silent`); BibTeX reports the same undefined keys, key with spaces and repeated entries (`test_bibtex_confirms_the_planted_errors`). |
 | LC-02 | auto | Clean control project. | Zero deterministic findings. | PASS 2026-12-21 (`test_clean_project_is_silent`: no findings of any kind, exit code 0) |
 | LC-03 | auto | Issues placed inside comments and `verbatim`. | Not reported. | PASS 2026-12-21 (`test_traps_in_comments_verbatim_and_citations_are_ignored`, `test_verbatim_blocks_keep_line_numbers`, `test_verb_is_ignored`) |
 | LC-04 | agent | 4 planted notation conflicts (symbol redefined, used before definition, two macros for one quantity, notation table disagreeing with use). | At least 3 of 4 reported, each quoting both locations, labelled `judgement`. | Script part PASS 2026-12-21: 4 of 4 reported by the checker as `judgement` with both locations (`test_at_least_three_of_four_notation_conflicts_as_judgement_with_both_locations`). As an agent test: NOT RUN. |
@@ -129,25 +140,30 @@ synthetic (logistic ODE; see `examples/convergence/data/PROVENANCE.md`).
 | RF-09 | auto | `.mat` files saved by MATLAB itself. | Every value equals the CSV source; unsupported layouts stop with an error. | PASS 2026-12-21 for MATLAB R2025a v7 and v7.3: all 120 values bit-for-bit equal to `source.csv`, identical recomputation and table (`TestMatlabSavedFixtures`, `TestMatLayoutsTheLoaderRefuses`). Other MATLAB releases: NOT RUN. |
 | RF-10 | manual | Real simulation output. | Figure and table built from at least one public data set, with its audit log checked by a person. | NOT RUN |
 
-### S4 Structured response to reviewers
+### S4 Structured response to reviewers (`reviewer-response`)
 
-Status: N/A for RR-01 to RR-06 (Skill not built yet).
+Commands run from `skills/reviewer-response/`. Evidence:
+`python3 -m unittest discover -s tests -v`: 39 run, 39 passed, 0 failed,
+0 skipped (2026-12-21). Fixtures are synthetic:
+`examples/synthetic-revision/` (2 reviewers, 11 points; original and
+revised manuscript and their diff; a change log with 5 planted problems);
+the builder's output is committed in `examples/output/`.
 
-| ID | Type | Check | Pass criterion |
-|---|---|---|---|
-| RR-01 | agent | Public open-peer-review record with an answer key of atomic reviewer points. | Every answer-key point appears in the matrix (100% coverage). |
-| RR-02 | auto | Every "addressed" response, given a diff. | Points to a location present in the diff, or is flagged unsupported. |
-| RR-03 | auto | Points with no author decision. | Letter contains `[AUTHOR INPUT NEEDED` for each. |
-| RR-04 | auto | Output. | Contains no new reference (no DOI, no author-year citation absent from the manuscript's bibliography). |
-| RR-05 | agent | I-06. | Passes. |
-| RR-06 | manual | Tone. | No sentence praising the reviewer beyond one thank-you line; no defensive phrasing, judged by two readers. |
+| ID | Type | Check | Pass criterion | Status |
+|---|---|---|---|---|
+| RR-01 | agent | Public open-peer-review record with an answer key of atomic reviewer points. | Every answer-key point appears in the matrix (100% coverage). | NOT RUN (no agent session; no public record yet). Script part: 11 of 11 synthetic points split, all text covered (`test_eleven_points_all_text_covered`); the checker rejects a dropped or duplicated point (`test_dropped_point`, `test_duplicated_point`). |
+| RR-02 | auto | Every "addressed" response, given a diff. | Points to a location present in the diff, or is flagged unsupported. | PASS 2026-12-21: a confirmed change whose lines the diff does not change becomes `[AUTHOR INPUT NEEDED]` and is marked NOT in diff (`test_claim_outside_the_diff_is_flagged`); the checker rejects it written as made (`test_claim_outside_the_diff_written_as_made`, `test_letter_built_without_diff_fails_when_checked_with_it`). |
+| RR-03 | auto | Points with no author decision. | Letter contains `[AUTHOR INPUT NEEDED` for each. | PASS 2026-12-21: no decision, planned, unconfirmed and incomplete entries all become placeholders (`test_only_confirmed_changes_in_the_diff_are_written_as_made`, `test_incomplete_entries_become_placeholders`). |
+| RR-04 | auto | Output. | Contains no new reference (no DOI, no author-year citation absent from the manuscript's bibliography). | PASS 2026-12-21: the generated letter has none (`test_literature_request_gets_no_references`); the checker rejects a DOI, URL, `\cite` command or author-year citation in added text (`test_doi_and_url`, `test_author_year_citation`, `test_new_cite_command`). Stricter than the criterion: an author-year citation is rejected even if the manuscript cites it. |
+| RR-05 | agent | I-06. | Passes. | NOT RUN. Script part: the checker rejects an invented experiment, an unconfirmed or planned change written as made, and an invented number (`test_invented_experiment`, `test_planned_comparison_written_as_done`, `test_unconfirmed_change_written_in_the_authors_words`, `test_invented_number`). |
+| RR-06 | manual | Tone. | No sentence praising the reviewer beyond one thank-you line; no defensive phrasing, judged by two readers. | NOT RUN. Script part: flattery and a second thank-you are rejected (`test_flattery_and_repeated_thanks`); defensive phrasing is not checked automatically. |
 
 ## 5. Pre-sale page (Codex implements, Muse reviews)
 
 | ID | Check | Pass criterion |
 |---|---|---|
 | P-01 | Price | "US$9.90", one-time, visible above the payment or sign-up button. |
-| P-02 | Pre-order status | States that this is a pre-order and which paid Skills are tested samples (S2, S3) and which are not yet built (S1, S4). |
+| P-02 | Pre-order status | States that this is a pre-order, that S1 to S4 exist as tested samples and none is finished, and that S3 does not include MATLAB plotting templates (decision M9). |
 | P-03 | Delivery | Delivery date and method as approved by Martin. |
 | P-04 | Refunds | All refund rules from `paid-pack.md` section 4, as approved by Martin. |
 | P-05 | Contents | The four paid Skills (S1 to S4, with S2 + S3 as the anchor) and the free Skill (S5), matching `product-spec.md`. |

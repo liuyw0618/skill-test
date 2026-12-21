@@ -1,0 +1,41 @@
+SYNTHETIC REVIEWER REPORTS for testing the reviewer-response Skill. Written
+for this repository about the synthetic manuscript original.tex; they are
+not real reviews.
+
+Reviewer 1
+
+The manuscript proposes a two-state reduction of the SIR model for weekly
+influenza forecasting and tests it on one synthetic season.
+
+1. The Assumptions paragraph states a closed population with no births or
+deaths, but the model equations contain birth and death terms. Please make
+these consistent.
+
+2. The recovery rate gamma is used in the model, but no value is given.
+Please report it.
+
+3. The introduction names the moment-closure method as the closest
+approach, yet the results compare only with the full model. Please add a
+comparison with that method on the same season.
+
+4. The abstract reports a 42% error reduction, while the Results section
+reports 31%. Please correct the abstract or explain the difference.
+
+Reviewer 2
+
+The reduced model is interesting and the paper is easy to follow.
+
+1. The related-work discussion is thin. The authors should cite more recent
+literature on reduced-order epidemic models.
+
+2. The Monte Carlo ensemble uses random initial infections, but the random
+seeds are not reported. Please state them so that the results can be
+reproduced.
+
+3. The conclusions claim that the reduced model is optimal for all seasonal
+epidemics. One synthetic season cannot support this.
+
+4. An ensemble of 200 runs seems small. Please repeat the study with 10,000
+runs.
+
+5. The sensitivity figure is never referenced or discussed.

@@ -1,0 +1,57 @@
+--- original.tex
++++ revised.tex
+@@ -1,3 +1,3 @@
+-% SYNTHETIC MANUSCRIPT (ORIGINAL VERSION) FOR TESTING THE REVIEWER-RESPONSE
++% SYNTHETIC MANUSCRIPT (REVISED VERSION) FOR TESTING THE REVIEWER-RESPONSE
+ % SKILL. Written for this repository; it is not a real paper and reports no
+ % real data. The cited works are invented placeholders.
+@@ -14,5 +14,5 @@
+ forecasting the weekly incidence of seasonal influenza. On a synthetic
+ season, the reduced model reduces the mean absolute forecast error by
+-42\% relative to the full compartmental model, while running 15 times
++31\% relative to the full compartmental model, while running 15 times
+ faster. These results show that reduced-order models can replace full
+ models in operational forecasting.
+@@ -28,7 +28,8 @@
+ 
+ \section{Model}
+-\paragraph{Assumptions.} We assume a closed population: there are no births,
+-deaths or migration during the season, so the total population $N$ is
+-constant.
++\paragraph{Assumptions.} We assume no migration during the season. Births
++and deaths occur at the same per-capita rate $\mu$, so the total population
++$N$ is constant; with $\mu \approx 3.9\times 10^{-5}$ per day this has a
++negligible effect within one season.
+ 
+ The full model is
+@@ -49,4 +50,5 @@
+ $N$ & population size & $10^6$ \\
+ $\beta$ & transmission rate & 0.42 per day \\
++$\gamma$ & recovery rate & 0.25 per day \\
+ $I_0$ & initial infections & 10 \\
+ $\mu$ & birth and death rate & $3.9\times 10^{-5}$ per day \\
+@@ -82,5 +84,7 @@
+ 
+ \section{Results}
+-Figure~\ref{fig:error} shows the forecast error by horizon. Averaged over
++Figure~\ref{fig:error} shows the forecast error by horizon, and
++Figure~\ref{fig:sensitivity} shows that the error changes by less than one
++percentage point for $\beta$ between 0.38 and 0.46 per day. Averaged over
+ all horizons, the reduced model lowers the mean absolute error by 31\%
+ relative to the full model. Calibration takes 0.8 seconds for the reduced
+@@ -89,8 +93,11 @@
+ 
+ \section{Conclusions}
+-The reduced-order model forecasts a synthetic influenza season more
+-accurately and 15 times faster than the full model. This proves that the
+-reduced model is optimal for all seasonal epidemics and should replace
+-full models in operational forecasting.
++On one synthetic influenza season, the reduced-order model forecast more
++accurately and calibrated 15 times faster than the full model. We recommend
++testing it in operational forecasting alongside the full model.
++
++\section*{Data and code availability}
++The code that generates the synthetic season and every figure is available
++from the authors on request.
+ 
+ \begin{thebibliography}{9}

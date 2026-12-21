@@ -1,0 +1,64 @@
+{
+  "description": "Answer key for the synthetic citation-key project. Each entry is one planted error: rule, file:line of the finding, the related location for findings that cite two places, a text snippet that must appear on that line, and what BibTeX/natbib report for it (checked with pdflatex + bibtex + plainnat).",
+  "deterministic": [
+    {
+      "rule": "undefined-citation",
+      "file": "sections/body.tex",
+      "line": 4,
+      "snippet": "deltta2021",
+      "bibtex": "I didn't find a database entry for \"deltta2021\""
+    },
+    {
+      "rule": "citation-key-case",
+      "file": "sections/body.tex",
+      "line": 5,
+      "snippet": "\\cite{Epsilon2017}",
+      "bibtex": "no warning: BibTeX resolves the key ignoring case"
+    },
+    {
+      "rule": "undefined-citation",
+      "file": "sections/body.tex",
+      "line": 10,
+      "snippet": "\\cite{zeta2016}",
+      "bibtex": "I didn't find a database entry for \"zeta2016\""
+    },
+    {
+      "rule": "citation-key-space",
+      "file": "sections/body.tex",
+      "line": 11,
+      "snippet": "{ alpha2019 , beta2020 }",
+      "bibtex": "White space in argument; natbib: Citation `alpha2019 ' undefined"
+    },
+    {
+      "rule": "duplicate-bib-entry",
+      "file": "extra.bib",
+      "line": 2,
+      "snippet": "@article{gamma2018,",
+      "related": "refs.bib:19",
+      "bibtex": "Repeated entry---line 2 of file extra.bib"
+    },
+    {
+      "rule": "duplicate-bib-entry",
+      "file": "extra.bib",
+      "line": 9,
+      "snippet": "@article{Beta2020,",
+      "related": "refs.bib:12",
+      "bibtex": "Repeated entry---line 9 of file extra.bib"
+    },
+    {
+      "rule": "unused-bib-entry",
+      "file": "refs.bib",
+      "line": 40,
+      "snippet": "@misc{theta2015,",
+      "bibtex": "not reported (BibTeX lists only cited entries)"
+    }
+  ],
+  "traps_that_must_not_be_reported": [
+    "sections/body.tex:6 commented-out \\cite{ghost2000}",
+    "sections/body.tex:8 \\cite{ghost2001} inside verbatim",
+    "sections/body.tex:3 \\citep[Section~2]{beta2020}: 'Section~2' is a citation note, not a hard-coded reference",
+    "refs.bib:2 @string is not an entry",
+    "refs.bib:8 the '@' in an e-mail address inside a field",
+    "refs.bib:47 a %-commented entry ghost2002; refs.bib:48 an @comment holding ghost2003"
+  ]
+}

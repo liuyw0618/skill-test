@@ -1,5 +1,5 @@
 {
-  "tool": "check_latex.py 0.1.0",
+  "tool": "check_latex.py 0.2.0",
   "main": "main.tex",
   "files_read": [
     "main.tex",
@@ -19,7 +19,7 @@
       "severity": "warning",
       "file": "main.tex",
       "line": 9,
-      "message": "included file 'sections/proofs' was not found; undefined-label and unused-label checks are suppressed because it may define or use labels (references not resolved in the files read: lem:aux)",
+      "message": "included file 'sections/proofs' was not found; undefined-label, unused-label, undefined-citation and unused-bib-entry checks are suppressed because it may define or use labels and citations (references not resolved in the files read: lem:aux)",
       "related": []
     }
   ]

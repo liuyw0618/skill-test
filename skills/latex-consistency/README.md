@@ -18,8 +18,10 @@ not been done.
 | `examples/planted/expected.json` | Answer key: rule, `file:line`, related location, and the text on that line. |
 | `examples/clean/` | **Synthetic** clean control: the same project with every planted error fixed. |
 | `examples/missing-input/` | **Synthetic** project whose `\input{sections/proofs}` is deliberately missing. |
-| `examples/reports/` | The checker's actual output for the three projects (`.md` and `.json`). |
-| `tests/test_check_latex.py` | Offline tests (21). |
+| `examples/citations-planted/` | **Synthetic** project with two `.bib` files of invented placeholder entries and 7 citation-key errors planted on purpose, plus comment, verbatim and `.bib` traps. `expected.json` is its answer key, including what BibTeX reports for each error. |
+| `examples/citations-clean/` | **Synthetic** clean control: the same project with every citation error fixed. |
+| `examples/reports/` | The checker's actual output for the five projects (`.md` and `.json`). |
+| `tests/test_check_latex.py` | Offline tests (36). |
 
 No fixture is a real manuscript.
 
@@ -53,7 +55,34 @@ no findings, exit code 0. Missing-input project: one `missing-input`
 warning; the reference to a label that may be in the missing file is not
 reported as undefined.
 
-These are results on a small synthetic fixture written together with the
+**Citation keys.** Before: `examples/citations-planted/` (BibTeX reports
+the undefined keys, the key with a trailing space and the two repeated
+entries, but not the case-variant citation or the unused entry). After:
+`examples/reports/citations-planted.md`:
+
+| Planted | Found at | Rule | BibTeX / natbib |
+|---|---|---|---|
+| `\citep{gamma2018,deltta2021}`: key misspelt | `sections/body.tex:4` | undefined-citation, error | "I didn't find a database entry" |
+| `\cite{Epsilon2017}`, entry is `epsilon2017` | `sections/body.tex:5` | citation-key-case, warning | no warning (resolved ignoring case) |
+| `\cite{zeta2016}`: no entry | `sections/body.tex:10` | undefined-citation, error | "I didn't find a database entry" |
+| `{ alpha2019 , beta2020 }`: trailing spaces | `sections/body.tex:11` | citation-key-space, error | "White space in argument"; citations undefined |
+| `gamma2018` in both `.bib` files | `extra.bib:2` (cites `refs.bib:19`) | duplicate-bib-entry, error | "Repeated entry" |
+| `Beta2020` vs `beta2020` | `extra.bib:9` (cites `refs.bib:12`) | duplicate-bib-entry, error | "Repeated entry" |
+| `theta2015` never cited | `refs.bib:40` | unused-bib-entry, info | not reported |
+
+Result: 7 of 7 at the correct `file:line`, no other findings. Not
+reported, as intended: a commented-out `\cite`, a `\cite` in a verbatim
+block, `@string`, an `@` inside an e-mail address in a field, a
+`%`-commented entry and an `@comment` entry. Clean control: no findings,
+exit code 0; BibTeX exits 0 with no warnings and LaTeX reports no
+undefined citations.
+
+Writing the BibTeX cross-check corrected two first-draft rules. A key
+followed by a space had been treated as harmless and is now an error. A
+case-variant citation had been called undefined, and is now a warning,
+because BibTeX resolves it.
+
+These are results on small synthetic fixtures written together with the
 checker. They do not measure performance on real manuscripts.
 
 ## Run
@@ -69,6 +98,10 @@ python3 scripts/check_latex.py examples/clean/main.tex; echo "exit code: $?"
 ```
 
 ```bash
+python3 scripts/check_latex.py examples/citations-planted/main.tex
+```
+
+```bash
 python3 -m unittest discover -s tests -v
 ```
 
@@ -79,6 +112,11 @@ python3 -m unittest discover -s tests -v
 - NOT RUN: an agent session using this Skill, including the optional
   model-read notation review in step 4 (acceptance test LC-04 as an agent
   test; integrity tests I-01 to I-03).
-- Not implemented: citation-key checks, `\declaretheorem` (thmtools),
-  labels behind custom macros, multi-line `\label`/`\ref` arguments, patch
-  generation for fixes.
+- NOT RUN: Biber. The citation fixtures were cross-checked with BibTeX
+  only (Biber is not installed in the test environment).
+- Not implemented: `\declaretheorem` (thmtools), labels behind custom
+  macros, multi-line `\label`/`\ref`/`\cite` arguments, multi-group
+  citation commands (`\cites`), Biber `@set`/`xdata`, patch generation for
+  fixes.
+- The pdflatex and BibTeX cross-check tests skip themselves when those
+  programs are not installed.
