@@ -1,0 +1,12 @@
+{
+  "tool": "check_latex.py 0.1.0",
+  "main": "main.tex",
+  "files_read": [
+    "main.tex",
+    "sections/intro.tex",
+    "sections/model.tex",
+    "sections/analysis.tex"
+  ],
+  "missing_inputs": [],
+  "findings": []
+}

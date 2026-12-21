@@ -1,0 +1,19 @@
+% Compiles the generated "after" outputs exactly as a manuscript would use them.
+%   pdflatex -interaction=nonstopmode -halt-on-error -output-directory=/tmp preview.tex
+\documentclass[10pt]{article}
+\usepackage{graphicx}
+\usepackage{booktabs}
+\usepackage{amsmath}
+\input{after/caption.tex}
+\begin{document}
+\begin{figure}[h]
+  \centering
+  \includegraphics{after/figure.pdf}
+  \caption{\FigCaption}
+\end{figure}
+\begin{table}[h]
+  \centering
+  \caption{\TabCaption}
+  \input{after/table.tex}
+\end{table}
+\end{document}

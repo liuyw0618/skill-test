@@ -1,0 +1,27 @@
+\section{Analysis}\label{sec:analysis}
+\begin{lemma}\label{lem:bound}
+  If $\varepsilon > 0$, the iteration stops after finitely many steps.
+\end{lemma}
+\begin{proposition}\label{prop:rate}
+  The scheme converges.
+\end{proposition}
+\begin{theorem}\label{thm:main}
+  Problem \eqref{eq:transport} with flux \eqref{eq:flux} is the setting of Section~\ref{sec:model}.
+\end{theorem}
+\begin{corollary}\label{cor:unique}
+  The solution of \eqref{eq:model} is unique.
+\end{corollary}
+
+Let $\theta_w$ denote the temperature of the wall.
+The spectral radius of the iteration matrix is written $\lambda_{\max}$.
+The estimate in Theorem~\ref{thm:stability} needs Lemma~\ref{lem:bound}.
+As shown in Theorem~\ref{thm:stability}, the rate in Proposition~\ref{prop:rate} is sharp.
+By equation \eqref{eq:flux}, Corollary~\ref{cor:unique} and Theorem~\ref{thm:main} follow.
+A second equation has its own label:
+\begin{equation}\label{eq:positivity}
+  c \geq 0 .
+\end{equation}
+\begin{theorem}\label{thm:stability}
+  The scheme is stable under \eqref{eq:positivity}.
+\end{theorem}
+Sections~\ref{sec:intro} and~\ref{sec:analysis} frame the argument.

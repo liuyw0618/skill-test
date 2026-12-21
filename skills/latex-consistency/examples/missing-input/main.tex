@@ -1,0 +1,10 @@
+% SYNTHETIC FIXTURE. sections/proofs.tex is deliberately absent, to test that
+% labels that may be defined there are not reported as undefined.
+\documentclass{article}
+\usepackage{amsmath,amsthm}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\begin{document}
+\input{sections/body}
+\input{sections/proofs}
+\end{document}

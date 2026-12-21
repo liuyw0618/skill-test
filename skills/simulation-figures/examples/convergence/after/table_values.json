@@ -1,0 +1,102 @@
+{
+  "header": [
+    "Method",
+    "Used",
+    "Excl.",
+    "Order $p$",
+    "Max.\\ error, $N=512$"
+  ],
+  "n_rows": 3,
+  "cells": [
+    {
+      "key": "euler/name",
+      "text": "Forward Euler",
+      "value": null,
+      "rule": null
+    },
+    {
+      "key": "euler/runs_used",
+      "text": "8",
+      "value": 8.0,
+      "rule": "int"
+    },
+    {
+      "key": "euler/runs_excluded",
+      "text": "0",
+      "value": 0.0,
+      "rule": "int"
+    },
+    {
+      "key": "euler/order",
+      "text": "0.97",
+      "value": 0.9654543359847391,
+      "rule": "fixed:2"
+    },
+    {
+      "key": "euler/error_finest",
+      "text": "$1.88\\times10^{-2}$",
+      "value": 0.018840587101964124,
+      "rule": "sci:3"
+    },
+    {
+      "key": "heun/name",
+      "text": "Heun (RK2)",
+      "value": null,
+      "rule": null
+    },
+    {
+      "key": "heun/runs_used",
+      "text": "7",
+      "value": 7.0,
+      "rule": "int"
+    },
+    {
+      "key": "heun/runs_excluded",
+      "text": "1",
+      "value": 1.0,
+      "rule": "int"
+    },
+    {
+      "key": "heun/order",
+      "text": "1.86",
+      "value": 1.8551298806335559,
+      "rule": "fixed:2"
+    },
+    {
+      "key": "heun/error_finest",
+      "text": "$2.79\\times10^{-4}$",
+      "value": 0.0002793657707252928,
+      "rule": "sci:3"
+    },
+    {
+      "key": "rk4/name",
+      "text": "RK4",
+      "value": null,
+      "rule": null
+    },
+    {
+      "key": "rk4/runs_used",
+      "text": "7",
+      "value": 7.0,
+      "rule": "int"
+    },
+    {
+      "key": "rk4/runs_excluded",
+      "text": "1",
+      "value": 1.0,
+      "rule": "int"
+    },
+    {
+      "key": "rk4/order",
+      "text": "3.83",
+      "value": 3.8315548434208413,
+      "rule": "fixed:2"
+    },
+    {
+      "key": "rk4/error_finest",
+      "text": "$2.50\\times10^{-8}$",
+      "value": 2.4951058330557885e-08,
+      "rule": "sci:3"
+    }
+  ]
+}

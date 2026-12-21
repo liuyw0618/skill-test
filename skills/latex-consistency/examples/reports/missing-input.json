@@ -1,0 +1,26 @@
+{
+  "tool": "check_latex.py 0.1.0",
+  "main": "main.tex",
+  "files_read": [
+    "main.tex",
+    "sections/body.tex"
+  ],
+  "missing_inputs": [
+    {
+      "file": "main.tex",
+      "line": 9,
+      "target": "sections/proofs"
+    }
+  ],
+  "findings": [
+    {
+      "rule": "missing-input",
+      "kind": "deterministic",
+      "severity": "warning",
+      "file": "main.tex",
+      "line": 9,
+      "message": "included file 'sections/proofs' was not found; undefined-label and unused-label checks are suppressed because it may define or use labels (references not resolved in the files read: lem:aux)",
+      "related": []
+    }
+  ]
+}

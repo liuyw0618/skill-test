@@ -1,0 +1,23 @@
+\section{Model}\label{sec:model}
+Here $\kappa$ denotes the thermal diffusivity and $\epsilon$ is the tolerance of the solver.
+The flux is
+\begin{equation}\label{eq:flux}
+  q = -\kappa \nabla c .
+\end{equation}
+The balance law reads
+\begin{equation}\label{eq:model}
+  \partial_t c + \nabla \cdot q = 0 .
+\end{equation}
+\begin{figure}[h]
+  \centering
+  \fbox{Computational domain (placeholder)}
+  \caption{Computational domain.}\label{fig:domain}
+\end{figure}
+\begin{table}[h]
+  \centering
+  \caption{Notation.}\label{tab:notation}
+  \begin{tabular}{ll}
+$\rho$ & density of the fluid \\
+$c$ & concentration \\
+  \end{tabular}
+\end{table}
