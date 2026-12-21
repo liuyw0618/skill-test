@@ -1,6 +1,9 @@
 # Product specification: Research and Mathematical Modelling Skills Pack
 
-- Status: v0.1, reviewed by Muse (conditional pass, 2026-12-20). Martin has final authority.
+- Status: v0.2, 2026-12-21. Updated to the final pack decided by Martin
+  (section 4) and to the S2 and S3 samples merged in pull request #2.
+  v0.1 was reviewed by Muse (conditional pass, 2026-12-20). Martin has final
+  authority.
 - Owner of this document: Claude (product definition, Skill quality, integrity boundaries).
 - Related: [`paid-pack.md`](paid-pack.md), [`academic-integrity.md`](academic-integrity.md), [`acceptance-tests.md`](acceptance-tests.md).
 
@@ -10,6 +13,23 @@
 modelling fields check and prepare their own manuscripts: reviewing a draft,
 checking LaTeX consistency, turning simulation output into figures and
 tables, organising a response to reviewers, and verifying references.
+
+**Pack structure (decided by Martin, 2026-12-21).**
+
+| Skill | Folder | Offer | Status (2026-12-21) |
+|---|---|---|---|
+| S5 Source verification | [`skills/source-verification/`](../skills/source-verification/) | Free, MIT licence | Built and tested (SV-01 to SV-09 pass) |
+| S2 LaTeX consistency | [`skills/latex-consistency/`](../skills/latex-consistency/) | Paid, **anchor** | Tested sample (21 offline tests pass) |
+| S3 Simulation figures and tables | [`skills/simulation-figures/`](../skills/simulation-figures/) | Paid, **anchor** | Tested sample (37 offline tests pass) |
+| S1 Six-axis paper review | not yet created | Paid | Specified, not built |
+| S4 Structured response to reviewers | not yet created | Paid | Specified, not built |
+
+S2 and S3 are the paid anchor: the two Skills whose results are produced
+and checked by bundled scripts on the user's own LaTeX source and
+simulation data. S5 is the free trust demonstration, not the reason to pay.
+A "tested sample" passes its offline tests on synthetic fixtures. It has not
+been run on real manuscripts or in agent sessions. Section 4 and
+[`acceptance-tests.md`](acceptance-tests.md) list what has not been run.
 
 **Primary user.** A PhD student, postdoc or early-career researcher in an
 applied-mathematics, engineering, physics, computational-science or
@@ -25,9 +45,12 @@ human attention goes to the science."
 content, predict or promise acceptance, evade AI detection, or supply
 references. See [`academic-integrity.md`](academic-integrity.md).
 
-**Experiment.** This specification serves a seven-day willingness-to-pay test
-(see `COMMANDER_BRIEF.md`). It specifies only what is needed for one free
-Skill and a pre-sold pack. It is not a roadmap.
+**Experiment.** This specification was written for the seven-day
+willingness-to-pay test in `COMMANDER_BRIEF.md`. Martin has since decided to
+build the final version of the pack whatever the payment-validation result.
+The brief's rules on publishing, payments and data collection still apply:
+nothing is published, sold or collected without Martin's approval. This
+document specifies the five Skills; it is not a roadmap beyond them.
 
 ## 2. Conventions shared by all five Skills
 
@@ -122,13 +145,21 @@ product).
 
 ### S2. LaTeX formula, notation and theorem-numbering consistency (`latex-consistency`)
 
+**Status.** Tested sample at
+[`skills/latex-consistency/`](../skills/latex-consistency/): `SKILL.md`,
+`README.md`, the checker `scripts/check_latex.py` (Python standard library,
+read-only), a synthetic planted-error project with an answer key, a clean
+control, a missing-input project, and 21 offline tests. The sample implements
+the items below except those marked *not in the sample*.
+
 **User.** Anyone preparing a LaTeX manuscript, thesis chapter or revision.
 
 **Inputs.**
 - The `.tex` source, including files pulled in by `\input`, `\include` and
   `\subfile`. Required.
-- The `.bib` file. Optional; enables citation-key checks.
-- The compiled `.log` or `.aux`. Optional; used if present.
+- The `.bib` file. Optional; enables citation-key checks (*not in the
+  sample*).
+- The compiled `.log` or `.aux`. Optional (*not read by the sample*).
 
 **Outputs.** A report grouped by category, each finding with `file:line`,
 the offending text and the rule it breaks, marked `deterministic` (script)
@@ -145,19 +176,25 @@ or `judgement` (model):
 - Notation: the same symbol defined twice with different meanings; a symbol
   used before its definition; the same quantity written with different
   macros (`\mathbf{x}` vs `\boldsymbol{x}`, `\epsilon` vs `\varepsilon`);
-  a notation table that disagrees with usage.
+  a notation table that disagrees with usage. In the sample these are found
+  by script heuristics over common definition phrasings and are always
+  labelled `judgement`. The report never claims that mathematics is correct.
 - Citations: `\cite` keys missing from the `.bib`; `.bib` entries never cited
-  (info).
+  (info). *Not in the sample.*
 - Optionally, a patch file for deterministic fixes, which the user applies
-  themselves. The Skill never edits source files without being asked.
+  themselves (*not in the sample*). The Skill never edits source files
+  without being asked; the sample's checker is read-only and refuses to
+  write its report inside the project folder.
 
 **Workflow.**
 1. Resolve the file tree from the main file; report files that could not be
    found.
 2. Run the bundled scanner for labels, references, environments, counters,
    citation keys and macro variants.
-3. Model pass for notation meaning: extract symbol definitions ("let $u$
-   denote ...") and compare with later usage.
+3. Notation pass: the script extracts symbol definitions ("let $u$
+   denote ...") and compares them with later usage; an optional model-read
+   review may add `judgement` findings (the model-read review has not been
+   run in an agent session).
 4. Merge, deduplicate, sort by file and line, and report with categories.
 
 **Failure modes and guards.**
@@ -165,36 +202,54 @@ or `judgement` (model):
 | ID | Failure | Guard |
 |---|---|---|
 | F2.1 | Missing included files, so labels look undefined. | Resolve the include tree first; list unresolved files and suppress "undefined" findings that may come from them. |
-| F2.2 | Custom macros hiding `\label`/`\ref` (for example `\eqlab`). | Parse `\newcommand` definitions one level deep; report unexpanded macros as a limitation. |
+| F2.2 | Custom macros hiding `\label`/`\ref` (for example `\eqlab`). | Planned: parse `\newcommand` definitions one level deep. *Not in the sample*: labels behind custom macros are listed as a limitation in the Skill. |
 | F2.3 | False positives from commented-out text or verbatim blocks. | Strip comments and `verbatim`-like environments before scanning. |
 | F2.4 | Model claims two symbols conflict when the meaning is standard in context. | Notation findings are labelled `judgement` and quote both definitions. |
-| F2.5 | The Skill breaks compilation by editing files. | No edits by default; patches only on request. |
+| F2.5 | The Skill breaks compilation by editing files. | No edits by default; patches only on request. Tested: source checksums unchanged after runs. |
 
-**Acceptance tests.** LC-01 to LC-06.
+**Acceptance tests.** LC-01 to LC-06. Status in
+[`acceptance-tests.md`](acceptance-tests.md), section 4.
 
-### S3. Simulation results to journal-ready figures and tables (`results-to-figures`)
+### S3. Simulation results to journal-ready figures and tables (`simulation-figures`)
+
+**Status.** Tested sample at
+[`skills/simulation-figures/`](../skills/simulation-figures/): `SKILL.md`,
+`README.md`, loader, table, exclusion and PDF-audit scripts, a before/after
+worked example on synthetic convergence data, and 37 offline tests. The
+sample implements the items below except those marked *not in the sample*.
 
 **User.** A researcher with MATLAB or Python simulation output who needs
 publication figures and LaTeX tables that match a journal's format.
 
 **Inputs.**
-- Data files: `.csv`, `.mat` (v7 and v7.3), `.npy`/`.npz`, `.h5`. Required.
+- Data files: `.csv`, `.mat` v7 (and v5/v6), `.mat` v7.3 and `.npz`.
+  Required. In `.mat` files each column is a top-level vector or a field of
+  one top-level 1-by-1 struct. Loading is tested on files saved by MATLAB
+  R2025a and on Python-written files. Struct arrays, nested structs, MATLAB
+  `table`, `timetable` and `string` objects, `.npy` and general `.h5` files
+  are *not in the sample*: the loader stops with an error instead of
+  guessing.
 - What each figure or table should show (variables, comparison, grouping).
   Required.
-- Target format: column width (single or double, in mm or pt), font family
-  and size, file format. Optional; defaults are stated in the report.
-- Preferred language for the generated script: Python (matplotlib) or
-  MATLAB. Default Python.
+- Target format: column width (single or double, in mm or pt), smallest text
+  size, font family, file format. Optional; defaults (88.9 mm, 7 pt) are
+  stated in the report and must be checked against the journal's guide.
+- Any exclusion rule, stated by the user. Optional; without one nothing is
+  excluded.
+- Language for the generated script: Python (Matplotlib). MATLAB script
+  generation and MATLAB plotting templates are *not in the sample*.
 
 **Outputs.**
 - A standalone script that reads the original data file and writes the
-  figure (vector PDF or EPS) and the table (`booktabs` LaTeX). Running the
-  script is the only way figures and tables are produced.
-- The generated files.
-- A figure checklist with measured values: final width, smallest font size
-  at print size, axis labels with units, legend present, palette name.
-- A data-handling log listing every transformation applied (unit
-  conversion, aggregation, rounding). Empty if none.
+  figure (vector PDF; EPS *not in the sample*) and the table (`booktabs`
+  LaTeX). Running the script is the only way figures and tables are
+  produced.
+- The generated files: figure, table, a value record for every table cell
+  (`table_values.json`), and captions.
+- An audit log (`audit.json`, `audit.md`) with the source file's hash and
+  loader notes, data handling, rounding rules, axis limits, the measured PDF
+  width and smallest text size, fonts, and every excluded point with the
+  user's rule. Excluded points are also noted in the captions.
 
 **Workflow.**
 1. Inspect the data files and print their structure (variable names, shapes,
@@ -211,12 +266,13 @@ publication figures and LaTeX tables that match a journal's format.
 |---|---|---|
 | F3.1 | Model types numbers into a table instead of computing them. | Tables are written only by the script; step 4 recomputes and compares. |
 | F3.2 | Silent outlier removal, smoothing, resampling or extrapolation. | Forbidden unless the user asks; any such step appears in the log and in a figure caption note. |
-| F3.3 | Misreading `.mat` structures or variable order. | Step 1 prints the structure and asks for confirmation before plotting. |
+| F3.3 | Misreading `.mat` structures or variable order. | Step 1 prints the structure and asks for confirmation before plotting; the loader records struct expansion and type decoding in its notes, and refuses layouts it does not support. |
 | F3.4 | Raster output or fonts too small at print size. | Vector output by default; smallest font measured and reported. |
 | F3.5 | Colour palette not distinguishable in greyscale or by colour-blind readers. | Default palette is a published colour-blind-safe palette, and line styles or markers differ as well as colours. |
-| F3.6 | Rounding that changes conclusions (for example two values that differ only after rounding). | Rounding rule stated; table check flags ties created by rounding. |
+| F3.6 | Rounding that changes conclusions (for example two values that differ only after rounding). | Rounding rule stated per column and recorded in the audit log. Planned: the table check flags ties created by rounding (*not in the sample*). |
 
-**Acceptance tests.** RF-01 to RF-06.
+**Acceptance tests.** RF-01 to RF-09. Status in
+[`acceptance-tests.md`](acceptance-tests.md), section 4.
 
 ### S4. Structured response to reviewers (`reviewer-response`)
 
@@ -296,9 +352,25 @@ classify, bounded follow-up, report.
 SV-01 to SV-08 and the live run SV-09 pass; the agent-level tests SV-10 to
 SV-13 have not been run.
 
-## 4. Choice of the free Skill
+## 4. Free Skill and paid anchor
 
-Criteria, scored 1 (weak) to 3 (strong):
+### 4.1 Decision
+
+**Free: S5 source verification (MIT).** Confirmed by Muse on 2026-12-20
+(D1) and kept by Martin on 2026-12-21 (D5). It is built and tested at
+[`skills/source-verification/`](../skills/source-verification/) (pull
+request #1).
+
+**Paid: S1, S2, S3 and S4, with S2 + S3 as the anchor.** Decided by Martin
+on 2026-12-21 (D8, D9), after the market drafts by Codex, Gemini and Grok
+concluded that free alternatives for generic tasks such as reference
+checking are strong. S5 therefore stays free as a trust demonstration, and
+the paid value rests on the two Skills whose output is computed and checked
+by bundled scripts on the user's own LaTeX source and simulation data.
+
+### 4.2 Criteria used for the free-Skill choice (2026-12-20)
+
+Scored 1 (weak) to 3 (strong). Kept as the record of the D1 decision.
 
 | Criterion | S1 Review | S2 LaTeX | S3 Figures | S4 Response | S5 Sources |
 |---|---|---|---|---|---|
@@ -309,11 +381,7 @@ Criteria, scored 1 (weak) to 3 (strong):
 | Can be finished to a publishable standard by Day 2 | 1 | 2 | 1 | 1 | 3 |
 | **Total** | 8 | 12 | 10 | 7 | **15** |
 
-**Decision (confirmed by Muse, 2026-12-20): S5 source verification is the free Skill.**
-It is built and tested in this pull request at
-[`skills/source-verification/`](../skills/source-verification/).
-
-Reasons:
+Reasons S5 is free:
 
 - Fabricated and mis-attributed references are a problem in every field, so
   the free Skill reaches the widest audience.
@@ -322,13 +390,27 @@ Reasons:
   responses.
 - It is the Skill most clearly on the side of research integrity, which
   makes the boundaries of the paid pack credible.
-- It leaves the modelling-specific Skills (S2, S3) and the effort-heavy ones
-  (S1, S4) as the paid value.
 
-Risk: S5 is the most generic Skill and similar free tools exist. If Muse or
-Gemini's competitor research shows that this removes the reason to pay, the
-fallback is S2 (LaTeX consistency), which is the most modelling-specific and
-the second most testable. This is listed as a decision in section 6.
+Reasons S2 and S3 are the anchor:
+
+- They are the most modelling-specific Skills and the most testable after
+  S5 (scores 12 and 10).
+- Their results come from scripts, not model estimates: every S2
+  deterministic finding has a `file:line`, and every S3 table number is
+  recomputed from the source data by independent code.
+
+### 4.3 Delivered samples and what has not been run (2026-12-21)
+
+Merged in pull request #2 (S2 and S3 samples, and the MATLAB R2025a
+fixtures).
+
+| Skill | Delivered and tested | NOT RUN |
+|---|---|---|
+| S2 | Planted-error project: all 8 planted deterministic errors found at the correct `file:line` with no other deterministic findings; 4 of 4 planted notation conflicts reported as `judgement` citing both locations. Clean control: no findings, source files unchanged. Missing `\input`: no undefined-label findings. `pdflatex` cross-check agrees on undefined and duplicate labels. 21 of 21 offline tests pass. | Real manuscripts (precision and recall unknown); agent sessions (LC-04 as an agent test, I-01 to I-03, I-08); a new-user install test. |
+| S3 | One figure and one booktabs table built by script from the same synthetic source data, read from `.csv`, `.npz`, Python-written `.mat` v7 and v7.3, and `.mat` v7 and v7.3 saved by MATLAB R2025a (all values bit-for-bit equal to the CSV). Every table number recomputed by independent code; hand-edited values fail the check. Measured width 88.9 mm, smallest text 7.0 pt, fonts embedded. Two diverged runs excluded under a stated user rule, logged and noted in the captions. 37 of 37 offline tests pass. | Real simulation output; MATLAB releases other than R2025a; agent sessions (RF-06, I-01 to I-05, I-08); a new-user install test; a specific journal's artwork requirements. |
+
+These results are on small fixtures written together with the checkers.
+They do not measure accuracy on real manuscripts or real data.
 
 ## 5. Not built in the first release
 
@@ -348,8 +430,8 @@ a next step. Requests to add them during the seven days are declined.
 9. Automatic editing of `.tex` or `.bib` files without an explicit request.
 10. Integrations: Zotero, Overleaf, Word, reference-manager plugins, browser
     extensions.
-11. Skills beyond the five listed, including additional languages or
-    variants of the five.
+11. Skills beyond the five listed (S5 free; S1 to S4 paid), including
+    additional languages or variants of the five.
 12. Analytics, tracking pixels or telemetry in the Skills.
 13. Team or institutional plans, affiliate or referral programmes.
 14. A claim-support checker that judges whether a cited source supports a
@@ -360,7 +442,8 @@ a next step. Requests to add them during the seven days are declined.
 ## 6. Decisions
 
 Decisions recorded on 2026-12-20 from Muse's review of pull request #1,
-including Martin's approvals relayed by Muse.
+including Martin's approvals relayed by Muse, and on 2026-12-21 from
+Martin's decisions on pull request #2.
 
 | # | Decision | Outcome | Who | Status |
 |---|---|---|---|---|
@@ -369,6 +452,10 @@ including Martin's approvals relayed by Muse.
 | D3 | Licence for the paid pack | Personal and research use; no redistribution | Martin | Approved |
 | D4 | Delivery date and refund terms | On or before 2027-01-22; refund terms in [`paid-pack.md`](paid-pack.md) section 4 | Martin | Approved |
 | D4a | Price, payment provider, delivery method, contact method | See [`paid-pack.md`](paid-pack.md) section 7 | Martin (Day 4) | Open |
-| D5 | Whether S5 being free undermines the paid pack | Keep S5 free pending Gemini's `research/competitors.md`; fallback S2 | Muse | Provisional |
+| D5 | Whether S5 being free undermines the paid pack | S5 stays free as the trust demonstration; the paid value is S2 + S3 (D8) | Martin | Decided 2026-12-21 |
 | D6 | Location of the demo | Inside the Skill folder, so the installed folder is self-contained | Muse | Decided |
-| D7 | Whether Codex wires `skills/source-verification/tests` into `tests/` and CI | Proposed: yes; tests are offline and run in under one second | Codex | Open |
+| D7 | Whether Codex wires the Skills' tests (`skills/*/tests`) into `tests/` and CI | Proposed: yes; all three suites are offline; `pdflatex` is optional | Codex | Open |
+| D8 | Paid anchor | S2 LaTeX consistency + S3 simulation figures | Martin | Decided 2026-12-21 |
+| D9 | S1 and S4 | Stay in the paid pack. Final pack: S5 free; S1, S2, S3, S4 paid | Martin | Decided 2026-12-21 |
+| D10 | MATLAB-saved `.mat` fixtures for S3 | R2025a v7 and v7.3 files supplied by Martin, added with tests (pull request #2) | Martin | Done 2026-12-21 |
+| D11 | One-line `license` field in the paid `SKILL.md` files ("Research Skills Pack licence - personal and research use; no redistribution") | Unchanged until Martin confirms the wording or supplies a full licence text | Martin | Open |
