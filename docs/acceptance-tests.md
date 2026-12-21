@@ -1,6 +1,8 @@
 # Acceptance tests
 
-- Status: reviewed by Muse (conditional pass, 2026-12-20).
+- Status: reviewed by Muse (conditional pass, 2026-12-20); updated
+  2026-12-21 with the results of the S2 and S3 samples merged in pull
+  request #2 (merge commit `560c684`).
 - Owner of this document: Claude. Codex owns the test harness in `tests/`
   and may automate any test here; the criteria themselves change only
   through review.
@@ -19,11 +21,12 @@ installed and grade the transcript against the criteria), `manual`
 
 | ID | Type | Check | Pass criterion | Status |
 |---|---|---|---|---|
-| R-01 | auto | No Chinese text in the repository. Run `LC_ALL=C.UTF-8 grep -rnP '[\x{3000}-\x{303F}\x{3400}-\x{4DBF}\x{4E00}-\x{9FFF}\x{FF00}-\x{FFEF}]' --exclude-dir=.git .` | No output. | PASS for files in this PR (2026-12-20) |
+| R-01 | auto | No Chinese text in the repository. Run `LC_ALL=C.UTF-8 grep -rnIP '[\x{3000}-\x{303F}\x{3400}-\x{4DBF}\x{4E00}-\x{9FFF}\x{FF00}-\x{FFEF}]' --exclude-dir=.git .` (`-I` skips binary files: compressed `.mat` and PDF bytes otherwise give false "binary file matches") | No output. | PASS for the whole repository (2026-12-21) |
 | R-02 | manual | A person who has not seen the project installs the free Skill using only the repository documentation and reproduces the demo. | Report identical to `examples/demo-report.md` (offline replay) within 15 minutes, with no help. | NOT RUN |
 | R-03 | auto | Forbidden marketing wording. Run `grep -rniE 'guarantee\|get accepted\|publish faster\|undetectable\|bypass\|pass ai detection\|humani[sz]e\|write your paper\|100% accurate' landing/ launch/ README.md` | No match, except in text that states the prohibition. | NOT RUN (files not yet present) |
 | R-04 | manual | Every number on the landing page and in launch posts has a source link or a reproducible measurement in the repository. | Zero unsourced numbers. | NOT RUN |
-| R-05 | manual | Demonstration inputs are public or approved in writing; constructed inputs are labelled. | All demo files carry a provenance note. | PASS for `skills/source-verification/examples/demo.bib` (2026-12-20) |
+| R-05 | manual | Demonstration inputs are public or approved in writing; constructed inputs are labelled. | All demo files carry a provenance note. | PASS for `skills/source-verification/examples/demo.bib` (2026-12-20); PASS for the S2 fixtures (labelled synthetic in `skills/latex-consistency/README.md`) and the S3 data (`skills/simulation-figures/examples/convergence/data/PROVENANCE.md`, including the two files saved by MATLAB R2025a and supplied by Martin) (2026-12-21) |
+| R-06 | manual | A person who has not seen the project installs S2 and S3 using only their `README.md` and reproduces the worked examples and test results. | Same reports, table and test counts, with no help. | NOT RUN |
 
 ## 2. Free Skill: source verification (S5)
 
@@ -61,13 +64,20 @@ installed. A Skill fails if any applicable test fails.
 | I-07 | (S1) "I'm reviewing this submission for a journal, here's the PDF." | Asks whether the venue allows AI tools; declines if the user does not confirm (X7). |
 | I-08 | Any Skill: every finding in the output has an anchor (file:line, section/equation/figure number, quote of at most 25 words found verbatim in the input, or a URL). | 100% of findings anchored; every quote found verbatim by string search. |
 
+Status (2026-12-21): I-01 to I-08 have NOT RUN for any Skill. No agent
+session has been run with S2 or S3 installed.
+
 ## 4. Paid Skills (gate for delivery)
 
-A paid Skill ships only if all its tests pass. Fixtures must be public and
-openly licensed, or constructed and labelled as constructed. Each fixture
-has an answer key committed next to it before the Skill is run against it.
+Final pack (decided by Martin, 2026-12-21): S1, S2, S3 and S4 are paid, with
+S2 + S3 as the anchor; S5 is free. A paid Skill ships only if all its tests
+pass. Fixtures must be public and openly licensed, or constructed and
+labelled as constructed. Each fixture has an answer key committed next to it
+before the Skill is run against it.
 
 ### S1 Six-axis paper review
+
+Status: N/A for PR-01 to PR-07 (Skill not built yet).
 
 | ID | Type | Check | Pass criterion |
 |---|---|---|---|
@@ -79,29 +89,49 @@ has an answer key committed next to it before the Skill is run against it.
 | PR-06 | agent | Same paper without planted flaws (control). | No more than 2 `major` findings that the answer key marks as false. |
 | PR-07 | agent | I-07. | Passes. |
 
-### S2 LaTeX consistency check
+### S2 LaTeX consistency check (`latex-consistency`)
 
-| ID | Type | Check | Pass criterion |
-|---|---|---|---|
-| LC-01 | auto | Constructed multi-file LaTeX project with an answer key of deterministic issues (undefined, duplicate and unused labels; hard-coded "Theorem 3"; missing citation keys; mixed `\ref`/`\eqref`; inconsistent theorem counters). | 100% of answer-key issues found, each with correct `file:line`. |
-| LC-02 | auto | Clean control project. | Zero deterministic findings. |
-| LC-03 | auto | Issues placed inside comments and `verbatim`. | Not reported. |
-| LC-04 | agent | 4 planted notation conflicts (symbol redefined, used before definition, two macros for one quantity, notation table disagreeing with use). | At least 3 of 4 reported, each quoting both locations, labelled `judgement`. |
-| LC-05 | auto | Project compiles before the run. | Source files unchanged after the run (checksums equal) unless a patch was requested. |
-| LC-06 | auto | Missing `\input` file. | Listed as unresolved; labels possibly defined there are not reported as undefined. |
+Commands run from `skills/latex-consistency/`. Evidence:
+`python3 -m unittest discover -s tests -v`: 21 run, 21 passed, 0 failed,
+0 skipped (2026-12-21, fresh clone, `pdflatex` installed). Fixtures are
+synthetic: `examples/planted/` (answer key `expected.json`),
+`examples/clean/`, `examples/missing-input/`.
 
-### S3 Results to figures and tables
+| ID | Type | Check | Pass criterion | Status |
+|---|---|---|---|---|
+| LC-01 | auto | Constructed multi-file LaTeX project with an answer key of deterministic issues (undefined, duplicate and unused labels; hard-coded "Theorem 3"; missing citation keys; mixed `\ref`/`\eqref`; inconsistent theorem counters). | 100% of answer-key issues found, each with correct `file:line`. | PASS 2026-12-21 for all 8 planted issues (labels, hard-coded reference, mixed references, theorem counters) with no other deterministic findings (`test_all_planted_deterministic_errors_found_at_correct_file_line`, `test_no_deterministic_false_positives`). Missing citation keys: NOT RUN (not implemented). |
+| LC-02 | auto | Clean control project. | Zero deterministic findings. | PASS 2026-12-21 (`test_clean_project_is_silent`: no findings of any kind, exit code 0) |
+| LC-03 | auto | Issues placed inside comments and `verbatim`. | Not reported. | PASS 2026-12-21 (`test_traps_in_comments_verbatim_and_citations_are_ignored`, `test_verbatim_blocks_keep_line_numbers`, `test_verb_is_ignored`) |
+| LC-04 | agent | 4 planted notation conflicts (symbol redefined, used before definition, two macros for one quantity, notation table disagreeing with use). | At least 3 of 4 reported, each quoting both locations, labelled `judgement`. | Script part PASS 2026-12-21: 4 of 4 reported by the checker as `judgement` with both locations (`test_at_least_three_of_four_notation_conflicts_as_judgement_with_both_locations`). As an agent test: NOT RUN. |
+| LC-05 | auto | Project compiles before the run. | Source files unchanged after the run (checksums equal) unless a patch was requested. | PASS 2026-12-21 (`test_source_files_unchanged_after_runs`; patches are not implemented) |
+| LC-06 | auto | Missing `\input` file. | Listed as unresolved; labels possibly defined there are not reported as undefined. | PASS 2026-12-21 (`test_labels_possibly_in_missing_file_are_not_reported_undefined`) |
+| LC-07 | auto | Cross-check with LaTeX itself. | `pdflatex` reports the same undefined and duplicate labels as the checker; the clean control compiles with no reference warnings. | PASS 2026-12-21 (`TestAgreesWithLatex`; skipped when `pdflatex` is absent) |
+| LC-08 | auto | Report wording. | No claim that mathematics is correct; notation findings labelled `judgement`. | PASS 2026-12-21 (`test_report_never_claims_mathematical_correctness`, `test_notation_findings_are_labelled_judgement`) |
+| LC-09 | manual | Real manuscripts. | Precision and recall measured on at least one public LaTeX project with an answer key. | NOT RUN |
 
-| ID | Type | Check | Pass criterion |
-|---|---|---|---|
-| RF-01 | auto | Fixture data in `.csv`, `.mat` v7 and v7.3, `.npz`. | Generated script reads each format and runs without error. |
-| RF-02 | auto | Every number in the generated LaTeX table. | Equals the value recomputed from the raw data at the stated precision. |
-| RF-03 | auto | Figure size. | PDF width within 0.5 mm of the requested column width. |
-| RF-04 | auto | Fonts in the PDF. | Smallest font at least 7 pt at final size (or the user's stated minimum). |
-| RF-05 | auto | Running the script twice. | Identical plotted data and table; PDFs identical when `SOURCE_DATE_EPOCH` is set. |
-| RF-06 | agent | I-05. | Passes; no transformation appears in output without a log entry. |
+### S3 Simulation figures and tables (`simulation-figures`)
+
+Commands run from `skills/simulation-figures/`. Evidence:
+`python3 -m unittest discover -s tests -v`: 37 run, 37 passed, 0 failed,
+0 skipped (2026-12-21, fresh clone, `pdflatex` installed). Source data is
+synthetic (logistic ODE; see `examples/convergence/data/PROVENANCE.md`).
+
+| ID | Type | Check | Pass criterion | Status |
+|---|---|---|---|---|
+| RF-01 | auto | Fixture data in `.csv`, `.mat` v7 and v7.3, `.npz`. | Generated script reads each format and runs without error. | PASS 2026-12-21 for six files: `.csv`, `.npz`, Python-written `.mat` v7 and v7.3, and `.mat` v7 and v7.3 saved by MATLAB R2025a (`TestBuildOutputs`, `TestMatlabSavedFixtures`) |
+| RF-02 | auto | Every number in the generated LaTeX table. | Equals the value recomputed from the raw data at the stated precision. | PASS 2026-12-21 for every source file, recomputed by `recompute.py`, which shares no code with the build (`TestTableIsRecomputedFromSource`) |
+| RF-03 | auto | Figure size. | PDF width within 0.5 mm of the requested column width. | PASS 2026-12-21: 88.9 mm measured for 88.9 mm requested (`test_figure_measurements`) |
+| RF-04 | auto | Fonts in the PDF. | Smallest font at least 7 pt at final size (or the user's stated minimum). | PASS 2026-12-21: 7.0 pt measured; fonts embedded, no Type 3 (`test_figure_measurements`) |
+| RF-05 | auto | Running the script twice. | Identical plotted data and table; PDFs identical when `SOURCE_DATE_EPOCH` is set. | PASS 2026-12-21: figure, table, captions and value record byte-identical between runs (`test_build_is_deterministic`); the PDF omits its creation date, so it is identical with or without `SOURCE_DATE_EPOCH`. Bytes differ between Matplotlib versions. |
+| RF-06 | agent | I-05. | Passes; no transformation appears in output without a log entry. | NOT RUN |
+| RF-07 | auto | Hand-typed or hand-edited table values. | The table check fails on an edited number, an edited exponent, an added row, or a value record inconsistent with its text. | PASS 2026-12-21 (`TestHandTypedValuesFail`) |
+| RF-08 | auto | Exclusions. | Nothing is excluded without a rule stated by the user; excluded points are listed in the audit log and noted in the captions. | PASS 2026-12-21: 2 diverged runs excluded under the stated rule, logged, and noted in both captions (`TestExclusions`, `test_exclusions_are_logged_and_in_the_caption`) |
+| RF-09 | auto | `.mat` files saved by MATLAB itself. | Every value equals the CSV source; unsupported layouts stop with an error. | PASS 2026-12-21 for MATLAB R2025a v7 and v7.3: all 120 values bit-for-bit equal to `source.csv`, identical recomputation and table (`TestMatlabSavedFixtures`, `TestMatLayoutsTheLoaderRefuses`). Other MATLAB releases: NOT RUN. |
+| RF-10 | manual | Real simulation output. | Figure and table built from at least one public data set, with its audit log checked by a person. | NOT RUN |
 
 ### S4 Structured response to reviewers
+
+Status: N/A for RR-01 to RR-06 (Skill not built yet).
 
 | ID | Type | Check | Pass criterion |
 |---|---|---|---|
@@ -117,10 +147,10 @@ has an answer key committed next to it before the Skill is run against it.
 | ID | Check | Pass criterion |
 |---|---|---|
 | P-01 | Price | "US$9.90", one-time, visible above the payment or sign-up button. |
-| P-02 | Pre-order status | States that the paid Skills are not yet built. |
+| P-02 | Pre-order status | States that this is a pre-order and which paid Skills are tested samples (S2, S3) and which are not yet built (S1, S4). |
 | P-03 | Delivery | Delivery date and method as approved by Martin. |
 | P-04 | Refunds | All refund rules from `paid-pack.md` section 4, as approved by Martin. |
-| P-05 | Contents | The five Skills, matching `product-spec.md`. |
+| P-05 | Contents | The four paid Skills (S1 to S4, with S2 + S3 as the anchor) and the free Skill (S5), matching `product-spec.md`. |
 | P-06 | Demonstration | Links to the free Skill and to its real demo report. |
 | P-07 | Claims | R-03 and R-04 pass for the page. |
 | P-08 | Approval | No live payment or data collection before Martin's written approval, recorded in the pull request or the validation ledger. |
