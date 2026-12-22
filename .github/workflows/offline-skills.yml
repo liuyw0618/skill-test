@@ -1,0 +1,51 @@
+name: Offline Skill tests
+
+on: [push, pull_request]
+
+permissions:
+  contents: read
+
+jobs:
+  tests:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    env:
+      MPLBACKEND: Agg
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v6
+        with:
+          python-version: "3.13"
+
+      - name: Install LaTeX and BibTeX for cross-checks and PDF previews
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends texlive-latex-base texlive-latex-recommended
+          command -v pdflatex
+          command -v bibtex
+          kpsewhich natbib.sty
+          kpsewhich booktabs.sty
+
+      - name: Install simulation dependencies
+        # Match the numerical and plotting versions in the convergence audit.
+        run: python -m pip install numpy==2.5.3 matplotlib==3.11.2 scipy h5py pypdf
+
+      - name: Discover and run each Skill's offline tests
+        shell: bash
+        run: |
+          failed=0
+          for suite in skills/*/tests; do
+            skill=$(dirname "$suite")
+            echo "::group::$skill"
+            if ! (cd "$skill" && python -B -m unittest discover -s tests -v) 2>&1 | tee "$RUNNER_TEMP/suite.log"; then
+              failed=1
+            fi
+            echo "::endgroup::"
+            if grep -Eq '^Ran 0 tests|^OK \(skipped=' "$RUNNER_TEMP/suite.log"; then
+              echo "::error::$skill ran no tests or skipped tests"
+              failed=1
+            fi
+          done
+          exit "$failed"
