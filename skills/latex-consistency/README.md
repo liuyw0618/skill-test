@@ -25,6 +25,26 @@ not been done.
 
 No fixture is a real manuscript.
 
+## Install
+
+The Skill is a folder. Install it by placing the whole folder where your
+agent loads Skills from.
+
+- **Claude Code (personal):** copy the folder to
+  `~/.claude/skills/latex-consistency/`.
+- **Claude Code (one project):** copy it to
+  `<project>/.claude/skills/latex-consistency/`.
+- **Claude apps:** zip the folder (the zip must contain the
+  `latex-consistency/` folder at its top level) and upload it as a custom Skill.
+  Code execution must be enabled for the scripts to run.
+
+Requirements: Python 3.8 or later; the checker uses the standard library
+only. `pdflatex` and `bibtex` are optional: the cross-check tests use them
+and skip themselves when they are missing.
+
+Restart the session after installing. Check that the Skill is available
+by asking the agent which Skills it has; `latex-consistency` should be listed.
+
 ## Before and after
 
 Before: `examples/planted/` (compiles with pdflatex; LaTeX itself warns

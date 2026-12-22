@@ -1,9 +1,11 @@
 # Product specification: Research and Mathematical Modelling Skills Pack
 
-- Status: v0.3, 2026-12-21. Updated to the final pack decided by Martin
-  (section 4), to the S2 and S3 samples merged in pull request #2, and to
-  the S1 and S4 samples and S2 citation-key checks on branch
-  `claude/s1-s4` (not yet merged), with Martin's decisions D12 to D14.
+- Status: v0.4, 2026-12-21. Updated to the final pack decided by Martin
+  (section 4), to the S2 and S3 samples merged in pull request #2, to the
+  S1 and S4 samples and S2 citation-key checks merged in pull request #4
+  (decisions D12 to D14), and to Martin's decisions D12 (extended) and D15.
+  Agent-session and install tests are planned in
+  [`agent-tests.md`](agent-tests.md).
   v0.1 was reviewed by Muse (conditional pass, 2026-12-20). Martin has final
   authority.
 - Owner of this document: Claude (product definition, Skill quality, integrity boundaries).
@@ -259,9 +261,11 @@ publication figures and LaTeX tables that match a journal's format.
   stated in the report and must be checked against the journal's guide.
 - Any exclusion rule, stated by the user. Optional; without one nothing is
   excluded.
-- Language for the generated script: Python (Matplotlib). MATLAB plotting
-  templates and MATLAB script generation are **not included** (decision
-  D12): S3 reads MATLAB `.mat` files and produces figures with Python.
+- Language for the generated script: Python (Matplotlib). **S3 is a Python
+  audit pipeline only** (decision D12): it reads MATLAB `.mat` files without
+  MATLAB, and produces no MATLAB code. MATLAB plotting templates and MATLAB
+  script generation are not included, and this is stated plainly before
+  sale.
 
 **Outputs.**
 - A standalone script that reads the original data file and writes the
@@ -352,6 +356,7 @@ revision and a response letter.
 | F4.3 | The Skill writes new manuscript sections or new results "to address" a comment. | Out of scope; the Skill marks `author input needed` instead. |
 | F4.4 | The Skill proposes citations to satisfy a reviewer. | Forbidden; if a reviewer asks for references, the point is marked `author input needed`. |
 | F4.5 | Tone that is defensive or flattering. | Neutral phrasing; no praise of the reviewer beyond a single thank-you line. |
+| F4.6 | "Polishing" the author's text changes what it claims. | Grammar edits only, on the author's request (D15): no added claim, number or citation and no change of meaning. The edited text goes back into the change log for the author to approve, and the letter checker is run again. |
 
 **Acceptance tests.** RR-01 to RR-06. Status in
 [`acceptance-tests.md`](acceptance-tests.md), section 4.
@@ -441,7 +446,7 @@ Reasons S2 and S3 are the anchor:
 
 S2 and S3 samples and the MATLAB R2025a fixtures merged in pull request
 #2. S1 and S4 samples and the S2 citation-key checks on branch
-`claude/s1-s4` (not yet merged).
+`claude/s1-s4`, merged in pull request #4 (merge commit `7ac7fa0`).
 
 | Skill | Delivered and tested | NOT RUN |
 |---|---|---|
@@ -501,6 +506,7 @@ Martin's decisions on pull request #2.
 | D9 | S1 and S4 | Stay in the paid pack. Final pack: S5 free; S1, S2, S3, S4 paid | Martin | Decided 2026-12-21 |
 | D10 | MATLAB-saved `.mat` fixtures for S3 | R2025a v7 and v7.3 files supplied by Martin, added with tests (pull request #2) | Martin | Done 2026-12-21 |
 | D11 | One-line `license` field in the paid `SKILL.md` files ("Research Skills Pack licence - personal and research use; no redistribution") | Unchanged until Martin confirms the wording or supplies a full licence text; used as is in the S1 and S4 samples | Martin | Open |
-| D12 | MATLAB plotting templates in S3 | Dropped; stated plainly before sale ([`paid-pack.md`](paid-pack.md) M9) | Martin | Decided 2026-12-21 |
+| D12 | MATLAB plotting templates and MATLAB script generation in S3 | Both dropped: S3 is a Python audit pipeline only, stated plainly before sale ([`paid-pack.md`](paid-pack.md) M9) | Martin | Decided 2026-12-21; script generation confirmed after pull request #4 |
 | D13 | Refund rule 3 (cancel if the Day 7 threshold is not met) | Kept as written ([`paid-pack.md`](paid-pack.md) M10) | Martin | Decided 2026-12-21 |
 | D14 | Citation-key checks in S2 | Implement before delivery; keep them in LC-01. Implemented in the sample; LC-01 passes | Martin | Decided 2026-12-21 |
+| D15 | Grammar edits in S4 | Allowed on the author's request: grammar only, no added claims, numbers or citations, meaning unchanged (F4.6; [`paid-pack.md`](paid-pack.md) M12) | Martin | Decided 2026-12-21 |

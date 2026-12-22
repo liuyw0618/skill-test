@@ -5,8 +5,11 @@
   paid; S2 + S3 as the anchor) and to the S2 and S3 samples merged in pull
   request #2; updated again 2026-12-21 with Martin's decisions M9 and M10
   and with the S1 and S4 samples and S2 citation-key checks on branch
-  `claude/s1-s4` (not yet merged). Martin has approved the delivery date, the refund terms
-  (section 4) and the licences (section 5). **Price confirmation, payment
+  `claude/s1-s4` (merged in pull request #4, merge commit `7ac7fa0`);
+  updated again 2026-12-21 with decisions M9 (extended) and M12, and the
+  agent-session and install test plan ([`agent-tests.md`](agent-tests.md)).
+  Martin has approved the delivery date, the refund terms (section 4) and
+  the licences (section 5). **Price confirmation, payment
   provider, delivery method and contact method still require Martin's
   explicit approval (Day 4), and
   nothing is published or sold before then.** Values marked "Proposed" are
@@ -36,7 +39,7 @@ bundled scripts on the buyer's own LaTeX source and simulation data.
 | Skill | Offer | Status on 2026-12-21 | What the buyer receives at delivery |
 |---|---|---|---|
 | S2 LaTeX consistency check (`latex-consistency`) | Paid, anchor | Tested sample: 36 offline tests pass on two synthetic planted-error projects (labels and references; citation keys), their clean controls and a missing-input project. Citation-key checks are implemented: undefined keys, duplicate and unused bibliography entries, keys with spaces or differing only in case, each with `file:line`, cross-checked against BibTeX. Not yet run on real manuscripts or in agent sessions. Patch generation is not implemented. | `SKILL.md`, a read-only checker script (Python, standard library), worked examples with an answer key, and test results. |
-| S3 Simulation figures and tables (`simulation-figures`) | Paid, anchor | Tested sample: 37 offline tests pass on synthetic convergence data read from `.csv`, `.npz` and `.mat` v7 and v7.3, including files saved by MATLAB R2025a. Not yet run on real simulation output or in agent sessions. | `SKILL.md`, Python scripts (data loading, booktabs table writer and checker, exclusion log, PDF measurement), a before/after worked example on clearly labelled synthetic data, and test results. **MATLAB plotting templates are not included** (decision M9): S3 reads MATLAB `.mat` files and produces figures with Python. |
+| S3 Simulation figures and tables (`simulation-figures`) | Paid, anchor | Tested sample: 37 offline tests pass on synthetic convergence data read from `.csv`, `.npz` and `.mat` v7 and v7.3, including files saved by MATLAB R2025a. Not yet run on real simulation output or in agent sessions. | `SKILL.md`, Python scripts (data loading, booktabs table writer and checker, exclusion log, PDF measurement), a before/after worked example on clearly labelled synthetic data, and test results. **S3 is a Python audit pipeline only** (decision M9): it reads MATLAB `.mat` files without MATLAB, and includes no MATLAB plotting templates and no MATLAB script generation. |
 | S1 Six-axis paper review (`paper-review`) | Paid | Tested sample: 30 offline tests pass on a synthetic manuscript with 8 planted flaws (4 script-checked, 4 judgement) and a clean control; the scanner finds the 4 script-checked flaws and is silent on the control, and the review checker rejects unanchored quotes, outcomes, scores and new references. Not yet run in agent sessions or on a real paper. | `SKILL.md`, a manuscript scanner and a review checker (Python, standard library), the synthetic worked example, a worked example on a public openly licensed paper, and its acceptance-test record. |
 | S4 Structured response to reviewers (`reviewer-response`) | Paid | Tested sample: 39 offline tests pass on synthetic reviews (11 points), a synthetic revision and its diff, and a change log with 5 planted problems; only confirmed changes found in the diff are written as made, the rest are marked `[AUTHOR INPUT NEEDED]`, and the letter checker rejects invented changes, numbers and references. Not yet run in agent sessions or on a public open-review record. | `SKILL.md`, scripts that split the reviews, build the response matrix and letter draft, and check the letter (Python, standard library), the synthetic worked example, a worked example on a public open-review record, and test results. |
 | S5 Source verification | Free (MIT) | Finished and tested in this repository; not yet published | Same Skill, plus any fixes made before delivery. |
@@ -116,8 +119,9 @@ These are acceptance criteria for the landing page (tests P-01 to P-08 in
 7. State what data is collected at checkout or sign-up and why.
 8. Not go live, and not connect a real payment provider, before Martin's
    written approval.
-9. State that S3 does not include MATLAB plotting templates: it reads
-   MATLAB `.mat` files and produces its figures with Python (decision M9).
+9. State plainly that S3 is a Python audit pipeline only: it reads MATLAB
+   `.mat` files, but includes no MATLAB plotting templates and no MATLAB
+   script generation (decision M9).
 
 ## 7. Decisions from Martin
 
@@ -131,6 +135,7 @@ These are acceptance criteria for the landing page (tests P-01 to P-08 in
 | M6 | Licences | Section 5 as written | Approved 2026-12-20 |
 | M7 | Pack contents | S5 free; S1, S2, S3, S4 paid; S2 + S3 as the anchor | Decided 2026-12-21 |
 | M8 | One-line `license` field in the paid `SKILL.md` files ("Research Skills Pack licence - personal and research use; no redistribution") | Unchanged until Martin confirms it or supplies a full licence text | Open |
-| M9 | Whether S3 at delivery includes MATLAB plotting templates (promised in the 2026-12-20 version of this page) | Dropped: not included, and stated plainly before sale (section 2; section 6, rule 9). S3 reads MATLAB data files and produces figures with Python | Decided 2026-12-21 |
+| M9 | Whether S3 at delivery includes MATLAB plotting templates or MATLAB script generation (templates were promised in the 2026-12-20 version of this page) | Both dropped: S3 is a Python audit pipeline only, stated plainly before sale (section 2; section 6, rule 9). It reads MATLAB data files and produces figures with Python | Decided 2026-12-21 (script generation confirmed after pull request #4) |
 | M10 | Refund rule 3 cancels the pre-sale if the Day 7 validation threshold is not met, while Martin has decided to build the final version whatever that result | Keep rule 3 as written | Decided 2026-12-21 |
 | M11 | S2 citation-key checks (promised in LC-01) | Implement before delivery; keep them in LC-01 | Decided 2026-12-21; implemented in the sample (LC-01 PASS) |
+| M12 | Grammar edits in S4 response letters | Allowed on the author's request: grammar only, no added claims, numbers or citations, meaning unchanged | Decided 2026-12-21 |

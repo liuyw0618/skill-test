@@ -24,6 +24,25 @@ not been done.
 
 No fixture is a real manuscript.
 
+## Install
+
+The Skill is a folder. Install it by placing the whole folder where your
+agent loads Skills from.
+
+- **Claude Code (personal):** copy the folder to
+  `~/.claude/skills/paper-review/`.
+- **Claude Code (one project):** copy it to
+  `<project>/.claude/skills/paper-review/`.
+- **Claude apps:** zip the folder (the zip must contain the
+  `paper-review/` folder at its top level) and upload it as a custom Skill.
+  Code execution must be enabled for the scripts to run.
+
+Requirements: Python 3.8 or later; the scripts use the standard library
+only.
+
+Restart the session after installing. Check that the Skill is available
+by asking the agent which Skills it has; `paper-review` should be listed.
+
 ## Sample
 
 **Manuscript:** `examples/synthetic-paper/main.tex`, 102 lines.

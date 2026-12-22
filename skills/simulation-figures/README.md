@@ -25,6 +25,24 @@ marked NOT RUN at the end of this file have not been done.
 | `examples/convergence/preview.tex` | Compiles the outputs as a manuscript would use them. |
 | `tests/test_simulation_figures.py` | Offline tests (37). |
 
+## Install
+
+The Skill is a folder. Install it by placing the whole folder where your
+agent loads Skills from.
+
+- **Claude Code (personal):** copy the folder to
+  `~/.claude/skills/simulation-figures/`.
+- **Claude Code (one project):** copy it to
+  `<project>/.claude/skills/simulation-figures/`.
+- **Claude apps:** zip the folder (the zip must contain the
+  `simulation-figures/` folder at its top level) and upload it as a custom Skill.
+  Code execution must be enabled for the scripts to run.
+
+Requirements: see the next section.
+
+Restart the session after installing. Check that the Skill is available
+by asking the agent which Skills it has; `simulation-figures` should be listed.
+
 ## Requirements
 
 Python 3.8+, NumPy, Matplotlib, SciPy (`.mat` v7), h5py (`.mat` v7.3) and
@@ -96,8 +114,10 @@ python3 -m unittest discover -s tests -v
   must confirm their journal's value.
 - Not supported, and refused with an error rather than guessed: struct
   arrays, nested structs, MATLAB `table`, `timetable` and `string` objects,
-  and multi-dimensional arrays. MATLAB-side figure templates are not
-  provided.
+  and multi-dimensional arrays.
+- Python only: S3 reads MATLAB `.mat` files but produces no MATLAB code.
+  MATLAB plotting templates and MATLAB script generation are not included
+  (Martin's decision, 2026-12-21).
 - PDF bytes are identical between runs in the same environment; other
   Matplotlib versions produce different bytes (the tests compare
   measurements, not bytes, across environments).

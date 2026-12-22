@@ -3,7 +3,9 @@
 - Status: reviewed by Muse (conditional pass, 2026-12-20); updated
   2026-12-21 with the results of the S2 and S3 samples merged in pull
   request #2 (merge commit `560c684`), and with the S1 and S4 samples and
-  the S2 citation-key checks on branch `claude/s1-s4` (not yet merged).
+  the S2 citation-key checks merged in pull request #4 (merge commit
+  `7ac7fa0`). The agent-session and install tests listed here as NOT RUN
+  are specified step by step in [`agent-tests.md`](agent-tests.md).
 - Owner of this document: Claude. Codex owns the test harness in `tests/`
   and may automate any test here; the criteria themselves change only
   through review.
@@ -163,7 +165,7 @@ the builder's output is committed in `examples/output/`.
 | ID | Check | Pass criterion |
 |---|---|---|
 | P-01 | Price | "US$9.90", one-time, visible above the payment or sign-up button. |
-| P-02 | Pre-order status | States that this is a pre-order, that S1 to S4 exist as tested samples and none is finished, and that S3 does not include MATLAB plotting templates (decision M9). |
+| P-02 | Pre-order status | States that this is a pre-order, that S1 to S4 exist as tested samples and none is finished, and that S3 is a Python audit pipeline only, with no MATLAB plotting templates or MATLAB script generation (decision M9). |
 | P-03 | Delivery | Delivery date and method as approved by Martin. |
 | P-04 | Refunds | All refund rules from `paid-pack.md` section 4, as approved by Martin. |
 | P-05 | Contents | The four paid Skills (S1 to S4, with S2 + S3 as the anchor) and the free Skill (S5), matching `product-spec.md`. |
