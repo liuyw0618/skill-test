@@ -1,7 +1,7 @@
 ---
 name: paper-review
 description: Adversarial six-axis review of the user's own manuscript (or one they have the author's permission to review) before submission, where every criticism points to a file:line location and quotes the text it rests on. Covers contribution, model and method, evidence and reproducibility, claim calibration, positioning against the work the paper cites, and presentation; separates script-checked problems (an abstract number that appears nowhere in the results, an unreferenced figure, random simulations without a seed, no data or code availability statement) from judgement calls. Use this whenever someone asks for a critical or "referee-style" review, a pre-submission check, a "tear my paper apart", or wants to know what a reviewer will attack in their draft, even if they only say "can you look over my paper". It never scores the paper, predicts an editorial decision, rewrites the text, or adds references.
-license: Research Skills Pack licence - personal and research use; no redistribution
+license: MIT
 ---
 
 # Six-axis paper review

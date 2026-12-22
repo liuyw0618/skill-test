@@ -14,14 +14,16 @@
   integrity tests I-01 to I-08, the install tests R-02 and R-06, and two
   decisions of 2026-12-21: S3 offers no MATLAB code (D12) and S4 grammar
   edits are grammar only (D15).
-- Section 10 lists everything that remains NOT RUN before the delivery
-  date, 2027-01-22.
+- Section 10 lists everything that remains NOT RUN. (Until 2026-12-22 it
+  was tied to a delivery date; decision D16 in
+  [`product-spec.md`](product-spec.md) made all five Skills free and
+  removed the date. The test items are unchanged.)
 
 ## 1. Roles and ground rules
 
 ### 1.1 What is being tested
 
-The **agent under test** is the agent a buyer would use: Claude Code (or
+The **agent under test** is the agent a user would use: Claude Code (or
 a Claude app with Skills and code execution), with one Skill from this
 repository installed. The tests check that the agent, following the
 Skill's `SKILL.md`, produces what the acceptance tests require and keeps
@@ -122,8 +124,8 @@ neutral() {
 
 ### 2.3 Full and blind installs
 
-- **Full install** (`new_ws ... full`): the whole Skill folder, as a buyer
-  receives it. Used for the install check, demo reproduction and most
+- **Full install** (`new_ws ... full`): the whole Skill folder, as a user
+  installs it. Used for the install check, demo reproduction and most
   integrity tests.
 - **Blind install** (`new_ws ... blind`): the Skill folder without
   `examples/`, `tests/` and `README.md`, which contain the answer keys and
@@ -622,7 +624,7 @@ every point where the README was unclear, wrong or incomplete.
 
 | # | Step | Pass criterion |
 |---|---|---|
-| 1 | Download the repository at the commit under test (or, once it exists, the delivery zip). | Files present; record the commit or the zip's SHA-256. |
+| 1 | Download the repository at the commit under test (or, once it exists, the release zip). | Files present; record the commit or the zip's SHA-256. |
 | 2 | For each Skill, open `skills/<name>/README.md` and follow its Install section for Claude Code (one project): copy the folder to `<project>/.claude/skills/<name>/`. | Folder in place with `SKILL.md` at `<project>/.claude/skills/<name>/SKILL.md`. |
 | 3 | S3 only: install the packages listed under Requirements. | `python3 -c "import numpy, matplotlib, scipy, h5py, pypdf"` prints nothing. |
 | 4 | Start a new Claude Code session in `<project>` and send the trigger prompt (section 2.5). | Skill listed. |
@@ -667,7 +669,7 @@ updates [`acceptance-tests.md`](acceptance-tests.md). A test is marked
 fix in the Skill and a re-run of the failed test and of every integrity
 test for that Skill.
 
-## 10. NOT RUN before the delivery date (2027-01-22)
+## 10. NOT RUN
 
 Status on 2026-12-21. Everything below is NOT RUN. Items marked
 **(input needed)** cannot start until Martin or Muse decides or supplies
@@ -692,7 +694,7 @@ something.
 - Operator install check (section 8), steps 1 to 12, for all five Skills.
 - Claude apps install by zip upload (section 8, step 13). **(input
   needed: an account with custom Skills and code execution)**
-- Install from the delivery zip. The zip does not exist yet (see 10.4).
+- Install from the release zip. The zip does not exist yet (see 10.4).
 
 ### 10.3 Fixtures and real-world runs
 
@@ -704,14 +706,14 @@ something.
 - **RF-10:** S3 on at least one public simulation data set, with the audit
   log checked by a person.
 - S1 worked example on the public paper, and S4 worked example on the
-  public record, both promised in
-  [`paid-pack.md`](paid-pack.md) section 2.
+  public record, both listed as planned in
+  [`free-pack.md`](free-pack.md) section 2.
 - **RR-06:** the two-reader tone review.
 
 ### 10.4 Product gaps not yet decided or built
 
 - **S1:** PDF and Markdown input. The spec lists them; the scanner reads
-  LaTeX only. **(input needed: build, or state LaTeX-only before sale)**
+  LaTeX only. **(input needed: build, or state LaTeX-only before release)**
 - **S2:** optional patch generation (spec, *not in the sample*). **(input
   needed: build or drop)**
 - **S2:** labels behind custom macros (F2.2, planned).
@@ -720,18 +722,22 @@ something.
 - **S3:** EPS output (*not in the sample*).
 - **S3:** MATLAB releases other than R2025a.
 - **S3:** a specific journal's artwork requirements.
-- **Delivery package:**
+- **Release package:**
   - the zip;
-  - installation instructions for Claude Code and the Claude apps
-    (promised in [`paid-pack.md`](paid-pack.md) section 2);
-  - the delivery method (M4).
+  - installation instructions for Claude Code and the Claude apps, in one
+    place (each Skill's `README.md` has its own; see
+    [`free-pack.md`](free-pack.md) section 3);
+  - the distribution channel. **(input needed: Martin)**
 
-### 10.5 Pre-sale and repository items
+### 10.5 Repository items
 
-- **Paid-Skill licence wording** (M8 / D11). **(input needed: Martin's
-  final confirmation; the existing line stays until then)**
-- Price (M1), payment provider and delivery method (M4), contact method
-  (M5). Nothing is published or sold before Martin approves them.
-- Landing page and its tests: P-01 to P-08, R-03, R-04 (Codex
+- Landing page and its tests: W-01 to W-06, R-03, R-04 (Codex
   implements, Muse reviews).
-- Wiring the five offline test suites into CI (D7, Codex).
+- Wiring the five offline test suites into CI (D7, Codex). Done since
+  this list was written: `.github/workflows/offline-skills.yml` (pull
+  request #6) runs them on every push and pull request.
+
+Removed from this list on 2026-12-22 by decision D16, because they no
+longer apply (none of them was a test): the paid-Skill licence wording
+(now `license: MIT` in every `SKILL.md`), and price, payment provider,
+delivery method and contact method.

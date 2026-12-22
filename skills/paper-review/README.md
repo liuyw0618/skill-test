@@ -1,4 +1,4 @@
-# paper-review (paid pack, S1): sample
+# paper-review (S1): sample
 
 Adversarial six-axis review of the user's own manuscript. Every criticism
 points to a `file:line` location and quotes the text it rests on.
@@ -14,6 +14,7 @@ not been done.
 | Path | Purpose |
 |---|---|
 | `SKILL.md` | Instructions the agent follows. |
+| `LICENSE` | MIT licence for this Skill. |
 | `scripts/scan_manuscript.py` | Deterministic manuscript checks with `file:line` and quotes; candidates for judgement. Read-only, standard library. |
 | `scripts/check_review.py` | Validates a review (JSON) against the manuscript and renders it as Markdown. Read-only, standard library. |
 | `examples/synthetic-paper/` | **Synthetic** manuscript (a reduced SIR model for influenza forecasting; no real data, invented placeholder citation) with 8 flaws planted on purpose. |
@@ -103,6 +104,10 @@ python3 scripts/check_review.py examples/sample-review/review.json examples/synt
 ```bash
 python3 -m unittest discover -s tests -v
 ```
+
+## Licence
+
+MIT; see [`LICENSE`](LICENSE).
 
 ## Limitations and NOT RUN items
 
