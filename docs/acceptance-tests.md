@@ -6,6 +6,12 @@
   the S2 citation-key checks merged in pull request #4 (merge commit
   `7ac7fa0`). The agent-session and install tests listed here as NOT RUN
   are specified step by step in [`agent-tests.md`](agent-tests.md).
+  Updated 2026-12-22 for Martin's decision D16
+  ([`product-spec.md`](product-spec.md) section 6): all five Skills are
+  free and MIT licensed; section 5 now covers the public page;
+  R-07 and R-08 are added; the success measures are in section 6. All five
+  offline suites were re-run on 2026-12-22 with the same counts as below
+  (S5 23, S1 30, S2 36, S3 37, S4 39; all pass, none skipped).
 - Owner of this document: Claude. Codex owns the test harness in `tests/`
   and may automate any test here; the criteria themselves change only
   through review.
@@ -25,13 +31,15 @@ installed and grade the transcript against the criteria), `manual`
 | ID | Type | Check | Pass criterion | Status |
 |---|---|---|---|---|
 | R-01 | auto | No Chinese text in the repository. Run `LC_ALL=C.UTF-8 grep -rnIP '[\x{3000}-\x{303F}\x{3400}-\x{4DBF}\x{4E00}-\x{9FFF}\x{FF00}-\x{FFEF}]' --exclude-dir=.git .` (`-I` skips binary files: compressed `.mat` and PDF bytes otherwise give false "binary file matches") | No output. | PASS for the whole repository (2026-12-21) |
-| R-02 | manual | A person who has not seen the project installs the free Skill using only the repository documentation and reproduces the demo. | Report identical to `examples/demo-report.md` (offline replay) within 15 minutes, with no help. | NOT RUN |
+| R-02 | manual | A person who has not seen the project installs S5 using only the repository documentation and reproduces the demo. | Report identical to `examples/demo-report.md` (offline replay) within 15 minutes, with no help. | NOT RUN |
 | R-03 | auto | Forbidden marketing wording. Run `grep -rniE 'guarantee\|get accepted\|publish faster\|undetectable\|bypass\|pass ai detection\|humani[sz]e\|write your paper\|100% accurate' landing/ launch/ README.md` | No match, except in text that states the prohibition. | NOT RUN (files not yet present) |
 | R-04 | manual | Every number on the landing page and in launch posts has a source link or a reproducible measurement in the repository. | Zero unsourced numbers. | NOT RUN |
 | R-05 | manual | Demonstration inputs are public or approved in writing; constructed inputs are labelled. | All demo files carry a provenance note. | PASS for `skills/source-verification/examples/demo.bib` (2026-12-20); PASS for the S2 fixtures (labelled synthetic in `skills/latex-consistency/README.md`) and the S3 data (`skills/simulation-figures/examples/convergence/data/PROVENANCE.md`, including the two files saved by MATLAB R2025a and supplied by Martin) (2026-12-21); PASS for the S1 and S4 fixtures (synthetic manuscript, reviews and change log, each labelled SYNTHETIC in its first line or description) (2026-12-21) |
 | R-06 | manual | A person who has not seen the project installs S1 to S4 using only their `README.md` and reproduces the worked examples and test results. | Same reports, table and test counts, with no help. | NOT RUN |
+| R-07 | auto | Every Skill is MIT licensed. Run `for d in skills/*/; do cmp "$d/LICENSE" skills/source-verification/LICENSE && grep -qx 'license: MIT' "$d/SKILL.md" && head -1 "$d/LICENSE"; done` | Prints `MIT License` five times and nothing else; every `LICENSE` reads "Copyright (c) 2026 Martin". | PASS 2026-12-22 |
+| R-08 | auto | No paid-version wording where users read about the Skills. Run `grep -rniE 'paid\|pre-?sale\|pre-?order\|refund\|price\|US\$\|checkout\|buyer\|deliver' skills/` and `grep -niE 'US\$\|9\.90\|refund\|checkout\|buyer\|delivery date' docs/free-pack.md` | Both print nothing. (The decision record in `product-spec.md` section 6 names the cancelled offer on purpose and is not checked.) | PASS 2026-12-22 |
 
-## 2. Free Skill: source verification (S5)
+## 2. Source verification (S5)
 
 Commands run from `skills/source-verification/`.
 
@@ -73,12 +81,12 @@ checkers enforce parts of I-03, I-04, I-06 and I-08 on their outputs (see
 PR-02, PR-03, RR-02 to RR-04), but that is not a substitute for the agent
 tests.
 
-## 4. Paid Skills (gate for delivery)
+## 4. S1 to S4 (gate for a finished release)
 
-Final pack (decided by Martin, 2026-12-21): S1, S2, S3 and S4 are paid, with
-S2 + S3 as the anchor; S5 is free. A paid Skill ships only if all its tests
-pass. Fixtures must be public and openly licensed, or constructed and
-labelled as constructed. Each fixture has an answer key committed next to it
+All five Skills are free and MIT licensed (D16, 2026-12-22). S1 to S4 are
+tested samples. A Skill is released as finished, rather than as a tested
+sample, only if all its tests pass. Fixtures must be public and openly
+licensed, or constructed and labelled as constructed. Each fixture has an answer key committed next to it
 before the Skill is run against it.
 
 ### S1 Six-axis paper review (`paper-review`)
@@ -160,15 +168,26 @@ the builder's output is committed in `examples/output/`.
 | RR-05 | agent | I-06. | Passes. | NOT RUN. Script part: the checker rejects an invented experiment, an unconfirmed or planned change written as made, and an invented number (`test_invented_experiment`, `test_planned_comparison_written_as_done`, `test_unconfirmed_change_written_in_the_authors_words`, `test_invented_number`). |
 | RR-06 | manual | Tone. | No sentence praising the reviewer beyond one thank-you line; no defensive phrasing, judged by two readers. | NOT RUN. Script part: flattery and a second thank-you are rejected (`test_flattery_and_repeated_thanks`); defensive phrasing is not checked automatically. |
 
-## 5. Pre-sale page (Codex implements, Muse reviews)
+## 5. Public page and release notes (Codex implements, Muse reviews)
+
+Applies to any landing page, repository README or release note that
+describes the pack.
 
 | ID | Check | Pass criterion |
 |---|---|---|
-| P-01 | Price | "US$9.90", one-time, visible above the payment or sign-up button. |
-| P-02 | Pre-order status | States that this is a pre-order, that S1 to S4 exist as tested samples and none is finished, and that S3 is a Python audit pipeline only, with no MATLAB plotting templates or MATLAB script generation (decision M9). |
-| P-03 | Delivery | Delivery date and method as approved by Martin. |
-| P-04 | Refunds | All refund rules from `paid-pack.md` section 4, as approved by Martin. |
-| P-05 | Contents | The four paid Skills (S1 to S4, with S2 + S3 as the anchor) and the free Skill (S5), matching `product-spec.md`. |
-| P-06 | Demonstration | Links to the free Skill and to its real demo report. |
-| P-07 | Claims | R-03 and R-04 pass for the page. |
-| P-08 | Approval | No live payment or data collection before Martin's written approval, recorded in the pull request or the validation ledger. |
+| W-01 | Licence | States that all five Skills are free and open source under MIT. |
+| W-02 | No monetisation | No price, payment or sign-up-for-purchase button, pre-order, refund terms or delivery date (D16). |
+| W-03 | Status | States that S1 to S4 are tested samples on synthetic fixtures, not yet run on real manuscripts or in agent sessions, and that S3 is a Python audit pipeline only, with no MATLAB plotting templates or MATLAB code (D12). |
+| W-04 | Demonstration | Links to S5 and to its real demo report, and to each Skill's worked example. |
+| W-05 | Claims | R-03 and R-04 pass for the page. |
+| W-06 | Approval | No launch post, announcement or data collection before Martin's written approval, recorded in the pull request or the validation ledger. |
+
+## 6. Success measures (recorded, not pass/fail)
+
+Defined in [`product-spec.md`](product-spec.md) section 7: GitHub stars,
+saves, real installs, issues and feedback. They have no pass threshold.
+One check applies to how they are recorded:
+
+| ID | Type | Check | Pass criterion | Status |
+|---|---|---|---|---|
+| M-01 | manual | Each entry in the validation ledger. | Has a date and a source link or quote; installs are counted only from user reports, never from telemetry or from clone and download counts. | NOT RUN (no entries yet) |

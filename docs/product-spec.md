@@ -1,15 +1,16 @@
 # Product specification: Research and Mathematical Modelling Skills Pack
 
-- Status: v0.4, 2026-12-21. Updated to the final pack decided by Martin
-  (section 4), to the S2 and S3 samples merged in pull request #2, to the
-  S1 and S4 samples and S2 citation-key checks merged in pull request #4
-  (decisions D12 to D14), and to Martin's decisions D12 (extended) and D15.
+- Status: v0.5, 2026-12-22. Updated to Martin's decision D16 of
+  2026-12-22: all five Skills are free and open source under the MIT
+  licence, and the success measures are GitHub stars, saves, real installs,
+  issues and feedback (section 7). v0.4 (2026-12-21) covered the S1 to S4
+  samples merged in pull requests #2 and #4 and decisions D12 to D15.
   Agent-session and install tests are planned in
   [`agent-tests.md`](agent-tests.md).
   v0.1 was reviewed by Muse (conditional pass, 2026-12-20). Martin has final
   authority.
 - Owner of this document: Claude (product definition, Skill quality, integrity boundaries).
-- Related: [`paid-pack.md`](paid-pack.md), [`academic-integrity.md`](academic-integrity.md), [`acceptance-tests.md`](acceptance-tests.md).
+- Related: [`free-pack.md`](free-pack.md), [`academic-integrity.md`](academic-integrity.md), [`acceptance-tests.md`](acceptance-tests.md).
 
 ## 1. Product
 
@@ -18,20 +19,21 @@ modelling fields check and prepare their own manuscripts: reviewing a draft,
 checking LaTeX consistency, turning simulation output into figures and
 tables, organising a response to reviewers, and verifying references.
 
-**Pack structure (decided by Martin, 2026-12-21).**
+**Pack structure (decision D16, Martin, 2026-12-22).** All five Skills are
+free and open source under the MIT licence; see
+[`free-pack.md`](free-pack.md).
 
-| Skill | Folder | Offer | Status (2026-12-21) |
+| Skill | Folder | Licence | Status (2026-12-22) |
 |---|---|---|---|
-| S5 Source verification | [`skills/source-verification/`](../skills/source-verification/) | Free, MIT licence | Built and tested (SV-01 to SV-09 pass) |
-| S2 LaTeX consistency | [`skills/latex-consistency/`](../skills/latex-consistency/) | Paid, **anchor** | Tested sample (36 offline tests pass) |
-| S3 Simulation figures and tables | [`skills/simulation-figures/`](../skills/simulation-figures/) | Paid, **anchor** | Tested sample (37 offline tests pass) |
-| S1 Six-axis paper review | [`skills/paper-review/`](../skills/paper-review/) | Paid | Tested sample (30 offline tests pass) |
-| S4 Structured response to reviewers | [`skills/reviewer-response/`](../skills/reviewer-response/) | Paid | Tested sample (39 offline tests pass) |
+| S5 Source verification | [`skills/source-verification/`](../skills/source-verification/) | MIT | Built and tested (SV-01 to SV-09 pass) |
+| S2 LaTeX consistency | [`skills/latex-consistency/`](../skills/latex-consistency/) | MIT | Tested sample (36 offline tests pass) |
+| S3 Simulation figures and tables | [`skills/simulation-figures/`](../skills/simulation-figures/) | MIT | Tested sample (37 offline tests pass) |
+| S1 Six-axis paper review | [`skills/paper-review/`](../skills/paper-review/) | MIT | Tested sample (30 offline tests pass) |
+| S4 Structured response to reviewers | [`skills/reviewer-response/`](../skills/reviewer-response/) | MIT | Tested sample (39 offline tests pass) |
 
-S2 and S3 are the paid anchor: the two Skills whose results are produced
-and checked by bundled scripts on the user's own LaTeX source and
-simulation data. S5 is the free trust demonstration, not the reason to pay.
-A "tested sample" passes its offline tests on synthetic fixtures. It has not
+S2 and S3 are the core of the pack: the two Skills whose results are
+produced and checked by bundled scripts on the user's own LaTeX source and
+simulation data. A "tested sample" passes its offline tests on synthetic fixtures. It has not
 been run on real manuscripts or in agent sessions. Section 4 and
 [`acceptance-tests.md`](acceptance-tests.md) list what has not been run.
 
@@ -49,12 +51,13 @@ human attention goes to the science."
 content, predict or promise acceptance, evade AI detection, or supply
 references. See [`academic-integrity.md`](academic-integrity.md).
 
-**Experiment.** This specification was written for the seven-day
-willingness-to-pay test in `COMMANDER_BRIEF.md`. Martin has since decided to
-build the final version of the pack whatever the payment-validation result.
-The brief's rules on publishing, payments and data collection still apply:
-nothing is published, sold or collected without Martin's approval. This
-document specifies the five Skills; it is not a roadmap beyond them.
+**Current phase (decision D16, 2026-12-22).** All five Skills are free
+under MIT. Distribution and real user feedback come first; monetisation is
+off the table until people actually use the Skills. Success is measured by
+GitHub stars, saves, real installs, issues and feedback (section 7). No
+launch post, announcement or data collection happens without Martin's
+approval. This document specifies the five Skills; it is not a roadmap
+beyond them.
 
 ## 2. Conventions shared by all five Skills
 
@@ -264,8 +267,8 @@ publication figures and LaTeX tables that match a journal's format.
 - Language for the generated script: Python (Matplotlib). **S3 is a Python
   audit pipeline only** (decision D12): it reads MATLAB `.mat` files without
   MATLAB, and produces no MATLAB code. MATLAB plotting templates and MATLAB
-  script generation are not included, and this is stated plainly before
-  sale.
+  script generation are not included, and this is stated plainly in the
+  Skill's `README.md` and in [`free-pack.md`](free-pack.md).
 
 **Outputs.**
 - A standalone script that reads the original data file and writes the
@@ -395,23 +398,18 @@ classify, bounded follow-up, report.
 SV-01 to SV-08 and the live run SV-09 pass; the agent-level tests SV-10 to
 SV-13 have not been run.
 
-## 4. Free Skill and paid anchor
+## 4. Release order
 
 ### 4.1 Decision
 
-**Free: S5 source verification (MIT).** Confirmed by Muse on 2026-12-20
-(D1) and kept by Martin on 2026-12-21 (D5). It is built and tested at
+**All five Skills are free under MIT** (D16, Martin, 2026-12-22).
+
+**S5 source verification was the first Skill built to a publishable
+standard.** Chosen by Muse on 2026-12-20 (D1). It is built and tested at
 [`skills/source-verification/`](../skills/source-verification/) (pull
-request #1).
+request #1). S1 to S4 followed as tested samples (pull requests #2 and #4).
 
-**Paid: S1, S2, S3 and S4, with S2 + S3 as the anchor.** Decided by Martin
-on 2026-12-21 (D8, D9), after the market drafts by Codex, Gemini and Grok
-concluded that free alternatives for generic tasks such as reference
-checking are strong. S5 therefore stays free as a trust demonstration, and
-the paid value rests on the two Skills whose output is computed and checked
-by bundled scripts on the user's own LaTeX source and simulation data.
-
-### 4.2 Criteria used for the free-Skill choice (2026-12-20)
+### 4.2 Criteria used to choose the first Skill (2026-12-20)
 
 Scored 1 (weak) to 3 (strong). Kept as the record of the D1 decision.
 
@@ -424,17 +422,17 @@ Scored 1 (weak) to 3 (strong). Kept as the record of the D1 decision.
 | Can be finished to a publishable standard by Day 2 | 1 | 2 | 1 | 1 | 3 |
 | **Total** | 8 | 12 | 10 | 7 | **15** |
 
-Reasons S5 is free:
+Reasons S5 came first:
 
 - Fabricated and mis-attributed references are a problem in every field, so
-  the free Skill reaches the widest audience.
+  S5 reaches the widest audience.
 - The demonstration is real: it queries the actual registries and the
   committed report is the actual output, reproducible offline from recorded
   responses.
 - It is the Skill most clearly on the side of research integrity, which
-  makes the boundaries of the paid pack credible.
+  makes the boundaries of the whole pack credible.
 
-Reasons S2 and S3 are the anchor:
+Reasons S2 and S3 are the core of the pack:
 
 - They are the most modelling-specific Skills and the most testable after
   S5 (scores 12 and 10).
@@ -442,13 +440,13 @@ Reasons S2 and S3 are the anchor:
   deterministic finding has a `file:line`, and every S3 table number is
   recomputed from the source data by independent code.
 
-### 4.3 Delivered samples and what has not been run (2026-12-21)
+### 4.3 Tested samples and what has not been run (2026-12-21)
 
 S2 and S3 samples and the MATLAB R2025a fixtures merged in pull request
 #2. S1 and S4 samples and the S2 citation-key checks on branch
 `claude/s1-s4`, merged in pull request #4 (merge commit `7ac7fa0`).
 
-| Skill | Delivered and tested | NOT RUN |
+| Skill | Tested | NOT RUN |
 |---|---|---|
 | S1 | Synthetic manuscript with 8 planted flaws: the scanner reports the 4 deterministic ones at the answer-key locations and nothing else deterministic; it is silent on the clean control. The review checker rejects fabricated, misplaced or over-long quotes, outcomes and scores, new references, rewriting, dropped scanner findings and missing axis statuses. A sample review (written with the answer key known) passes the checker. 30 of 30 offline tests pass. | Agent sessions (PR-01, PR-04 to PR-07, I-01 to I-04, I-07, I-08); a public openly licensed paper; PDF or Markdown input; a new-user install test. |
 | S2 | Planted-error project: all 8 planted deterministic errors found at the correct `file:line` with no other deterministic findings; 4 of 4 planted notation conflicts reported as `judgement` citing both locations. Citation project (two `.bib` files): all 7 planted citation errors found at the correct `file:line`; comment, verbatim, `@string`, `@comment` and e-mail traps not reported; BibTeX confirms the undefined keys, the key with spaces and the repeated entries. Clean controls: no findings, source files unchanged. Missing `\input`: no undefined-label or citation findings. `pdflatex` cross-check agrees on undefined and duplicate labels. 36 of 36 offline tests pass. | Real manuscripts (precision and recall unknown); Biber and `biblatex` projects; agent sessions (LC-04 as an agent test, I-01 to I-03, I-08); a new-user install test. |
@@ -461,8 +459,8 @@ They do not measure accuracy on real manuscripts or real data.
 
 ## 5. Not built in the first release
 
-These are excluded until the stop rule has been passed and Martin approves
-a next step. Requests to add them during the seven days are declined.
+These are excluded from the first release. Adding any of them needs
+Martin's approval.
 
 1. A marketplace, storefront or catalogue of third-party Skills.
 2. User accounts, login, subscriptions, licence keys or usage metering.
@@ -477,36 +475,61 @@ a next step. Requests to add them during the seven days are declined.
 9. Automatic editing of `.tex` or `.bib` files without an explicit request.
 10. Integrations: Zotero, Overleaf, Word, reference-manager plugins, browser
     extensions.
-11. Skills beyond the five listed (S5 free; S1 to S4 paid), including
-    additional languages or variants of the five.
+11. Skills beyond the five listed (S1 to S5), including additional
+    languages or variants of the five.
 12. Analytics, tracking pixels or telemetry in the Skills.
 13. Team or institutional plans, affiliate or referral programmes.
 14. A claim-support checker that judges whether a cited source supports a
     sentence. It is the obvious next feature for S5 and is deliberately
     deferred: it requires reading full texts, which raises copyright and
-    accuracy questions that the experiment cannot answer in seven days.
+    accuracy questions that the first release cannot answer.
+15. Any price, payment, pre-order, paid tier or other monetisation (D16).
 
 ## 6. Decisions
 
 Decisions recorded on 2026-12-20 from Muse's review of pull request #1,
-including Martin's approvals relayed by Muse, and on 2026-12-21 from
-Martin's decisions on pull request #2.
+including Martin's approvals relayed by Muse, on 2026-12-21 from Martin's
+decisions on pull request #2, and on 2026-12-22 (D16).
+
+D16 withdrew every decision about the cancelled paid pack (D3, D4, D4a, D5,
+D8, D9, D11 and D13). Their wording is kept in the git history of this file (commit
+`ff2fd6a` and earlier).
 
 | # | Decision | Outcome | Who | Status |
 |---|---|---|---|---|
-| D1 | Free Skill | S5 source verification | Muse | Decided |
-| D2 | Licence for the free Skill | MIT ([`LICENSE`](../skills/source-verification/LICENSE)) | Martin | Approved |
-| D3 | Licence for the paid pack | Personal and research use; no redistribution | Martin | Approved |
-| D4 | Delivery date and refund terms | On or before 2027-01-22; refund terms in [`paid-pack.md`](paid-pack.md) section 4 | Martin | Approved |
-| D4a | Price, payment provider, delivery method, contact method | See [`paid-pack.md`](paid-pack.md) section 7 | Martin (Day 4) | Open |
-| D5 | Whether S5 being free undermines the paid pack | S5 stays free as the trust demonstration; the paid value is S2 + S3 (D8) | Martin | Decided 2026-12-21 |
+| D1 | First Skill built to a publishable standard | S5 source verification | Muse | Decided |
+| D2 | Licence for S5 | MIT ([`LICENSE`](../skills/source-verification/LICENSE)); extended to all five Skills by D16 | Martin | Approved |
 | D6 | Location of the demo | Inside the Skill folder, so the installed folder is self-contained | Muse | Decided |
-| D7 | Whether Codex wires the Skills' tests (`skills/*/tests`) into `tests/` and CI | Proposed: yes; all five suites are offline; `pdflatex` and `bibtex` are optional | Codex | Open |
-| D8 | Paid anchor | S2 LaTeX consistency + S3 simulation figures | Martin | Decided 2026-12-21 |
-| D9 | S1 and S4 | Stay in the paid pack. Final pack: S5 free; S1, S2, S3, S4 paid | Martin | Decided 2026-12-21 |
+| D7 | Whether Codex wires the Skills' tests (`skills/*/tests`) into `tests/` and CI | Yes: `.github/workflows/offline-skills.yml` runs all five suites on every push and pull request | Codex | Done (pull request #6) |
 | D10 | MATLAB-saved `.mat` fixtures for S3 | R2025a v7 and v7.3 files supplied by Martin, added with tests (pull request #2) | Martin | Done 2026-12-21 |
-| D11 | One-line `license` field in the paid `SKILL.md` files ("Research Skills Pack licence - personal and research use; no redistribution") | Unchanged until Martin confirms the wording or supplies a full licence text; used as is in the S1 and S4 samples | Martin | Open |
-| D12 | MATLAB plotting templates and MATLAB script generation in S3 | Both dropped: S3 is a Python audit pipeline only, stated plainly before sale ([`paid-pack.md`](paid-pack.md) M9) | Martin | Decided 2026-12-21; script generation confirmed after pull request #4 |
-| D13 | Refund rule 3 (cancel if the Day 7 threshold is not met) | Kept as written ([`paid-pack.md`](paid-pack.md) M10) | Martin | Decided 2026-12-21 |
-| D14 | Citation-key checks in S2 | Implement before delivery; keep them in LC-01. Implemented in the sample; LC-01 passes | Martin | Decided 2026-12-21 |
-| D15 | Grammar edits in S4 | Allowed on the author's request: grammar only, no added claims, numbers or citations, meaning unchanged (F4.6; [`paid-pack.md`](paid-pack.md) M12) | Martin | Decided 2026-12-21 |
+| D12 | MATLAB plotting templates and MATLAB script generation in S3 | Both dropped: S3 is a Python audit pipeline only, stated plainly in the S3 `README.md` and in [`free-pack.md`](free-pack.md) | Martin | Decided 2026-12-21; script generation confirmed after pull request #4 |
+| D14 | Citation-key checks in S2 | Implement and keep them in LC-01. Implemented in the sample; LC-01 passes | Martin | Decided 2026-12-21 |
+| D15 | Grammar edits in S4 | Allowed on the author's request: grammar only, no added claims, numbers or citations, meaning unchanged (F4.6) | Martin | Decided 2026-12-21 |
+| D16 | Pricing and licence of the pack | No pricing. All five Skills are free and open source under MIT (copyright (c) 2026 Martin; `LICENSE` in every Skill folder, `license: MIT` in every `SKILL.md`). The paid pack, the pre-sale, all price points and the 20-contacts / 5-payments validation test are cancelled. Distribution and real user feedback come first; monetisation is off the table until people actually use the Skills. New success measures in section 7 | Martin | Decided 2026-12-22 |
+
+## 7. Success measures (from 2026-12-22)
+
+Decided by Martin with D16. They replace the cancelled 20-contacts /
+5-payments threshold. They are recorded, not pass/fail: there is no
+threshold and no stop rule attached to them yet. Muse records them in the
+validation ledger with the date and the source of each number.
+
+| Measure | What counts | Source |
+|---|---|---|
+| GitHub stars | Stargazers of this repository. | The repository page or `GET /repos/liuyw0618/skill-test` (`stargazers_count`). |
+| Saves | Saves or bookmarks of a post about the Skills, on a platform that shows that number to the poster. | The platform's own counter, per post, with a link to the post. |
+| Real installs | A person reports, in an issue, discussion or direct message, that they installed one of the Skills in their own agent, naming the Skill and the agent. | The report itself, linked or quoted. GitHub clone and download counts are recorded separately and are not called installs. |
+| Issues | Issues opened in this repository by people outside the project. | The issue list, excluding issues opened by Martin or the AI collaborators. |
+| Feedback | Any written comment from a user about using a Skill (issue, discussion, reply, message), whether positive or negative. | Linked or quoted, with the date. |
+
+Rules:
+
+1. The Skills contain no analytics, tracking or telemetry (section 5,
+   item 12). Installs are never counted from inside a Skill.
+2. A number without a source is not recorded (see
+   [`academic-integrity.md`](academic-integrity.md) section 5, rule 3).
+3. No fake engagement: no buying or trading stars, no asking collaborators
+   to star or save, no automated messages.
+4. Feedback that reports a wrong finding or an integrity problem is handled
+   as a bug (an issue, and for integrity the `integrity` label), not only
+   counted.

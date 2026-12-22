@@ -1,7 +1,7 @@
 ---
 name: reviewer-response
 description: Point-by-point response to journal reviewers, built from the author's own change log. Splits the reviewer reports into numbered points, builds a response matrix and a response-letter draft in which each point is quoted and answered only with what the author has confirmed, checks every claimed change against the diff of the revised manuscript, and marks everything else [AUTHOR INPUT NEEDED]. Use this whenever someone has reviewer comments or a decision letter and wants a response letter, a rebuttal, a "response to reviewers", a point-by-point reply or a revision tracking table, even if they only paste the reviews and say "help me answer these". It never writes an unmade change as made and never invents experiments, data, numbers or references.
-license: Research Skills Pack licence - personal and research use; no redistribution
+license: MIT
 ---
 
 # Point-by-point response to reviewers

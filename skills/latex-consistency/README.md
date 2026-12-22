@@ -1,4 +1,4 @@
-# latex-consistency (paid pack, S2): sample
+# latex-consistency (S2): sample
 
 Checks a LaTeX project for cross-reference, numbering and notation
 consistency and reports every finding with `file:line`. Read-only. Agent
@@ -13,6 +13,7 @@ not been done.
 | Path | Purpose |
 |---|---|
 | `SKILL.md` | Instructions the agent follows. |
+| `LICENSE` | MIT licence for this Skill. |
 | `scripts/check_latex.py` | The checker. Python 3.8+, standard library only. |
 | `examples/planted/` | **Synthetic** 4-file project with 8 deterministic errors and 4 notation conflicts planted on purpose, plus comment, verbatim and citation traps. |
 | `examples/planted/expected.json` | Answer key: rule, `file:line`, related location, and the text on that line. |
@@ -124,6 +125,10 @@ python3 scripts/check_latex.py examples/citations-planted/main.tex
 ```bash
 python3 -m unittest discover -s tests -v
 ```
+
+## Licence
+
+MIT; see [`LICENSE`](LICENSE).
 
 ## Limitations and NOT RUN items
 

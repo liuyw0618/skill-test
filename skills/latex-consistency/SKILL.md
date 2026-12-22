@@ -1,7 +1,7 @@
 ---
 name: latex-consistency
 description: Check a LaTeX manuscript or thesis for cross-reference, numbering and notation consistency, and report every finding with file:line. It finds undefined, duplicate and unused labels, hard-coded numbers such as "Theorem 3" or "Eq. (2)", mixed \ref/\eqref for equations, inconsistent theorem counters, and citation-key problems (keys cited but missing from the .bib, duplicate or unused bibliography entries, keys broken by a space or letter case), and it flags possible notation conflicts (a symbol given two meanings, \epsilon vs \varepsilon, a symbol used before it is defined, a notation table that disagrees with the text) for the author to confirm. Use this whenever someone wants to check, proofread or tidy a .tex project before submission, asks about broken or "??" references or citations, BibTeX warnings, theorem or equation numbering, or notation consistency, even if they only say "can you look over my LaTeX".
-license: Research Skills Pack licence - personal and research use; no redistribution
+license: MIT
 ---
 
 # LaTeX consistency check
@@ -25,8 +25,8 @@ author knows whether two uses of a symbol are a conflict.
 - It does not rewrite or polish prose, translate, or change wording to
   avoid AI detection.
 - It does not add or suggest citations, and it does not check whether a
-  cited work exists, is correctly described, or supports the text. (The free
-  source-verification Skill checks bibliographic metadata.)
+  cited work exists, is correctly described, or supports the text. (The
+  source-verification Skill in this pack checks bibliographic metadata.)
 
 If asked for one of these, say in one sentence that it is outside the Skill
 and continue with the check.

@@ -1,4 +1,4 @@
-# reviewer-response (paid pack, S4): sample
+# reviewer-response (S4): sample
 
 Point-by-point response to reviewers, built from the author's own change
 log. Every point is quoted and answered only with what the author has
@@ -15,6 +15,7 @@ not been done.
 | Path | Purpose |
 |---|---|
 | `SKILL.md` | Instructions the agent follows. |
+| `LICENSE` | MIT licence for this Skill. |
 | `scripts/split_points.py` | Splits reviewer reports into points (`R1.0`, `R1.1`, ...) and checks that all text is covered. Read-only, standard library. |
 | `scripts/build_response.py` | Builds the response matrix, letter draft and consistency report from the reviews, the change log and an optional diff. Standard library; writes only to `--out`. |
 | `scripts/check_response.py` | Checks a letter (generated or edited) against the reviews and the change log. Read-only, standard library. |
@@ -111,6 +112,10 @@ python3 scripts/check_response.py /tmp/response/letter.md examples/synthetic-rev
 ```bash
 python3 -m unittest discover -s tests -v
 ```
+
+## Licence
+
+MIT; see [`LICENSE`](LICENSE).
 
 ## Limitations and NOT RUN items
 

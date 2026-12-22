@@ -1,4 +1,4 @@
-# source-verification (free Skill)
+# source-verification (S5)
 
 Checks every reference in a bibliography against public DOI registries
 (doi.org and Crossref) and reports which entries exist and are cited
@@ -68,8 +68,7 @@ date of each run is printed in the report.
 
 ## Licence
 
-MIT; see [`LICENSE`](LICENSE). This licence covers this free Skill only,
-not the paid pack.
+MIT; see [`LICENSE`](LICENSE).
 
 ## Privacy
 
