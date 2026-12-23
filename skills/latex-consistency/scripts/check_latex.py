@@ -50,6 +50,9 @@ Citation keys come from \\cite, \\citep, \\citet, \\parencite, \\textcite,
 character is % are skipped (Biber's rule; BibTeX itself would still read an
 entry there).
 
+A one-line summary goes to stderr in every case: the number of findings by
+severity, deterministic and judgement, and where the reports were written.
+
 Exit codes: 0 = no findings; 1 = findings; 2 = usage or input error.
 """
 
@@ -798,7 +801,23 @@ def main(argv=None) -> int:
             fh.write(md)
     else:
         sys.stdout.write(md)
+    print(summary_line(report, args.md, args.json), file=sys.stderr)
     return 1 if report["findings"] else 0
+
+
+def summary_line(report: dict, md_path, json_path) -> str:
+    fs = report["findings"]
+    by_sev = ", ".join(f"{sum(1 for f in fs if f['severity'] == s)} {s}"
+                       for s in sorted(SEVERITY_ORDER, key=SEVERITY_ORDER.get)
+                       if any(f["severity"] == s for f in fs))
+    det = sum(1 for f in fs if f["kind"] == "deterministic")
+    where = f"Markdown: {md_path or 'standard output'}" + (f"; JSON: {json_path}" if json_path else "")
+    line = (f"Check complete: {len(fs)} finding(s)" + (f" ({by_sev}; {det} deterministic, "
+                                                       f"{len(fs) - det} judgement)" if fs else "")
+            + f". {where}.")
+    if fs:
+        line += " Exit code 1 = findings to review (see the report), not a crash."
+    return line
 
 
 if __name__ == "__main__":

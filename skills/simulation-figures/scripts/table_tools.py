@@ -148,14 +148,35 @@ def _parse_number(text: str) -> float | None:
         return None
 
 
+def load_json(path: str):
+    """Read JSON written as UTF-8 (with or without a BOM) or UTF-16 with a BOM.
+
+    Windows PowerShell 5 writes UTF-16LE for `> file`, so a recomputed.json
+    made that way is read correctly instead of failing with a decode error."""
+    import codecs
+    with open(path, "rb") as fh:
+        raw = fh.read()
+    if raw.startswith((codecs.BOM_UTF16_LE, codecs.BOM_UTF16_BE)):
+        text = raw.decode("utf-16")
+    else:
+        try:
+            text = raw.decode("utf-8-sig")
+        except UnicodeDecodeError as exc:
+            raise ValueError(f"{path} is neither UTF-8 nor UTF-16 with a byte-order mark "
+                             f"({exc}); write it with --out or as UTF-8") from None
+    try:
+        return json.loads(text)
+    except json.JSONDecodeError as exc:
+        raise ValueError(f"{path} is not valid JSON ({exc})") from None
+
+
 def check(tex_path: str, values_path: str, recomputed_path: str | None = None,
           rel_tol: float = 1e-9) -> list[str]:
     """Return a list of failures (empty list = pass)."""
     failures = []
     with open(tex_path, encoding="utf-8") as fh:
         tex_rows = parse_booktabs_body(fh.read())
-    with open(values_path, encoding="utf-8") as fh:
-        recorded = json.load(fh)
+    recorded = load_json(values_path)
     cells = recorded["cells"]
     flat = [c for row in tex_rows for c in row]
     if len(tex_rows) != recorded["n_rows"]:
@@ -175,8 +196,7 @@ def check(tex_path: str, values_path: str, recomputed_path: str | None = None,
         elif _parse_number(got) is not None and not re.search(r"[A-Za-z]", got):
             failures.append(f"cell {cell['key']}: numeric text {got!r} has no recorded value")
     if recomputed_path:
-        with open(recomputed_path, encoding="utf-8") as fh:
-            recomputed = json.load(fh)
+        recomputed = load_json(recomputed_path)
         numeric = {c["key"]: c for c in cells if c["rule"] is not None}
         missing = sorted(set(numeric) - set(recomputed))
         extra = sorted(set(recomputed) - set(numeric))
@@ -203,7 +223,12 @@ def main(argv=None) -> int:
     c.add_argument("values")
     c.add_argument("--recomputed")
     args = p.parse_args(argv)
-    failures = check(args.tex, args.values, args.recomputed)
+    try:
+        failures = check(args.tex, args.values, args.recomputed)
+    except (OSError, ValueError) as exc:
+        print(f"TABLE CHECK NOT RUN: {exc}. Did the build step finish and write to this "
+              "folder?", file=sys.stderr)
+        return 2
     if failures:
         print("TABLE CHECK FAILED")
         for f in failures:

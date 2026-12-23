@@ -22,7 +22,7 @@ not been done.
 | `examples/citations-planted/` | **Synthetic** project with two `.bib` files of invented placeholder entries and 7 citation-key errors planted on purpose, plus comment, verbatim and `.bib` traps. `expected.json` is its answer key, including what BibTeX reports for each error. |
 | `examples/citations-clean/` | **Synthetic** clean control: the same project with every citation error fixed. |
 | `examples/reports/` | The checker's actual output for the five projects (`.md` and `.json`). |
-| `tests/test_check_latex.py` | Offline tests (36). |
+| `tests/test_check_latex.py` | Offline tests. |
 
 No fixture is a real manuscript.
 
@@ -42,6 +42,9 @@ agent loads Skills from.
 Requirements: Python 3.8 or later; the checker uses the standard library
 only. `pdflatex` and `bibtex` are optional: the cross-check tests use them
 and skip themselves when they are missing.
+
+Commands for Codex (`~/.codex/skills/`), Antigravity (`.agents/skills/`)
+and Windows are in [`INSTALL.md`](../../INSTALL.md) at the repository root.
 
 Restart the session after installing. Check that the Skill is available
 by asking the agent which Skills it has; `latex-consistency` should be listed.
@@ -125,6 +128,25 @@ python3 scripts/check_latex.py examples/citations-planted/main.tex
 ```bash
 python3 -m unittest discover -s tests -v
 ```
+
+Windows PowerShell:
+
+```powershell
+python scripts\check_latex.py examples\planted\main.tex
+python scripts\check_latex.py examples\clean\main.tex; "exit code: $LASTEXITCODE"
+python scripts\check_latex.py examples\citations-planted\main.tex --md citations-report.md --json citations-report.json
+python -m unittest discover -s tests -v
+```
+
+On Windows (PowerShell), write `python` instead of `python3` (`python3`
+is often a Microsoft Store placeholder that exits with code 9009), use `\`
+or `/` in paths, and write reports with the script's own `--md`/`--json`/
+`--out` options rather than `>`, which writes UTF-16 in Windows PowerShell 5.
+
+The last line, on stderr, is always a summary such as `Check complete: 7
+finding(s) (5 error, 1 warning, 1 info; 7 deterministic, 0 judgement).
+Markdown: citations-report.md; JSON: citations-report.json.` Exit code 1 means findings were reported, not that
+the script failed.
 
 ## Licence
 

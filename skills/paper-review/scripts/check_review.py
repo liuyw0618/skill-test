@@ -34,6 +34,11 @@ one per line, and no Markdown is written while any failure remains.
   R11 the review states the reviewer's standing (author, or permission) and
       what was read (coverage)
 
+The full review.json schema, including the whole-manuscript location, is
+in SKILL.md ("review.json schema"). The last line printed is always a
+one-line summary: valid or not, how many findings or problems, and where the
+Markdown was written.
+
 Exit codes: 0 = valid; 1 = invalid; 2 = usage or input error.
 """
 
@@ -67,6 +72,48 @@ DOI = re.compile(r"\b10\.\d{4,9}/\S+")
 URL = re.compile(r"https?://|www\.", re.I)
 AUTHOR_YEAR = re.compile(r"\b[A-Z][A-Za-z'-]+(?: et al\.?| and [A-Z][A-Za-z'-]+)?,? \(?(?:19|20)\d{2}[a-z]?\)?")
 CITE = re.compile(r"\\cite[a-zA-Z]*\*?(?:\[[^\]]*\]){0,2}\{([^}]*)\}")
+
+
+MAX_SPAN = 10   # a location covers at most this many lines
+
+
+def coverage_text(value) -> str:
+    """coverage.read / coverage.not_read as one string: a string as it is, a
+    list of strings joined with '; ' (never a Python repr)."""
+    if isinstance(value, str):
+        return value.strip()
+    if isinstance(value, (list, tuple)):
+        return "; ".join(str(v).strip() for v in value if str(v).strip())
+    return ""
+
+
+def loc_problem(loc) -> str | None:
+    """Why a location is malformed, with how to fix it; None if it is well formed."""
+    how = ('use {"file": "main.tex", "line": 42} or {"file": "main.tex", "lines": [40, 43]} '
+           f"(at most {MAX_SPAN} lines)")
+    if not isinstance(loc, dict) or not loc.get("file"):
+        return f"has no file; {how}"
+    if loc.get("line") is None and loc.get("lines") is None:
+        return ("has no line number (\"line\" is missing or null). For a passage, " + how +
+                '. A location for the whole manuscript, {"file": "main.tex", "scope": '
+                '"manuscript"}, is allowed only for a deterministic absence finding of '
+                "scan_manuscript.py (no-availability-statement); a "
+                "judgement about the whole paper must cite the line(s) it rests on, for "
+                "example the abstract or conclusions")
+    if loc.get("line") is not None:
+        if not isinstance(loc["line"], int) or isinstance(loc["line"], bool):
+            return f"\"line\" must be a whole number; {how}"
+        return None
+    ls = loc["lines"]
+    if not (isinstance(ls, list) and len(ls) == 2 and all(isinstance(x, int) for x in ls)):
+        return f"\"lines\" must be a list of two whole numbers; {how}"
+    a, b = ls
+    if a > b:
+        return f"\"lines\" [{a}, {b}] runs backwards; give [first, last]"
+    if b - a >= MAX_SPAN:
+        return (f"\"lines\" [{a}, {b}] spans {b - a + 1} lines (max {MAX_SPAN}); cite the "
+                "lines the quote is on")
+    return None
 
 
 def norm(text: str) -> str:
@@ -114,7 +161,8 @@ def authored_texts(review):
             out.append((k, review[k]))
     cov = review.get("coverage", {})
     if isinstance(cov, dict):
-        out += [(f"coverage.{k}", v) for k, v in cov.items() if isinstance(v, str)]
+        out += [(f"coverage.{k}", coverage_text(v)) for k, v in cov.items()
+                if coverage_text(v)]
     for ax, v in (review.get("axes") or {}).items():
         if isinstance(v, dict) and isinstance(v.get("reason"), str):
             out.append((f"axes.{ax}.reason", v["reason"]))
@@ -141,8 +189,11 @@ def validate(review: dict, main: str) -> list[str]:
         fails.append("R11 'standing' is missing: state that the user is the author or has the "
                      "author's permission")
     cov = review.get("coverage")
-    if not isinstance(cov, dict) or not str(cov.get("read", "")).strip():
-        fails.append("R11 'coverage.read' is missing: state what was read")
+    if not isinstance(cov, dict) or not coverage_text(cov.get("read")):
+        fails.append("R11 'coverage.read' is missing: state what was read, as a string or "
+                     "a list of strings, e.g. \"read\": [\"abstract\", \"sections 1-4\"]")
+    elif any(v is not None and not isinstance(v, (str, list)) for v in cov.values()):
+        fails.append("R11 coverage values must be strings or lists of strings")
 
     # R2
     ids = [f.get("id") for f in findings]
@@ -192,9 +243,15 @@ def validate(review: dict, main: str) -> list[str]:
                     fails.append(f"R3 {fid}: a whole-manuscript location is allowed only for a "
                                  f"deterministic absence rule")
                 continue
+            problem = loc_problem(l)
+            if problem:
+                fails.append(f"R3 {fid}: {where} {json.dumps(l)} {problem}")
+                continue
             text = ml.span(l)
             if text is None:
-                fails.append(f"R3 {fid}: {where} {l} does not exist in the manuscript")
+                fails.append(f"R3 {fid}: {where} {json.dumps(l)} does not exist in the "
+                             f"manuscript (check the file name and that the line numbers are "
+                             f"within the file; {', '.join(sorted(ml.by_file))} were read)")
                 continue
             if not isinstance(ev, str) or not ev.strip():
                 fails.append(f"R4 {fid}: {where} has no quoted evidence")
@@ -280,9 +337,9 @@ def render_md(review: dict) -> str:
     if review.get("label"):
         lines += [f"> {review['label']}", ""]
     lines += [f"- Standing: {review['standing']}",
-              f"- Read: {review['coverage']['read']}"]
-    if review["coverage"].get("not_read"):
-        lines.append(f"- Not read: {review['coverage']['not_read']}")
+              f"- Read: {coverage_text(review['coverage']['read'])}"]
+    if coverage_text(review["coverage"].get("not_read")):
+        lines.append(f"- Not read: {coverage_text(review['coverage']['not_read'])}")
     det = sum(1 for f in fs if f["kind"] == "deterministic")
     lines += [f"- Findings: {len(fs)} ({det} deterministic from `scan_manuscript.py`, "
               f"{len(fs) - det} judgement)", ""]
@@ -346,6 +403,9 @@ def main(argv=None) -> int:
         print(f"INVALID: {len(fails)} problem(s)")
         for f in fails:
             print(f"  {f}")
+        print(f"Check complete: review is INVALID ({len(fails)} problem(s) listed above); "
+              + ("no Markdown written. " if args.md else "")
+              + "Exit code 1. Fix review.json and run again; the schema is in SKILL.md.")
         return 1
     print(f"VALID: {len(review['findings'])} finding(s), all anchored and checked")
     if args.md:
@@ -355,6 +415,9 @@ def main(argv=None) -> int:
             return 2
         with open(args.md, "w", encoding="utf-8") as fh:
             fh.write(render_md(review))
+    print(f"Check complete: review is valid, {len(review['findings'])} finding(s). "
+          + (f"Markdown written to {args.md}." if args.md else
+             "No Markdown written (add --md FILE)."))
     return 0
 
 

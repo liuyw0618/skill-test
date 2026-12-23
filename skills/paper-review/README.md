@@ -21,7 +21,7 @@ not been done.
 | `examples/synthetic-paper/answer-key.json` | Answer key: axis, deterministic or judgement, `file:line`, related location, and the text on each line. |
 | `examples/synthetic-paper-control/` | **Synthetic** control: the same manuscript with the 8 flaws fixed. |
 | `examples/sample-review/` | `review.json` and its rendered `review.md`; the scanner output for both manuscripts (`scan*.md`, `scan*.json`). |
-| `tests/test_paper_review.py` | Offline tests (30). |
+| `tests/test_paper_review.py` | Offline tests. |
 
 No fixture is a real manuscript.
 
@@ -40,6 +40,9 @@ agent loads Skills from.
 
 Requirements: Python 3.8 or later; the scripts use the standard library
 only.
+
+Commands for Codex (`~/.codex/skills/`), Antigravity (`.agents/skills/`)
+and Windows are in [`INSTALL.md`](../../INSTALL.md) at the repository root.
 
 Restart the session after installing. Check that the Skill is available
 by asking the agent which Skills it has; `paper-review` should be listed.
@@ -98,12 +101,32 @@ python3 scripts/scan_manuscript.py examples/synthetic-paper/main.tex
 ```
 
 ```bash
-python3 scripts/check_review.py examples/sample-review/review.json examples/synthetic-paper/main.tex --md /tmp/review.md
+python3 scripts/check_review.py examples/sample-review/review.json examples/synthetic-paper/main.tex --md review.md
 ```
 
 ```bash
 python3 -m unittest discover -s tests -v
 ```
+
+Windows PowerShell:
+
+```powershell
+python scripts\scan_manuscript.py examples\synthetic-paper\main.tex --md scan.md --json scan.json
+python scripts\check_review.py examples\sample-review\review.json examples\synthetic-paper\main.tex --md review.md
+python -m unittest discover -s tests -v
+```
+
+On Windows (PowerShell), write `python` instead of `python3` (`python3`
+is often a Microsoft Store placeholder that exits with code 9009), use `\`
+or `/` in paths, and write reports with the script's own `--md`/`--json`/
+`--out` options rather than `>`, which writes UTF-16 in Windows PowerShell 5.
+
+Both scripts end with a one-line summary (`Scan complete: 4 deterministic
+finding(s), 3 candidate(s) ...`; `Check complete: review is valid, 8
+finding(s). Markdown written to review.md.`). The scanner's exit code 1
+means deterministic findings exist, not that it failed. The full
+`review.json` schema, including findings about the whole manuscript, is in
+[`SKILL.md`](SKILL.md) under "review.json schema".
 
 ## Licence
 

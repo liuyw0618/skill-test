@@ -15,7 +15,7 @@ import re
 import sys
 import tempfile
 import unittest
-from contextlib import redirect_stdout
+from contextlib import redirect_stderr, redirect_stdout
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 SKILL = os.path.dirname(HERE)
@@ -198,7 +198,7 @@ class TestBuild(unittest.TestCase):
 
 class TestCli(unittest.TestCase):
     def run_build(self, out, *extra):
-        with redirect_stdout(io.StringIO()):
+        with redirect_stdout(io.StringIO()), redirect_stderr(io.StringIO()):
             return br.main([REVIEWS, CHANGES, "--out", out, *extra])
 
     def test_exit_3_with_open_items_and_inputs_untouched(self):
@@ -219,7 +219,7 @@ class TestCli(unittest.TestCase):
             path = os.path.join(d, "changes.json")
             with open(path, "w") as fh:
                 json.dump(ch, fh)
-            with redirect_stdout(io.StringIO()):
+            with redirect_stdout(io.StringIO()), redirect_stderr(io.StringIO()):
                 code = br.main([REVIEWS, path, "--out", os.path.join(d, "out"), "--diff", DIFF])
             self.assertEqual(code, 0)
 
@@ -334,6 +334,183 @@ class TestCheckerCatchesTampering(unittest.TestCase):
         msgs = " ".join(v["message"] for v in r["violations"] if v["rule"] == "C5")
         self.assertIn("insightful", msgs)
         self.assertIn("'thank' appears 2 times", msgs)
+
+
+TEMPLATE = os.path.join(EXAMPLES, "changes-template.json")
+EDITOR_REVIEWS = """Comments from the Associate Editor:
+Both referees ask for a clearer abstract; please address this.
+
+Editor
+1. Shorten the title.
+
+Reviewer 1
+1. The abstract overstates the result.
+"""
+
+
+class TestEditorText(unittest.TestCase):
+    def test_editor_and_associate_editor_are_points(self):
+        r = sp.split(EDITOR_REVIEWS)
+        self.assertEqual([p["id"] for p in r["points"]], ["AE.0", "E.1", "R1.1"])
+        self.assertEqual(r["points"][0]["reviewer"], "AE")
+        self.assertEqual(r["preamble_lines"], [])
+        self.assertEqual(r["uncovered_lines"], [])
+
+    def test_heading_forms(self):
+        for line in ["Editor", "Editor:", "Editor's comments", "Handling Editor",
+                     "Editor-in-Chief", "Comments from the Editor", "EDITOR"]:
+            self.assertEqual(sp.heading(line), "E", line)
+        for line in ["Associate Editor", "AE:", "Associate editor's comments",
+                     "Comments from the Associate Editor:"]:
+            self.assertEqual(sp.heading(line), "AE", line)
+        for line in ["The editor asked for this.", "Editorial note", "Reviewer"]:
+            self.assertIsNone(sp.heading(line), line)
+
+    def test_letter_has_editor_sections_and_checker_accepts_them(self):
+        with tempfile.TemporaryDirectory() as d:
+            path = os.path.join(d, "reviews.txt")
+            with open(path, "w") as fh:
+                fh.write(EDITOR_REVIEWS)
+            ch = {"decisions": {"AE.0": {"status": "noted", "reply": "See R1.1."},
+                                "E.1": {"status": "declined", "reason": "The title is short."},
+                                "R1.1": {"status": "noted", "reply": "We disagree."}}}
+            text = br.render_letter(br.build(path, ch, ""))
+        self.assertIn("## Associate Editor\n\n### AE.0", text)
+        self.assertIn("## Editor\n\n### E.1", text)
+        r = cr.check(text, EDITOR_REVIEWS, ch, "")
+        self.assertTrue(r["valid"], r["violations"])
+        self.assertEqual((r["open_items"], r["unverified_claims"]), (0, []))
+
+    def test_unlabelled_text_before_reviewer_1_is_reported_loudly(self):
+        text = "Dear authors, please shorten the paper.\nThe editor.\n\nReviewer 1\n1. Point.\n"
+        r = sp.split(text)
+        self.assertEqual(r["preamble_lines"], [1, 2])
+        warning = sp.preamble_warning(r, text)
+        self.assertIn("WARNING: 2 line(s)", warning)
+        self.assertIn("Dear authors, please shorten", warning)
+        self.assertIn('"Editor"', warning)
+        err = io.StringIO()
+        with tempfile.TemporaryDirectory() as d:
+            path = os.path.join(d, "reviews.txt")
+            with open(path, "w") as fh:
+                fh.write(text)
+            with redirect_stdout(io.StringIO()) as out, redirect_stderr(err):
+                sp.main([path])
+            self.assertIn("1 preamble", out.getvalue().replace("2 preamble", "1 preamble"))
+        self.assertIn("WARNING", err.getvalue())
+
+    def test_consistency_report_lists_the_preamble(self):
+        c = br.consistency(br.build(REVIEWS, CHANGES_DATA, DIFF_TEXT))
+        self.assertEqual(c["preamble_lines"], [1, 2, 3])
+        self.assertIn("Text before the first heading (not answered)", br.render_consistency(c))
+
+
+class TestNoDiffMarksClaimsUnverified(unittest.TestCase):
+    @classmethod
+    def setUpClass(cls):
+        cls.result = br.build(REVIEWS, CHANGES_DATA, None)
+        cls.rows = {r["id"]: r for r in cls.result["rows"]}
+        cls.letter = br.render_letter(cls.result)
+
+    def test_banner_at_the_top_names_every_unverified_point(self):
+        head = self.letter.split("## Reviewer 1")[0]
+        self.assertIn("**UNVERIFIED DRAFT - NOT READY TO SEND.**", head)
+        for pid in ("R1.1", "R1.2", "R2.2", "R2.3", "R2.5"):
+            self.assertIn(pid, head)
+        self.assertLess(head.index("UNVERIFIED"), head.index(br.OPENING))
+
+    def test_each_claim_is_marked_inline_before_the_authors_words(self):
+        for pid in ("R1.1", "R1.2", "R2.2", "R2.3", "R2.5"):
+            body = section(self.letter, pid).split("**Response.**", 1)[1]
+            self.assertTrue(body.strip().startswith("[AUTHOR INPUT NEEDED: UNVERIFIED"), pid)
+            what = CHANGES_DATA["decisions"][pid]["what"]
+            self.assertLess(body.index("UNVERIFIED"), body.index(what), pid)
+            self.assertIn(br.UNVERIFIED_OPEN, self.rows[pid]["open"])
+        for pid in ("R1.0", "R2.4"):
+            self.assertNotIn("UNVERIFIED", section(self.letter, pid))
+
+    def test_unverified_claims_are_open_items_and_exit_3(self):
+        c = br.consistency(self.result)
+        self.assertEqual(c["unverified_claims"], ["R1.1", "R1.2", "R2.2", "R2.3", "R2.5"])
+        self.assertEqual(len(c["open_items"]), 3 + 5)  # R1.3, R1.4, R2.1 + unverified
+        with tempfile.TemporaryDirectory() as d:
+            with redirect_stdout(io.StringIO()), redirect_stderr(io.StringIO()) as err:
+                code = br.main([REVIEWS, CHANGES, "--out", d])
+            self.assertEqual(code, 3)
+        self.assertIn("5 UNVERIFIED: no diff", err.getvalue())
+
+    def test_checker_without_diff_reports_unverified_claims(self):
+        r = cr.check(self.letter, REVIEWS_TEXT, CHANGES_DATA, None)
+        self.assertTrue(r["valid"], r["violations"])
+        self.assertEqual(r["unverified_claims"], ["R1.1", "R1.2", "R2.2", "R2.3", "R2.5"])
+        self.assertEqual(r["open_items"], 1 + 5 + 3)  # banner + inline marks + R1.3, R1.4, R2.1
+        self.assertIn("UNVERIFIED: no --diff given", cr.render(r))
+
+    def test_removing_the_marks_by_hand_still_is_not_ready(self):
+        stripped = re.sub(r"^.*UNVERIFIED.*$", "", self.letter, flags=re.M)
+        r = cr.check(stripped, REVIEWS_TEXT, CHANGES_DATA, None)
+        self.assertEqual(len(r["unverified_claims"]), 5)
+        with tempfile.TemporaryDirectory() as d:
+            path = os.path.join(d, "letter.md")
+            with open(path, "w") as fh:
+                fh.write(stripped)
+            with redirect_stdout(io.StringIO()):
+                self.assertEqual(cr.main([path, REVIEWS, CHANGES]), 3)
+
+    def test_with_diff_there_is_no_banner(self):
+        self.assertNotIn("UNVERIFIED", letter())
+
+
+class TestChangesTemplate(unittest.TestCase):
+    def test_committed_template_matches_a_fresh_one(self):
+        fresh = sp.changes_template(sp.split(REVIEWS_TEXT, "reviews.txt"))
+        self.assertEqual(json.loads(read(TEMPLATE)), fresh)
+
+    def test_template_has_every_point_and_a_field_guide(self):
+        t = json.loads(read(TEMPLATE))
+        self.assertEqual(list(t["decisions"]), [p["id"] for p in sp.split(REVIEWS_TEXT)["points"]])
+        for key in ("status", "confirmed", "location", "what", "not_done", "reason", "reply"):
+            self.assertIn(key, t["_field_guide"])
+
+    def test_unfilled_template_builds_with_every_point_open(self):
+        t = json.loads(read(TEMPLATE))
+        rows = br.build(REVIEWS, t, DIFF_TEXT)["rows"]
+        self.assertEqual({r["state"] for r in rows}, {"no decision"})
+        self.assertNotIn("UNVERIFIED", br.render_letter(br.build(REVIEWS, t, None)))
+
+    def test_cli_writes_and_never_overwrites(self):
+        with tempfile.TemporaryDirectory() as d:
+            path = os.path.join(d, "new-folder", "changes.json")   # folder created
+            with redirect_stdout(io.StringIO()), redirect_stderr(io.StringIO()):
+                self.assertEqual(sp.main([REVIEWS, "--changes-template", path]), 0)
+                self.assertEqual(sp.main([REVIEWS, "--changes-template", path]), 2)
+            self.assertEqual(json.loads(read(path)), json.loads(read(TEMPLATE)))
+
+
+class TestSummaryLines(unittest.TestCase):
+    def test_checker_prints_one_summary_line(self):
+        out = io.StringIO()
+        with redirect_stdout(out):
+            code = cr.main([os.path.join(OUTPUT, "letter.md"), REVIEWS, CHANGES, "--diff", DIFF])
+        self.assertEqual(code, 3)
+        last = out.getvalue().strip().splitlines()[-1]
+        self.assertEqual(last, "Check complete: 11 points, 0 rule violation(s), 4 open item(s), "
+                               "0 unverified claim(s). Exit code 3 = valid, but NOT ready to send.")
+
+    def test_checker_json_keeps_stdout_parseable(self):
+        out, err = io.StringIO(), io.StringIO()
+        with redirect_stdout(out), redirect_stderr(err):
+            cr.main([os.path.join(OUTPUT, "letter.md"), REVIEWS, CHANGES, "--diff", DIFF, "--json"])
+        self.assertEqual(json.loads(out.getvalue())["open_items"], 4)
+        self.assertTrue(err.getvalue().startswith("Check complete: 11 points"))
+
+    def test_builder_prints_one_summary_line_to_stderr(self):
+        with tempfile.TemporaryDirectory() as d:
+            with redirect_stdout(io.StringIO()), redirect_stderr(io.StringIO()) as err:
+                br.main([REVIEWS, CHANGES, "--out", d, "--diff", DIFF])
+        last = err.getvalue().strip().splitlines()[-1]
+        self.assertTrue(last.startswith("Build complete: 11 points, 4 open item(s)."), last)
+        self.assertIn("Exit code 3", last)
 
 
 if __name__ == "__main__":

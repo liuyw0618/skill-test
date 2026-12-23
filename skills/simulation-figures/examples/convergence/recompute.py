@@ -7,9 +7,12 @@ rule and fit range itself, and fits the order with numpy.polyfit instead of
 the closed-form slope used in build.py. If both paths agree, a table number
 cannot have come from a typo or a bug in only one of them.
 
-    python3 recompute.py data/source.csv > recomputed.json
+    python3 recompute.py data/source.csv --out recomputed.json
     python3 ../../scripts/table_tools.py check after/table.tex \
         after/table_values.json --recomputed recomputed.json
+
+Without --out the JSON goes to stdout. Prefer --out: in Windows PowerShell
+5, `> file` writes UTF-16, which other tools may not read.
 """
 
 from __future__ import annotations
@@ -85,8 +88,26 @@ def recompute(path: str) -> dict:
     return out
 
 
+def main(argv=None) -> int:
+    import argparse
+    p = argparse.ArgumentParser(description="Independently recompute the table values.")
+    p.add_argument("source")
+    p.add_argument("--out", help="write the JSON to this file (UTF-8) instead of stdout")
+    args = p.parse_args(argv)
+    values = recompute(args.source)
+    if args.out:
+        import os
+        os.makedirs(os.path.dirname(os.path.abspath(args.out)), exist_ok=True)
+        with open(args.out, "w", encoding="utf-8") as fh:
+            json.dump(values, fh, indent=2)
+            fh.write("\n")
+        print(f"recomputed {len(values)} values from {args.source}; written to {args.out}",
+              file=sys.stderr)
+    else:
+        json.dump(values, sys.stdout, indent=2)
+        sys.stdout.write("\n")
+    return 0
+
+
 if __name__ == "__main__":
-    if len(sys.argv) != 2:
-        sys.exit("usage: recompute.py SOURCE_FILE")
-    json.dump(recompute(sys.argv[1]), sys.stdout, indent=2)
-    sys.stdout.write("\n")
+    sys.exit(main())

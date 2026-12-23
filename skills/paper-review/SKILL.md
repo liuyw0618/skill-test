@@ -56,7 +56,15 @@ Bundled scripts (Python 3.8+, standard library only, read-only):
 | `scripts/check_review.py review.json main.tex --md out.md` | Validates the review against the manuscript and renders it. Writes nothing until the review is valid. |
 
 `examples/` holds a synthetic manuscript with eight planted flaws, its
-answer key, a clean control, and a sample review that passes the checks.
+answer key, a clean control, and a sample review that passes the checks
+(`examples/sample-review/review.json` is a complete, valid example of the
+schema below).
+
+Write the outputs (`scan.json`, `scan.md`, `review.json`, `review.md`) to a
+working folder that is not the manuscript folder; the scripts refuse to
+write into the manuscript folder. On Windows, use `python` instead of
+`python3` (in PowerShell, `python3` is often a Microsoft Store placeholder
+that exits with code 9009).
 
 ### 1. Establish standing and scope
 
@@ -75,8 +83,12 @@ say where reading stopped. This becomes the coverage statement.
 ### 3. Run the scanner
 
 ```bash
-python3 scripts/scan_manuscript.py path/to/main.tex --json /tmp/scan.json --md /tmp/scan.md
+python3 scripts/scan_manuscript.py path/to/main.tex --json scan.json --md scan.md
 ```
+
+The last line on stderr says how many deterministic findings and
+candidates there are and where the reports went. Exit code 1 means
+deterministic findings exist (to report or dismiss); it is not an error.
 
 Deterministic rules:
 
@@ -130,13 +142,62 @@ For every problem write one finding:
 
 ### 6. Assemble and validate the review
 
-Write `review.json` with `manuscript`, `standing`, `coverage` (`read`,
-`not_read`), an optional `summary`, `axes` (status and, where needed,
-reason for A1 to A6), `findings`, `dismissed`, and `revisions` (at most ten
-finding ids, most important first). Then:
+Write `review.json` following the schema below, then:
 
 ```bash
-python3 scripts/check_review.py review.json path/to/main.tex --md /tmp/review.md
+python3 scripts/check_review.py review.json path/to/main.tex --md review.md
+```
+
+#### review.json schema
+
+Top level (all keys except `label`, `summary`, `dismissed` and
+`revisions` are required):
+
+| Key | Type | Content |
+|---|---|---|
+| `manuscript` | string | Name of the main file, e.g. `"main.tex"`. |
+| `label` | string | Optional line shown at the top, e.g. "Synthetic example". |
+| `standing` | string | That the user is the author or has the author's permission. |
+| `coverage` | object | `read`: what was read; `not_read`: what was not (figures, data, code, missing files). Each is a string or a list of strings; a list is rendered as one line joined with "; ". |
+| `summary` | string | Optional. Two or three sentences on what the paper claims; no verdict. |
+| `axes` | object | One entry per axis `A1` ... `A6`: `{"status": "findings listed"}`, `{"status": "no issues found", "reason": "..."}` or `{"status": "could not assess", "reason": "..."}` (reason required). "findings listed" if and only if at least one finding has that axis. |
+| `findings` | list | Finding objects, below. |
+| `dismissed` | list | Scanner findings not reported: `{"rule": ..., "file": "main.tex", "line": 63, "reason": "..."}`. For a whole-manuscript scanner finding use `"line": null`. |
+| `revisions` | list | At most ten finding ids, most important first. |
+
+Finding object:
+
+| Key | Required | Content |
+|---|---|---|
+| `id` | yes | Unique, e.g. `"F3"`. |
+| `axis` | yes | `A1` ... `A6`. |
+| `kind` | yes | `deterministic` (a scanner result; give `rule`) or `judgement` (anything you concluded by reading). |
+| `rule` | deterministic only | The scanner rule name; must match a scanner finding at the same location. |
+| `severity` | yes | `major` or `minor`. |
+| `location` | yes | See the three forms below. |
+| `evidence` | yes, except whole-manuscript | At most 25 words, copied verbatim from the cited line(s). |
+| `related` | no | List of further locations, each with its own `evidence`. |
+| `problem`, `request` | yes | At most 60 words each; describe, do not rewrite. |
+
+Location forms:
+
+- one line: `{"file": "main.tex", "line": 42}`
+- a passage of up to ten lines: `{"file": "main.tex", "lines": [40, 43]}`
+- the whole manuscript: `{"file": "main.tex", "scope": "manuscript"}`, with no
+  `line` and no `evidence`. Allowed **only** for a `deterministic` finding whose
+  rule is the scanner's whole-manuscript absence rule
+  (`no-availability-statement`), because there is no line to quote. A judgement
+  about the paper as a whole must cite the line(s) it rests on (for example the
+  claim in the abstract or conclusions); `"line": null` is rejected with a
+  message saying which form to use.
+
+Example of a whole-manuscript finding (from the sample review):
+
+```json
+{"id": "F5", "axis": "A3", "kind": "deterministic", "rule": "no-availability-statement",
+ "severity": "minor", "location": {"file": "main.tex", "scope": "manuscript"},
+ "problem": "The paper has no data or code availability statement ...",
+ "request": "Add a data and code availability statement ..."}
 ```
 
 The checker rejects the review if:
@@ -148,7 +209,10 @@ The checker rejects the review if:
   author-year citation;
 - a request is long enough to be rewritten text.
 
-Fix every failure and run it again. Do not present a review that fails.
+Each failure line names the rule, the finding and how to fix it; the last
+line is a one-line summary (valid or invalid, the count, and where the
+Markdown was written). Fix every failure and run it again. Do not present a
+review that fails.
 
 ### 7. Present
 

@@ -5,8 +5,10 @@
 Standard library only.
 """
 
+import contextlib
 import copy
 import hashlib
+import io
 import json
 import os
 import sys
@@ -251,6 +253,108 @@ class TestCheckerRejects(unittest.TestCase):
             self.assertEqual(cr.main([os.path.join(SAMPLE, "review.json"), PAPER, "--md", md]), 0)
             self.assertTrue(os.path.exists(md))
 
+
+class TestNewUserMessages(unittest.TestCase):
+    """Whole-manuscript findings, coverage lists and the summary line."""
+
+    def validate(self, mutate):
+        r = copy.deepcopy(REVIEW)
+        mutate(r)
+        return cr.validate(r, PAPER)
+
+    def f(self, r, fid):
+        return next(x for x in r["findings"] if x["id"] == fid)
+
+    def test_null_line_error_says_how_to_fix_it(self):
+        def judgement_about_whole_paper(r):
+            self.f(r, "F7")["location"] = {"file": "main.tex", "line": None}
+        [msg] = [m for m in self.validate(judgement_about_whole_paper) if m.startswith("R3 F7")]
+        self.assertIn('"line": null', msg)            # JSON, not a Python repr
+        self.assertNotIn("None", msg)
+        self.assertIn('"scope": "manuscript"', msg)
+        self.assertIn("no-availability-statement", msg)
+        self.assertIn('"lines": [40, 43]', msg)
+
+    def test_other_malformed_locations_name_the_problem(self):
+        cases = {"lines": [87, 85], "line": "42"}
+        msgs = self.validate(lambda r: self.f(r, "F7").update(
+            location={"file": "main.tex", "lines": [87, 85]}))
+        self.assertTrue(any("runs backwards" in m for m in msgs), msgs)
+        msgs = self.validate(lambda r: self.f(r, "F7").update(
+            location={"file": "main.tex", "lines": [20, 40]}))
+        self.assertTrue(any("spans 21 lines (max 10)" in m for m in msgs), msgs)
+        msgs = self.validate(lambda r: self.f(r, "F2")["location"].update(line="42"))
+        self.assertTrue(any("must be a whole number" in m for m in msgs), msgs)
+        self.assertTrue(cases)
+
+    def test_manuscript_scope_stays_valid_for_the_absence_rule(self):
+        self.assertEqual(cr.validate(copy.deepcopy(REVIEW), PAPER), [])
+        self.assertEqual(self.f(REVIEW, "F5")["location"], {"file": "main.tex", "scope": "manuscript"})
+
+    def test_coverage_list_is_accepted_and_rendered_as_text(self):
+        def as_list(r):
+            r["coverage"]["read"] = ["abstract", "sections 1-5", "bibliography"]
+            r["coverage"]["not_read"] = ["figure contents"]
+        r = copy.deepcopy(REVIEW)
+        as_list(r)
+        self.assertEqual(cr.validate(r, PAPER), [])
+        md = cr.render_md(r)
+        self.assertIn("- Read: abstract; sections 1-5; bibliography", md)
+        self.assertIn("- Not read: figure contents", md)
+        self.assertNotIn("['", md)
+
+    def test_coverage_list_items_are_checked_like_text(self):
+        msgs = self.validate(lambda r: r["coverage"].update(
+            read=["all sections", "verdict: accept"]))
+        self.assertTrue(any(m.startswith("R7 coverage.read") for m in msgs), msgs)
+
+    def test_empty_coverage_list_is_missing(self):
+        msgs = self.validate(lambda r: r["coverage"].update(read=[]))
+        self.assertTrue(any("R11 'coverage.read' is missing" in m for m in msgs), msgs)
+
+    def test_sample_review_md_has_no_python_repr(self):
+        with open(os.path.join(SAMPLE, "review.md"), encoding="utf-8") as fh:
+            md = fh.read()
+        self.assertNotIn("['", md)
+        self.assertEqual(md, cr.render_md(REVIEW))
+
+    def run_main(self, fn, argv):
+        out, err = io.StringIO(), io.StringIO()
+        with contextlib.redirect_stdout(out), contextlib.redirect_stderr(err):
+            code = fn(argv)
+        return code, out.getvalue(), err.getvalue()
+
+    def test_scanner_prints_a_summary_when_reports_go_to_files(self):
+        with tempfile.TemporaryDirectory() as d:
+            md, js = os.path.join(d, "scan.md"), os.path.join(d, "scan.json")
+            code, out, err = self.run_main(sm.main, [PAPER, "--md", md, "--json", js])
+        self.assertEqual(code, 1)
+        self.assertEqual(out, "")
+        [line] = err.strip().splitlines()
+        self.assertTrue(line.startswith("Scan complete: 4 deterministic finding(s), "
+                                        "3 candidate(s)"), line)
+        self.assertIn(md, line)
+        self.assertIn(js, line)
+        self.assertIn("Exit code 1", line)
+
+    def test_checker_summary_valid_and_invalid(self):
+        with tempfile.TemporaryDirectory() as d:
+            md = os.path.join(d, "review.md")
+            code, out, _ = self.run_main(cr.main, [os.path.join(SAMPLE, "review.json"), PAPER,
+                                                   "--md", md])
+            self.assertEqual(code, 0)
+            self.assertEqual(out.strip().splitlines()[-1],
+                             f"Check complete: review is valid, 8 finding(s). Markdown written to {md}.")
+            bad = copy.deepcopy(REVIEW)
+            self.f(bad, "F7")["location"] = {"file": "main.tex", "line": None}
+            path = os.path.join(d, "bad.json")
+            with open(path, "w") as fh:
+                json.dump(bad, fh)
+            code, out, _ = self.run_main(cr.main, [path, PAPER, "--md", md + "2"])
+            self.assertEqual(code, 1)
+            self.assertTrue(out.strip().splitlines()[-1].startswith(
+                "Check complete: review is INVALID (1 problem(s)"), out)
+            self.assertFalse(os.path.exists(md + "2"))
 
 if __name__ == "__main__":
     unittest.main()
