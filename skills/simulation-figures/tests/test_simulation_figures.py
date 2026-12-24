@@ -84,7 +84,12 @@ class TestLoaders(unittest.TestCase):
         rows = generate_source_data.build()
         cols, _ = load_data.load_table(os.path.join(DATA, "source.csv"))
         self.assertEqual(cols["method"].tolist(), [r[0] for r in rows])
-        np.testing.assert_array_equal(cols["error"], np.array([r[3] for r in rows]))
+        # np.exp may differ in its last bit between CPUs (NumPy picks AVX-512,
+        # AVX2 or baseline code at run time), so allow a few rounding errors
+        # of the solution values (order 1), not bit equality. NaN rows must match.
+        tol = 4 * np.finfo(float).eps
+        np.testing.assert_allclose(cols["error"], np.array([r[3] for r in rows]),
+                                   rtol=tol, atol=tol, equal_nan=True)
 
 
 class TestTableIsRecomputedFromSource(unittest.TestCase):
