@@ -39,5 +39,11 @@
       ]
     }
   ],
-  "uncovered_review_lines": []
+  "uncovered_review_lines": [],
+  "preamble_lines": [
+    1,
+    2,
+    3
+  ],
+  "unverified_claims": []
 }

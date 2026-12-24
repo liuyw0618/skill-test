@@ -12,6 +12,11 @@
   R-07 and R-08 are added; the success measures are in section 6. All five
   offline suites were re-run on 2026-12-22 with the same counts as below
   (S5 23, S1 30, S2 36, S3 37, S4 39; all pass, none skipped).
+  Updated 2026-12-23 for the new-user fixes (root README, INSTALL and
+  LICENSE; Windows commands; S1 to S5 behaviour changes with new tests):
+  S5 35, S1 39, S2 39, S3 45, S4 57 (215 in total; all pass, none skipped,
+  with `pdflatex` and `bibtex` installed). The per-Skill evidence lines
+  below keep the counts of their original dates.
 - Owner of this document: Claude. Codex owns the test harness in `tests/`
   and may automate any test here; the criteria themselves change only
   through review.

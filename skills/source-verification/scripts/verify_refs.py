@@ -43,11 +43,12 @@ import urllib.error
 import urllib.parse
 import urllib.request
 
-__version__ = "0.1.0"
+__version__ = "0.2.0"
 
 TITLE_THRESHOLD = 0.90
 SEARCH_ROWS = 5
-REQUEST_TIMEOUT = 20
+REQUEST_TIMEOUT = 8          # seconds per request
+MAX_CONNECTION_FAILURES = 3  # consecutive failed connections before giving up
 PAUSE_SECONDS = 0.2
 
 STATUS_ORDER = [
@@ -417,15 +418,31 @@ class NetworkError(Exception):
     pass
 
 
+class RegistriesUnreachable(NetworkError):
+    """Raised once the client has given up on reaching the registries."""
+
+
 class HttpClient:
-    """GET JSON with retries. Optional record/replay of responses."""
+    """GET JSON with retries. Optional record/replay of responses.
+
+    Transient server answers (429, 5xx) are retried. Connection failures
+    (no route, DNS failure, refused, timed out) are counted; after
+    `max_failures` consecutive ones the client gives up and every later
+    request fails at once with RegistriesUnreachable, so an offline run ends
+    in seconds instead of minutes."""
 
     def __init__(self, user_agent: str, replay: dict | None = None,
-                 record: dict | None = None, pause: float = PAUSE_SECONDS):
+                 record: dict | None = None, pause: float = PAUSE_SECONDS,
+                 timeout: float = REQUEST_TIMEOUT,
+                 max_failures: int = MAX_CONNECTION_FAILURES):
         self.user_agent = user_agent
         self.replay = replay
         self.record = record
         self.pause = pause
+        self.timeout = timeout
+        self.max_failures = max_failures
+        self.failures = 0          # consecutive connection failures
+        self.unreachable = ""      # set once the client has given up
 
     def get_json(self, url: str, accept: str = "application/json") -> tuple[int, object]:
         if self.replay is not None:
@@ -433,6 +450,8 @@ class HttpClient:
                 raise NetworkError(f"no recorded response for {url}")
             hit = self.replay[url]
             return hit["status"], hit["body"]
+        if self.unreachable:
+            raise RegistriesUnreachable(self.unreachable)
         req = urllib.request.Request(url, headers={
             "User-Agent": self.user_agent, "Accept": accept})
         last_exc = None
@@ -440,18 +459,30 @@ class HttpClient:
             if self.pause:
                 time.sleep(self.pause * (1 + 4 * attempt))
             try:
-                with urllib.request.urlopen(req, timeout=REQUEST_TIMEOUT) as resp:
+                with urllib.request.urlopen(req, timeout=self.timeout) as resp:
                     status, raw = resp.status, resp.read()
                 body = json.loads(raw.decode("utf-8")) if raw else None
             except urllib.error.HTTPError as exc:
+                self.failures = 0
                 if exc.code in (429, 500, 502, 503, 504):
                     last_exc = exc
                     continue
                 status, body = exc.code, None
-            except (urllib.error.URLError, TimeoutError, OSError,
-                    json.JSONDecodeError) as exc:
+            except json.JSONDecodeError as exc:
+                self.failures = 0
                 last_exc = exc
                 continue
+            except (urllib.error.URLError, TimeoutError, OSError) as exc:
+                self.failures += 1
+                last_exc = exc
+                if self.failures >= self.max_failures:
+                    self.unreachable = (
+                        f"registries unreachable: {self.failures} connections in a row "
+                        f"failed (last error: {exc}); entries after this point were "
+                        "not checked")
+                    raise RegistriesUnreachable(self.unreachable)
+                continue
+            self.failures = 0
             if self.record is not None:
                 self.record[url] = {"status": status, "body": _slim(body)}
             return status, body
@@ -549,7 +580,8 @@ def summarise_record(record: dict, source: str) -> dict:
 def verify_reference(client: HttpClient, ref: dict) -> dict:
     result = {"id": ref["id"], "cited": ref, "status": "UNCHECKED",
               "reason": "", "record": None, "comparison": None,
-              "flags": [], "suggested_doi": "", "evidence": []}
+              "flags": [], "suggested_doi": "", "evidence": [],
+              "closest_candidate": None}
     doi = clean_doi(ref["doi"]) if ref["doi"] else ""
     try:
         if doi:
@@ -603,7 +635,10 @@ def verify_reference(client: HttpClient, ref: dict) -> dict:
             if closest is None or score > closest[0]:
                 closest = (score, item)
         if closest:
-            result["record"] = summarise_record(closest[1], "crossref (closest candidate, not a match)")
+            # Kept apart from "record": a candidate is NOT this reference, and its
+            # DOI must not end up where a user would copy a DOI into a .bib file.
+            result["closest_candidate"] = summarise_record(
+                closest[1], "crossref (closest candidate, not a match)")
             result["comparison"] = compare(ref, closest[1])
         result["reason"] = ("no Crossref record matched title, first author and year; "
                             "not proof of fabrication (books, theses, reports and many "
@@ -615,8 +650,14 @@ def verify_reference(client: HttpClient, ref: dict) -> dict:
         return result
 
 
-def verify_all(client: HttpClient, refs: list[dict]) -> list[dict]:
-    return [verify_reference(client, r) for r in refs]
+def verify_all(client: HttpClient, refs: list[dict], progress=None) -> list[dict]:
+    """Verify every reference. `progress(i, n, result)` is called after each."""
+    results = []
+    for i, ref in enumerate(refs, 1):
+        results.append(verify_reference(client, ref))
+        if progress:
+            progress(i, len(refs), results[-1])
+    return results
 
 
 # --------------------------------------------------------------------------
@@ -628,6 +669,24 @@ def needs_attention(r: dict) -> bool:
         return True
     return any(f["flag"] in ("retracted", "expression-of-concern", "withdrawal")
                for f in r["flags"])
+
+
+LEADING_FLAGS = (("retracted", "RETRACTED"), ("withdrawal", "WITHDRAWN"))
+
+
+def leading_flag(r: dict) -> str:
+    """RETRACTED or WITHDRAWN if the record carries that notice, else ''."""
+    names = {f["flag"] for f in r["flags"]}
+    for flag, label in LEADING_FLAGS:
+        if flag in names:
+            return label
+    return ""
+
+
+def display_status(r: dict) -> str:
+    """Status as shown to people: a retraction comes before the metadata status."""
+    lead = leading_flag(r)
+    return f"{lead} (metadata: {r['status']})" if lead else r["status"]
 
 
 def _md(s) -> str:
@@ -649,6 +708,16 @@ def render_markdown(results: list[dict], input_name: str, checked_at: str) -> st
         "",
         "## Summary",
         "",
+    ]
+    retracted = [r for r in results if leading_flag(r)]
+    if retracted:
+        lines += [f"**Retracted or withdrawn: {len(retracted)}** ("
+                  + ", ".join(f"`{_md(r['id'])}`" for r in retracted)
+                  + "). Read the notice before citing; the metadata status below only "
+                    "says that the citation matches the registry record.", ""]
+    else:
+        lines += ["Retracted or withdrawn: 0.", ""]
+    lines += [
         "| Status | Count |",
         "|---|---|",
     ]
@@ -659,11 +728,13 @@ def render_markdown(results: list[dict], input_name: str, checked_at: str) -> st
     attention = [r for r in results if needs_attention(r)]
     if not attention:
         lines.append("None.")
-    for r in sorted(attention, key=lambda r: STATUS_ORDER.index(r["status"])):
+    for r in sorted(attention, key=lambda r: (0 if leading_flag(r) else 1,
+                                              STATUS_ORDER.index(r["status"]))):
         c = r["cited"]
-        flag_names = sorted({f["flag"] for f in r["flags"]})
+        lead = {flag for flag, label in LEADING_FLAGS if label == leading_flag(r)}
+        flag_names = sorted({f["flag"] for f in r["flags"]} - lead)
         suffix = f" ({', '.join(flag_names)})" if flag_names else ""
-        lines.append(f"### `{r['id']}` - {r['status']}{suffix}")
+        lines.append(f"### `{r['id']}` - {display_status(r)}{suffix}")
         lines.append("")
         lines.append(f"- Cited: {_md('; '.join(c['authors'][:3]) or '(no author)')}"
                      f"{' et al.' if len(c['authors']) > 3 else ''} ({_md(c['year'] or 'n.d.')}). "
@@ -674,6 +745,14 @@ def render_markdown(results: list[dict], input_name: str, checked_at: str) -> st
             lines.append(f"- Registry ({_md(rec['source'])}): {_md(rec['first_author'] or '(no author)')} "
                          f"({_md('/'.join(str(y) for y in rec['years']) or 'n.d.')}). "
                          f"*{_md(rec['title'])}*.{container} DOI: {_md(rec['doi'])}")
+        if r.get("closest_candidate"):
+            cand = r["closest_candidate"]
+            container = f" {_md(cand['container'])}." if cand["container"] else ""
+            lines.append("- Closest registry candidate (not a match; its DOI is left out on "
+                         "purpose so that it is not copied into a .bib file): "
+                         f"{_md(cand['first_author'] or '(no author)')} "
+                         f"({_md('/'.join(str(y) for y in cand['years']) or 'n.d.')}). "
+                         f"*{_md(cand['title'])}*.{container}")
         if r["comparison"] and r["comparison"]["problems"]:
             cmp_ = r["comparison"]
             details = []
@@ -703,7 +782,7 @@ def render_markdown(results: list[dict], input_name: str, checked_at: str) -> st
         sim = r["comparison"]["title_similarity"] if r["comparison"] else ""
         flags = ", ".join(sorted({f["flag"] for f in r["flags"]}))
         doi = (r["record"] or {}).get("doi", "")
-        lines.append(f"| `{_md(r['id'])}` | {r['status']} | {sim} | {_md(flags)} | {_md(doi)} |")
+        lines.append(f"| `{_md(r['id'])}` | {display_status(r)} | {sim} | {_md(flags)} | {_md(doi)} |")
     lines += ["", "## How to read this report", "",
               "- VERIFIED and MATCHED mean the bibliographic metadata agrees with a "
               "registry record. They do not mean the source supports the claim it is "
@@ -711,6 +790,11 @@ def render_markdown(results: list[dict], input_name: str, checked_at: str) -> st
               "- NOT_FOUND means no DOI-registered record matched. It is not proof that "
               "the reference is fabricated.",
               "- UNCHECKED means the entry was not checked. Do not treat it as verified.",
+              "- RETRACTED or WITHDRAWN is shown before the metadata status: the citation "
+              "can match the registry record exactly and still point to a retracted work.",
+              "- The Registry DOI column shows only DOIs of records that the citation was "
+              "checked against. A closest candidate for a NOT_FOUND entry is a different "
+              "work, so its DOI is not shown.",
               ""]
     return "\n".join(lines)
 
@@ -726,6 +810,11 @@ def main(argv: list[str] | None = None) -> int:
     p.add_argument("--record", help="save raw registry responses to this JSON file")
     p.add_argument("--replay", help="use raw responses from this JSON file instead "
                                     "of the network (offline, reproducible)")
+    p.add_argument("--timeout", type=float, default=REQUEST_TIMEOUT,
+                   help=f"seconds to wait for each registry request (default {REQUEST_TIMEOUT})")
+    p.add_argument("--quiet", action="store_true",
+                   help="do not print per-entry progress (errors and the final "
+                        "summary line are still printed)")
     p.add_argument("--checked-at", help=argparse.SUPPRESS)
     p.add_argument("--version", action="version", version=__version__)
     args = p.parse_args(argv)
@@ -745,9 +834,31 @@ def main(argv: list[str] | None = None) -> int:
             replay = json.load(fh)["responses"]
     record = {} if args.record else None
     client = HttpClient(ua, replay=replay, record=record,
-                        pause=0 if replay is not None else PAUSE_SECONDS)
+                        pause=0 if replay is not None else PAUSE_SECONDS,
+                        timeout=args.timeout)
 
-    results = verify_all(client, refs)
+    def say(msg: str) -> None:
+        print(msg, file=sys.stderr, flush=True)
+
+    if not args.quiet:
+        say(f"Checking {len(refs)} entries "
+            + ("(replaying recorded responses; no network used)." if replay is not None
+               else f"against doi.org and Crossref (timeout {args.timeout:g} s per request; "
+                    f"stops after {MAX_CONNECTION_FAILURES} failed connections in a row)."))
+    warned = []
+
+    def progress(i: int, n: int, r: dict) -> None:
+        if client.unreachable and not warned:
+            warned.append(True)
+            say("error: could not reach doi.org or api.crossref.org "
+                f"({client.unreachable}). The remaining entries are marked UNCHECKED "
+                "without further network attempts. Check the internet connection or "
+                "proxy settings and run again; to see the example offline, use "
+                "--replay tests/fixtures/demo-responses.json.")
+        if not args.quiet:
+            say(f"[{i}/{n}] {r['id']}: {display_status(r)}")
+
+    results = verify_all(client, refs, progress)
     checked_at = args.checked_at or time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime())
     report = render_markdown(results, os.path.basename(args.input), checked_at)
 
@@ -766,7 +877,29 @@ def main(argv: list[str] | None = None) -> int:
             json.dump({"recorded_at": checked_at, "responses": record}, fh,
                       indent=1, ensure_ascii=False, sort_keys=True)
             fh.write("\n")
+    say(summary_line(results, args.md, args.json))
     return 1 if any(needs_attention(r) for r in results) else 0
+
+
+def summary_line(results: list[dict], md_path: str | None, json_path: str | None) -> str:
+    """One human-readable line: what was checked, what needs attention, where the
+    report is, and what the exit code means."""
+    counts = {s: 0 for s in STATUS_ORDER}
+    for r in results:
+        counts[r["status"]] += 1
+    parts = ", ".join(f"{counts[s]} {s}" for s in STATUS_ORDER if counts[s])
+    attention = sum(1 for r in results if needs_attention(r))
+    retracted = sum(1 for r in results if leading_flag(r))
+    line = f"Check complete: {len(results)} entries ({parts}); {attention} need attention"
+    if retracted:
+        line += f", including {retracted} retracted or withdrawn"
+    line += f". Report: {md_path or 'standard output'}"
+    if json_path:
+        line += f"; JSON: {json_path}"
+    line += "."
+    if attention:
+        line += " Exit code 1 = at least one entry needs attention (see the report)."
+    return line
 
 
 if __name__ == "__main__":

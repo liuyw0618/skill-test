@@ -145,5 +145,10 @@
     }
   ],
   "uncovered_lines": [],
-  "duplicate_ids": []
+  "duplicate_ids": [],
+  "preamble_lines": [
+    1,
+    2,
+    3
+  ]
 }

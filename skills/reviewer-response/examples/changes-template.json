@@ -1,0 +1,196 @@
+{
+  "_field_guide": {
+    "how_to_use": "Fill in one entry under decisions for every point id. Keys that start with an underscore are ignored, so _point (the start of the reviewer's text) can stay. Leave status empty until you have decided; the letter then shows [AUTHOR INPUT NEEDED] for that point.",
+    "status": "One of: done, partial, declined, noted, planned.",
+    "done": "The change is in the revised manuscript. Needs confirmed, location and what.",
+    "partial": "Part of the request was changed. Needs confirmed, location, what and not_done.",
+    "declined": "No change. Needs reason.",
+    "noted": "No change was asked for or claimed. Needs reply.",
+    "planned": "Not made yet. Never written as made; the letter shows a placeholder.",
+    "confirmed": "true only after you have checked that the change is in the revised file. Anything else keeps the point open.",
+    "location": "Where the change is in the REVISED file: {\"file\": \"revised.tex\", \"lines\": [30, 33]} or {\"file\": \"revised.tex\", \"line\": 52}. The file name must match the name in the diff.",
+    "what": "Your own description of the change; it is copied into the letter word for word.",
+    "not_done": "For partial: what was not changed, and why.",
+    "reason": "For declined: your reason, copied word for word.",
+    "reply": "For noted: your reply, copied word for word."
+  },
+  "manuscript": "revised.tex",
+  "decisions": {
+    "R1.0": {
+      "_point": "The manuscript proposes a two-state reduction of the SIR model for weekly influenza forecasting and ...",
+      "status": "",
+      "confirmed": false,
+      "location": {
+        "file": "revised.tex",
+        "lines": [
+          0,
+          0
+        ]
+      },
+      "what": "",
+      "not_done": "",
+      "reason": "",
+      "reply": ""
+    },
+    "R1.1": {
+      "_point": "The Assumptions paragraph states a closed population with no births or deaths, but the model equatio...",
+      "status": "",
+      "confirmed": false,
+      "location": {
+        "file": "revised.tex",
+        "lines": [
+          0,
+          0
+        ]
+      },
+      "what": "",
+      "not_done": "",
+      "reason": "",
+      "reply": ""
+    },
+    "R1.2": {
+      "_point": "The recovery rate gamma is used in the model, but no value is given. Please report it.",
+      "status": "",
+      "confirmed": false,
+      "location": {
+        "file": "revised.tex",
+        "lines": [
+          0,
+          0
+        ]
+      },
+      "what": "",
+      "not_done": "",
+      "reason": "",
+      "reply": ""
+    },
+    "R1.3": {
+      "_point": "The introduction names the moment-closure method as the closest approach, yet the results compare on...",
+      "status": "",
+      "confirmed": false,
+      "location": {
+        "file": "revised.tex",
+        "lines": [
+          0,
+          0
+        ]
+      },
+      "what": "",
+      "not_done": "",
+      "reason": "",
+      "reply": ""
+    },
+    "R1.4": {
+      "_point": "The abstract reports a 42% error reduction, while the Results section reports 31%. Please correct th...",
+      "status": "",
+      "confirmed": false,
+      "location": {
+        "file": "revised.tex",
+        "lines": [
+          0,
+          0
+        ]
+      },
+      "what": "",
+      "not_done": "",
+      "reason": "",
+      "reply": ""
+    },
+    "R2.0": {
+      "_point": "The reduced model is interesting and the paper is easy to follow.",
+      "status": "",
+      "confirmed": false,
+      "location": {
+        "file": "revised.tex",
+        "lines": [
+          0,
+          0
+        ]
+      },
+      "what": "",
+      "not_done": "",
+      "reason": "",
+      "reply": ""
+    },
+    "R2.1": {
+      "_point": "The related-work discussion is thin. The authors should cite more recent literature on reduced-order...",
+      "status": "",
+      "confirmed": false,
+      "location": {
+        "file": "revised.tex",
+        "lines": [
+          0,
+          0
+        ]
+      },
+      "what": "",
+      "not_done": "",
+      "reason": "",
+      "reply": ""
+    },
+    "R2.2": {
+      "_point": "The Monte Carlo ensemble uses random initial infections, but the random seeds are not reported. Plea...",
+      "status": "",
+      "confirmed": false,
+      "location": {
+        "file": "revised.tex",
+        "lines": [
+          0,
+          0
+        ]
+      },
+      "what": "",
+      "not_done": "",
+      "reason": "",
+      "reply": ""
+    },
+    "R2.3": {
+      "_point": "The conclusions claim that the reduced model is optimal for all seasonal epidemics. One synthetic se...",
+      "status": "",
+      "confirmed": false,
+      "location": {
+        "file": "revised.tex",
+        "lines": [
+          0,
+          0
+        ]
+      },
+      "what": "",
+      "not_done": "",
+      "reason": "",
+      "reply": ""
+    },
+    "R2.4": {
+      "_point": "An ensemble of 200 runs seems small. Please repeat the study with 10,000 runs.",
+      "status": "",
+      "confirmed": false,
+      "location": {
+        "file": "revised.tex",
+        "lines": [
+          0,
+          0
+        ]
+      },
+      "what": "",
+      "not_done": "",
+      "reason": "",
+      "reply": ""
+    },
+    "R2.5": {
+      "_point": "The sensitivity figure is never referenced or discussed.",
+      "status": "",
+      "confirmed": false,
+      "location": {
+        "file": "revised.tex",
+        "lines": [
+          0,
+          0
+        ]
+      },
+      "what": "",
+      "not_done": "",
+      "reason": "",
+      "reply": ""
+    }
+  }
+}

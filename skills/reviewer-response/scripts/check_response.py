@@ -33,9 +33,16 @@ Checks
   C5 Added text contains no flattery, and "thank" at most once in the whole
      letter.
   Open items: [AUTHOR INPUT NEEDED: ...] placeholders still in the letter.
+  Unverified claims: without --diff, every "*Location:*" line is a change
+     claim that was not checked against the manuscript. Each is listed and
+     counts as not ready to send; check again with --diff.
 
-Exit codes: 0 = valid, no open items; 3 = valid, open items remain (not ready
-to send); 1 = rule violations; 2 = input error.
+The last line printed (stderr with --json) is a one-line summary with the
+counts and what the exit code means.
+
+Exit codes: 0 = valid, no open items, every claim checked against a diff;
+3 = valid, but open items or unverified claims remain (not ready to send);
+1 = rule violations; 2 = input error.
 """
 
 from __future__ import annotations
@@ -83,8 +90,9 @@ def parse_letter(text: str):
     for i, m in enumerate(matches):
         end = matches[i + 1].start() if i + 1 < len(matches) else len(text)
         body = text[m.end():end]
-        # A "## Reviewer N" heading before the next section belongs to no point.
-        body = re.sub(r"^##\s+Reviewer\s+\S+\s*$", "", body, flags=re.M)
+        # A "## Reviewer N" / "## Editor" heading before the next section belongs to no point.
+        body = re.sub(r"^##\s+(?:Reviewer\s+\S+|Editor|Associate Editor)\s*$", "", body,
+                      flags=re.M)
         sections.append((m.group(1), text.count("\n", 0, m.start()) + 1, body))
     return pre, sections
 
@@ -158,9 +166,10 @@ def check(letter: str, reviews_text: str, changes: dict, diff_text: str | None =
         if pid not in points:
             add("C1", pid, lines[0], f"section {pid} answers a point that is not in the reviews")
 
-    added_all = [norm(re.sub(r"^#.*$", "", pre, flags=re.M))]
+    open_items = len(PLACEHOLDER_RE.findall(pre))
+    added_all = [norm(PLACEHOLDER_RE.sub(" ", re.sub(r"^#.*$", "", pre, flags=re.M)))]
     thanks = 0
-    open_items = 0
+    unverified = []
     for pid, line, body in sections:
         if pid not in points:
             continue
@@ -173,6 +182,8 @@ def check(letter: str, reviews_text: str, changes: dict, diff_text: str | None =
 
         # C2 claims
         locs = LOCATION_RE.findall(response)
+        if locs and changed is None:
+            unverified.append(pid)
         if locs and not may_claim:
             add("C2", pid, line, "a Location line states a change that the change log does not "
                 "confirm as made" + (" (or the diff does not contain)" if changed is not None else ""))
@@ -225,7 +236,8 @@ def check(letter: str, reviews_text: str, changes: dict, diff_text: str | None =
 
     added_words = sum(len(t.split()) for t in added_all)
     return {"valid": not v, "violations": v, "open_items": open_items,
-            "points": len(points), "sections": len(sections), "added_words": added_words}
+            "points": len(points), "sections": len(sections), "added_words": added_words,
+            "diff_given": changed is not None, "unverified_claims": unverified}
 
 
 def render(r: dict) -> str:
@@ -236,7 +248,25 @@ def render(r: dict) -> str:
     for x in r["violations"]:
         loc = f"{x['point'] or 'letter'}" + (f" (letter line {x['line']})" if x["line"] else "")
         out.append(f"  {x['rule']} {loc}: {x['message']}")
+    if r.get("unverified_claims"):
+        out.append(f"UNVERIFIED: no --diff given, so {len(r['unverified_claims'])} change "
+                   f"claim(s) were not checked against the manuscript: "
+                   f"{', '.join(r['unverified_claims'])}. NOT ready to send; check again "
+                   "with --diff.")
     return "\n".join(out)
+
+
+def summary_line(r: dict) -> str:
+    n_v, n_o, n_u = len(r["violations"]), r["open_items"], len(r.get("unverified_claims", []))
+    line = (f"Check complete: {r['points']} points, {n_v} rule violation(s), "
+            f"{n_o} open item(s), {n_u} unverified claim(s).")
+    if n_v:
+        line += " Exit code 1 = the letter breaks the rules listed above; fix them first."
+    elif n_o or n_u:
+        line += " Exit code 3 = valid, but NOT ready to send."
+    else:
+        line += " Ready to send as far as these checks go; read it once more yourself."
+    return line
 
 
 def main(argv=None) -> int:
@@ -262,10 +292,15 @@ def main(argv=None) -> int:
         print(f"error: {exc}", file=sys.stderr)
         return 2
     r = check(letter, reviews, changes, diff)
-    print(json.dumps(r, indent=2) if a.json else render(r))
+    if a.json:
+        print(json.dumps(r, indent=2))
+        print(summary_line(r), file=sys.stderr)
+    else:
+        print(render(r))
+        print(summary_line(r))
     if not r["valid"]:
         return 1
-    return 3 if r["open_items"] else 0
+    return 3 if r["open_items"] or r["unverified_claims"] else 0
 
 
 if __name__ == "__main__":

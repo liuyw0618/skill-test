@@ -24,7 +24,7 @@ marked NOT RUN at the end of this file have not been done.
 | `examples/convergence/build.py`, `after/` | The Skill's output: `figure.pdf`, `table.tex`, `table_values.json`, `caption.tex`, `audit.json`, `audit.md`. |
 | `examples/convergence/recompute.py` | Independent recomputation of every table value. |
 | `examples/convergence/preview.tex` | Compiles the outputs as a manuscript would use them. |
-| `tests/test_simulation_figures.py` | Offline tests (37). |
+| `tests/test_simulation_figures.py` | Offline tests. |
 
 ## Install
 
@@ -48,10 +48,14 @@ by asking the agent which Skills it has; `simulation-figures` should be listed.
 
 Python 3.8+, NumPy, Matplotlib, SciPy (`.mat` v7), h5py (`.mat` v7.3) and
 pypdf (PDF measurement). `pdflatex` with `booktabs` is optional (preview).
+They are listed in `requirements.txt` at the repository root:
 
 ```bash
-pip install numpy matplotlib scipy h5py pypdf
+python3 -m pip install -r requirements.txt     # from the repository root
+python3 -m pip install numpy matplotlib scipy h5py pypdf   # or directly
 ```
+
+On Windows, use `python -m pip ...`.
 
 ## Before and after (same source data)
 
@@ -72,28 +76,49 @@ table reports what the data give, and the caption states the fit range.
 
 ## Run
 
-From this folder:
+From this folder. Every check below reads the files the build step has just
+written to `$OUT`, never the committed `examples/convergence/after/`, so a
+failed build cannot pass. Each command exits non-zero on failure; a check
+whose input file is missing says `NOT RUN` and exits 2.
+
+macOS and Linux (bash or zsh):
 
 ```bash
-# Regenerate the synthetic data (all four formats)
+OUT=out/check-v73   # any new folder; out/ is ignored by git
+python3 examples/convergence/build.py --source examples/convergence/data/source_v73.mat --out "$OUT"
+python3 examples/convergence/recompute.py examples/convergence/data/source.npz --out "$OUT/recomputed.json"
+python3 scripts/table_tools.py check "$OUT/table.tex" "$OUT/table_values.json" --recomputed "$OUT/recomputed.json"
+python3 scripts/audit_pdf.py "$OUT/figure.pdf" --width-mm 88.9 --min-font 7
+```
+
+Windows (PowerShell):
+
+```powershell
+$OUT = "out\check-v73"
+python examples\convergence\build.py --source examples\convergence\data\source_v73.mat --out $OUT
+python examples\convergence\recompute.py examples\convergence\data\source.npz --out "$OUT\recomputed.json"
+python scripts\table_tools.py check "$OUT\table.tex" "$OUT\table_values.json" --recomputed "$OUT\recomputed.json"
+python scripts\audit_pdf.py "$OUT\figure.pdf" --width-mm 88.9 --min-font 7
+```
+
+Use `python`, not `python3`, on Windows: in PowerShell `python3` is often a
+placeholder that opens the Microsoft Store (exit code 9009). Write JSON with
+`--out` as above. Do not use `>`: in Windows PowerShell 5, `> file` writes
+UTF-16. `table_tools.py` reads such a file correctly. Other tools may
+not, so if you must redirect, use `| Out-File -Encoding utf8 file`.
+
+Expected: the build prints `figure: 88.9 mm wide, smallest text 7.0 pt;
+table self-check PASS; excluded 2 run(s); outputs written to ...`, the table
+check prints `TABLE CHECK PASSED: every cell matches its computed value and
+the independent recomputation`, and the PDF audit ends with
+`"min_font_ok": true` and `"width_ok": true`. Any `.mat`, `.csv` or `.npz`
+file in `data/` can be given to `--source`; all give the same table values.
+
+Other commands:
+
+```bash
+# Regenerate the synthetic data (all four formats; overwrites data/source.*)
 python3 examples/convergence/generate_source_data.py
-```
-
-```bash
-# Build the "after" outputs from any file in data/ (into a scratch folder,
-# so the committed after/ is not overwritten)
-python3 examples/convergence/build.py --source examples/convergence/data/source_v73.mat --out /tmp/after-v73
-```
-
-```bash
-# Independent recomputation and table check
-python3 examples/convergence/recompute.py examples/convergence/data/source.npz > /tmp/recomputed.json
-python3 scripts/table_tools.py check examples/convergence/after/table.tex examples/convergence/after/table_values.json --recomputed /tmp/recomputed.json
-```
-
-```bash
-# Measure the figure
-python3 scripts/audit_pdf.py examples/convergence/after/figure.pdf --width-mm 88.9 --min-font 7
 ```
 
 ```bash

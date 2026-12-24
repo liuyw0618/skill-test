@@ -147,7 +147,8 @@ def make_figure(cols, keep, path):
 # --------------------------------------------------------------------------
 
 def describe_record(r):
-    return f"{SPEC['group']['names'][r['method']]} with $N={int(r['n_steps'])}$"
+    name = exclusions.latex_escape(SPEC["group"]["names"][r["method"]])
+    return f"{name} with $N={int(r['n_steps'])}$"
 
 
 def build(source: str, out: str) -> dict:
@@ -320,7 +321,8 @@ def main(argv=None):
     print(f"figure: {f['measured_width_mm']} mm wide, smallest text "
           f"{f['measured_min_font_pt']} pt; table self-check "
           f"{'PASS' if not audit['table']['self_check_failures'] else 'FAIL'}; "
-          f"excluded {audit['exclusions']['n_excluded']} run(s)")
+          f"excluded {audit['exclusions']['n_excluded']} run(s); "
+          f"outputs written to {args.out}" + ("" if ok else " (CHECKS FAILED, exit 1)"))
     return 0 if ok else 1
 
 

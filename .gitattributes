@@ -1,0 +1,7 @@
+# Keep LF line endings on every system, including Windows checkouts with
+# core.autocrlf, so that the committed examples, the hashes recorded in
+# PROVENANCE.md and the byte-for-byte comparisons in the READMEs hold there too.
+* text=auto eol=lf
+*.mat binary
+*.npz binary
+*.pdf binary

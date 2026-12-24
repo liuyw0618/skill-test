@@ -6,7 +6,9 @@ Standard library only. The pdflatex cross-check runs only if `pdflatex` is
 on PATH (reported as skipped otherwise).
 """
 
+import contextlib
 import hashlib
+import io
 import json
 import os
 import shutil
@@ -343,6 +345,38 @@ class TestCommittedReports(unittest.TestCase):
             with open(os.path.join(EXAMPLES, "reports", f"{name}.md")) as fh:
                 self.assertEqual(fh.read(), cl.render_md(report), name)
 
+
+
+class TestSummaryLine(unittest.TestCase):
+    def run_main(self, argv):
+        out, err = io.StringIO(), io.StringIO()
+        with contextlib.redirect_stdout(out), contextlib.redirect_stderr(err):
+            code = cl.main(argv)
+        return code, out.getvalue(), err.getvalue()
+
+    def test_findings_to_files_still_print_one_line(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            md, js = os.path.join(tmp, "r.md"), os.path.join(tmp, "r.json")
+            code, out, err = self.run_main([PLANTED, "--md", md, "--json", js])
+            with open(js) as fh:
+                n = len(json.load(fh)["findings"])
+        self.assertEqual(code, 1)
+        self.assertEqual(out, "")
+        [line] = err.strip().splitlines()
+        self.assertTrue(line.startswith(f"Check complete: {n} finding(s) ("), line)
+        self.assertIn(md, line)
+        self.assertIn(js, line)
+        self.assertIn("Exit code 1", line)
+
+    def test_clean_project(self):
+        code, _, err = self.run_main([CLEAN, "--md", os.devnull])
+        self.assertEqual(code, 0)
+        self.assertEqual(err.strip(), f"Check complete: 0 finding(s). Markdown: {os.devnull}.")
+
+    def test_report_on_stdout_stays_clean(self):
+        code, out, err = self.run_main([CLEAN])
+        self.assertNotIn("Check complete", out)
+        self.assertIn("Markdown: standard output", err)
 
 if __name__ == "__main__":
     unittest.main()

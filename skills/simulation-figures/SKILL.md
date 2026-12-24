@@ -89,14 +89,19 @@ Write `build.py` for the user's data, following the example:
 Write `recompute.py` that reads the source file with a different code path
 (plain library calls), applies the same stated rules, computes every table
 value a different way where possible (for example `numpy.polyfit` instead of
-a closed-form slope), and prints a JSON object keyed like the table cells.
-Then run:
+a closed-form slope), and writes a JSON object keyed like the table cells
+to a file given with `--out` (UTF-8). Then run the checks on the files the
+build has just written, in its output folder `<out>`, never on older copies:
 
 ```bash
-python3 recompute.py <data file> > recomputed.json
-python3 scripts/table_tools.py check table.tex table_values.json --recomputed recomputed.json
-python3 scripts/audit_pdf.py figure.pdf --width-mm <W> --min-font <P>
+python3 recompute.py <data file> --out <out>/recomputed.json
+python3 scripts/table_tools.py check <out>/table.tex <out>/table_values.json --recomputed <out>/recomputed.json
+python3 scripts/audit_pdf.py <out>/figure.pdf --width-mm <W> --min-font <P>
 ```
+
+On Windows use `python` instead of `python3`, and write files with
+`--out` rather than `>`: in Windows PowerShell 5, `>` writes UTF-16.
+A check whose input file is missing prints `NOT RUN` and exits 2.
 
 All three must pass. If the table check fails, fix the code, never the
 table. If the font check fails, change the font settings and rebuild.

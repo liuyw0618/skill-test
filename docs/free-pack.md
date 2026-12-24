@@ -32,18 +32,18 @@ sessions. The NOT RUN items for each Skill are listed at the end of its
 
 | Skill | Folder | Status | Offline tests |
 |---|---|---|---|
-| S5 Source verification | [`source-verification`](../skills/source-verification/) | Built and tested, including a recorded live run against doi.org and Crossref. Agent-session tests (SV-10 to SV-13) NOT RUN. | 23 pass |
-| S2 LaTeX consistency check | [`latex-consistency`](../skills/latex-consistency/) | Tested sample: labels, references, theorem counters, notation conflicts (as judgement) and citation keys, each with `file:line`, cross-checked against `pdflatex` and BibTeX on synthetic projects. Not yet run on real manuscripts or in agent sessions. Patch generation is not implemented. | 36 pass |
-| S3 Simulation figures and tables | [`simulation-figures`](../skills/simulation-figures/) | Tested sample: one figure and one booktabs table built by script from synthetic data in `.csv`, `.npz` and `.mat` v7 and v7.3 (including files saved by MATLAB R2025a), with every table number recomputed by independent code. Not yet run on real simulation output or in agent sessions. **S3 is a Python audit pipeline only:** it reads MATLAB `.mat` files without MATLAB, and produces no MATLAB plotting templates and no MATLAB code (decision D12). | 37 pass |
-| S1 Six-axis paper review | [`paper-review`](../skills/paper-review/) | Tested sample: a manuscript scanner and a review checker, run on a synthetic manuscript with 8 planted flaws and a clean control. Not yet run in agent sessions or on a real paper. The scanner reads LaTeX only. | 30 pass |
-| S4 Structured response to reviewers | [`reviewer-response`](../skills/reviewer-response/) | Tested sample: splits reviews, builds a response matrix and letter draft from the author's change log, checks claimed changes against the diff and marks everything else `[AUTHOR INPUT NEEDED]`, run on synthetic reviews and a synthetic revision. Not yet run in agent sessions or on a public open-review record. | 39 pass |
+| S5 Source verification | [`source-verification`](../skills/source-verification/) | Built and tested, including a recorded live run against doi.org and Crossref. Agent-session tests (SV-10 to SV-13) NOT RUN. | 35 pass |
+| S2 LaTeX consistency check | [`latex-consistency`](../skills/latex-consistency/) | Tested sample: labels, references, theorem counters, notation conflicts (as judgement) and citation keys, each with `file:line`, cross-checked against `pdflatex` and BibTeX on synthetic projects. Not yet run on real manuscripts or in agent sessions. Patch generation is not implemented. | 39 pass |
+| S3 Simulation figures and tables | [`simulation-figures`](../skills/simulation-figures/) | Tested sample: one figure and one booktabs table built by script from synthetic data in `.csv`, `.npz` and `.mat` v7 and v7.3 (including files saved by MATLAB R2025a), with every table number recomputed by independent code. Not yet run on real simulation output or in agent sessions. **S3 is a Python audit pipeline only:** it reads MATLAB `.mat` files without MATLAB, and produces no MATLAB plotting templates and no MATLAB code (decision D12). | 45 pass |
+| S1 Six-axis paper review | [`paper-review`](../skills/paper-review/) | Tested sample: a manuscript scanner and a review checker, run on a synthetic manuscript with 8 planted flaws and a clean control. Not yet run in agent sessions or on a real paper. The scanner reads LaTeX only. | 39 pass |
+| S4 Structured response to reviewers | [`reviewer-response`](../skills/reviewer-response/) | Tested sample: splits reviews, builds a response matrix and letter draft from the author's change log, checks claimed changes against the diff and marks everything else `[AUTHOR INPUT NEEDED]`, run on synthetic reviews and a synthetic revision. Not yet run in agent sessions or on a public open-review record. | 57 pass |
 
 Planned but NOT RUN: a worked example of S1 on a public, openly licensed
 paper, and of S4 on a public open-peer-review record (see
 [`agent-tests.md`](agent-tests.md) section 10.3).
 
 The test counts are from the five suites in
-`.github/workflows/offline-skills.yml`, run on 2026-12-22. They show that
+`.github/workflows/offline-skills.yml`, run on 2026-12-23. They show that
 the scripts behave as specified on small fixtures written together with
 them. They do not measure accuracy on real manuscripts or real data.
 
@@ -58,8 +58,12 @@ them. They do not measure accuracy on real manuscripts or real data.
 - Internet access to `doi.org` and `api.crossref.org` for S5. The other
   four Skills make no network requests.
 
-Each Skill's `README.md` has an Install section for Claude Code (personal
-or one project) and for the Claude apps (upload the zipped folder).
+[`INSTALL.md`](../INSTALL.md) at the repository root gives one command per
+platform that installs all five Skills: Claude Code (`~/.claude/skills/`),
+Codex (`~/.codex/skills/`), Antigravity (`.agents/skills/`) and the Claude
+apps (zip upload), for macOS, Linux and Windows. Each Skill's `README.md`
+also has an Install section for Claude Code (personal or one project) and
+for the Claude apps (upload the zipped folder).
 
 ## 4. What the pack does not include
 
