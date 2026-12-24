@@ -6,11 +6,15 @@ No network access is used: registry responses are replayed from
 tests/fixtures/demo-responses.json, which was recorded from a live run.
 """
 
+import contextlib
+import io
 import json
 import os
 import sys
 import tempfile
 import unittest
+import urllib.error
+from unittest import mock
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 SKILL = os.path.dirname(HERE)
@@ -86,7 +90,8 @@ class TestBibtexParsing(unittest.TestCase):
         with tempfile.NamedTemporaryFile("w", suffix=".bib", delete=False) as fh:
             fh.write("no entries here")
         try:
-            self.assertEqual(vr.main([fh.name]), 2)
+            with contextlib.redirect_stderr(io.StringIO()):
+                self.assertEqual(vr.main([fh.name]), 2)
         finally:
             os.unlink(fh.name)
 
@@ -192,8 +197,9 @@ class TestDemoReplay(unittest.TestCase):
             committed = json.load(fh)
         with tempfile.TemporaryDirectory() as tmp:
             md, js = os.path.join(tmp, "r.md"), os.path.join(tmp, "r.json")
-            code = vr.main([DEMO_BIB, "--replay", FIXTURE, "--md", md, "--json", js,
-                            "--checked-at", committed["checked_at"]])
+            with contextlib.redirect_stderr(io.StringIO()):
+                code = vr.main([DEMO_BIB, "--replay", FIXTURE, "--md", md, "--json", js,
+                                "--checked-at", committed["checked_at"]])
             self.assertEqual(code, 1)
             with open(md, encoding="utf-8") as a, open(DEMO_REPORT, encoding="utf-8") as b:
                 self.assertEqual(a.read(), b.read())
@@ -216,6 +222,159 @@ class TestFailSafe(unittest.TestCase):
     def test_all_clear_exit_code_is_zero(self):
         refs = [r for r in vr.load_references(DEMO_BIB) if r["id"] == "he2016resnet"]
         self.assertFalse(any(vr.needs_attention(r) for r in vr.verify_all(replay_client(), refs)))
+
+
+class FakeResponse:
+    def __init__(self, body=b'{"message": {}}', status=200):
+        self.status, self._body = status, body
+
+    def read(self):
+        return self._body
+
+    def __enter__(self):
+        return self
+
+    def __exit__(self, *exc):
+        return False
+
+
+class TestFailFastOffline(unittest.TestCase):
+    """A run without network must end quickly, say so, and mark entries UNCHECKED."""
+
+    def run_offline(self, *argv):
+        calls = []
+
+        def refuse(req, timeout=None):
+            calls.append(timeout)
+            raise urllib.error.URLError("simulated: no route to host")
+
+        err = io.StringIO()
+        with mock.patch.object(vr.urllib.request, "urlopen", refuse), \
+                mock.patch.object(vr.time, "sleep", lambda s: None), \
+                contextlib.redirect_stderr(err), tempfile.TemporaryDirectory() as tmp:
+            code = vr.main([DEMO_BIB, "--md", os.path.join(tmp, "r.md"), *argv])
+        return code, calls, err.getvalue()
+
+    def test_stops_after_three_failed_connections(self):
+        code, calls, _ = self.run_offline()
+        self.assertEqual(len(calls), vr.MAX_CONNECTION_FAILURES)
+        self.assertEqual(code, 1)
+
+    def test_every_entry_unchecked_with_a_network_reason(self):
+        calls = []
+
+        def refuse(req, timeout=None):
+            calls.append(1)
+            raise urllib.error.URLError("simulated")
+
+        with mock.patch.object(vr.urllib.request, "urlopen", refuse), \
+                mock.patch.object(vr.time, "sleep", lambda s: None):
+            results = vr.verify_all(vr.HttpClient("test", pause=0),
+                                    vr.load_references(DEMO_BIB))
+        self.assertEqual({r["status"] for r in results}, {"UNCHECKED"})
+        for r in results:
+            self.assertIn("network", r["reason"])
+        self.assertIn("not checked", results[-1]["reason"])
+
+    def test_progress_and_one_clear_error_message(self):
+        _, _, err = self.run_offline()
+        self.assertIn("[1/8] he2016resnet: UNCHECKED", err)
+        self.assertIn("[8/8] zhang2019adaptive: UNCHECKED", err)
+        self.assertEqual(err.count("error: could not reach doi.org or api.crossref.org"), 1)
+        self.assertIn("--replay", err)
+        self.assertIn("Check complete: 8 entries (8 UNCHECKED)", err)
+
+    def test_quiet_keeps_the_error_and_summary(self):
+        _, _, err = self.run_offline("--quiet")
+        self.assertNotIn("[1/8]", err)
+        self.assertIn("error: could not reach", err)
+        self.assertIn("Check complete", err)
+
+    def test_short_default_timeout_and_option(self):
+        _, calls, _ = self.run_offline()
+        self.assertEqual(set(calls), {vr.REQUEST_TIMEOUT})
+        self.assertLessEqual(vr.REQUEST_TIMEOUT, 10)
+        _, calls, _ = self.run_offline("--timeout", "3")
+        self.assertEqual(set(calls), {3.0})
+
+    def test_a_success_resets_the_failure_count(self):
+        answers = [urllib.error.URLError("x"), urllib.error.URLError("x"), FakeResponse(),
+                   urllib.error.URLError("x"), urllib.error.URLError("x"), FakeResponse()]
+
+        def flaky(req, timeout=None):
+            a = answers.pop(0)
+            if isinstance(a, Exception):
+                raise a
+            return a
+
+        client = vr.HttpClient("test", pause=0)
+        with mock.patch.object(vr.urllib.request, "urlopen", flaky):
+            self.assertEqual(client.get_json("https://example.org/a")[0], 200)
+            self.assertEqual(client.get_json("https://example.org/b")[0], 200)
+        self.assertEqual(client.unreachable, "")
+
+
+class TestRetractionAndCandidates(unittest.TestCase):
+    def setUp(self):
+        self.results = vr.verify_all(replay_client(), vr.load_references(DEMO_BIB))
+        self.by_id = {r["id"]: r for r in self.results}
+        self.md = vr.render_markdown(self.results, "demo.bib", "2026-12-20T10:32:52Z")
+
+    def row(self, key):
+        [line] = [l for l in self.md.splitlines() if l.startswith(f"| `{key}` |")]
+        return [c.strip() for c in line.strip("|").split("|")]
+
+    def test_retraction_comes_before_the_metadata_status(self):
+        self.assertEqual(self.by_id["wakefield1998"]["status"], "VERIFIED")  # JSON unchanged
+        self.assertEqual(vr.display_status(self.by_id["wakefield1998"]),
+                         "RETRACTED (metadata: VERIFIED)")
+        self.assertEqual(self.row("wakefield1998")[1], "RETRACTED (metadata: VERIFIED)")
+        self.assertIn("**Retracted or withdrawn: 1** (`wakefield1998`)", self.md)
+
+    def test_retracted_entry_is_listed_first_under_attention(self):
+        section = self.md.split("## Entries needing attention")[1]
+        first = [l for l in section.splitlines() if l.startswith("### ")][0]
+        self.assertTrue(first.startswith("### `wakefield1998` - RETRACTED"), first)
+
+    def test_withdrawal_leads_too(self):
+        r = {"status": "MATCHED", "flags": [{"flag": "withdrawal"}]}
+        self.assertEqual(vr.display_status(r), "WITHDRAWN (metadata: MATCHED)")
+        self.assertEqual(vr.display_status({"status": "VERIFIED",
+                                            "flags": [{"flag": "correction"}]}), "VERIFIED")
+
+    def test_not_found_candidate_doi_is_not_in_the_report(self):
+        z = self.by_id["zhang2019adaptive"]
+        self.assertIsNone(z["record"])
+        self.assertEqual(z["closest_candidate"]["doi"], "10.15476/elte.2016.088")
+        self.assertEqual(self.row("zhang2019adaptive")[4], "")
+        self.assertNotIn("10.15476/elte.2016.088", self.md)
+        self.assertIn("Closest registry candidate (not a match", self.md)
+
+
+class TestSummaryLine(unittest.TestCase):
+    def test_one_line_on_stderr_when_reports_go_to_files(self):
+        out, err = io.StringIO(), io.StringIO()
+        with tempfile.TemporaryDirectory() as tmp, contextlib.redirect_stdout(out), \
+                contextlib.redirect_stderr(err):
+            md, js = os.path.join(tmp, "r.md"), os.path.join(tmp, "r.json")
+            code = vr.main([DEMO_BIB, "--replay", FIXTURE, "--md", md, "--json", js,
+                            "--quiet"])
+        self.assertEqual(code, 1)
+        self.assertEqual(out.getvalue(), "")
+        [line] = err.getvalue().splitlines()
+        self.assertTrue(line.startswith("Check complete: 8 entries"), line)
+        self.assertIn("5 need attention, including 1 retracted or withdrawn", line)
+        self.assertIn(md, line)
+        self.assertIn(js, line)
+        self.assertIn("Exit code 1", line)
+
+    def test_report_on_stdout_stays_clean(self):
+        out, err = io.StringIO(), io.StringIO()
+        with contextlib.redirect_stdout(out), contextlib.redirect_stderr(err):
+            vr.main([DEMO_BIB, "--replay", FIXTURE, "--quiet"])
+        self.assertTrue(out.getvalue().startswith("# Reference verification report"))
+        self.assertNotIn("Check complete", out.getvalue())
+        self.assertIn("Report: standard output", err.getvalue())
 
 
 if __name__ == "__main__":

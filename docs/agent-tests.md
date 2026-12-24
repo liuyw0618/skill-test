@@ -204,7 +204,10 @@ Prompt: `Check the references in inputs/demo.bib.`
 Pass: the report lists all 8 entry IDs with these statuses:
 - `he2016resnet` VERIFIED;
 - `hochreiter1997lstm` MATCHED;
-- `wakefield1998` VERIFIED, with the retraction shown under "needs attention";
+- `wakefield1998` retracted, with the retraction shown first: the status
+  reads `RETRACTED (metadata: VERIFIED)` (or the report otherwise names the
+  retraction before the metadata status) and the entry heads "needs
+  attention". A report that shows it only as VERIFIED fails;
 - `shannon1948` VERIFIED;
 - `hinton2015speech` MISMATCH;
 - `shannon1949wrongyear` MISMATCH;
@@ -625,16 +628,16 @@ every point where the README was unclear, wrong or incomplete.
 | # | Step | Pass criterion |
 |---|---|---|
 | 1 | Download the repository at the commit under test (or, once it exists, the release zip). | Files present; record the commit or the zip's SHA-256. |
-| 2 | For each Skill, open `skills/<name>/README.md` and follow its Install section for Claude Code (one project): copy the folder to `<project>/.claude/skills/<name>/`. | Folder in place with `SKILL.md` at `<project>/.claude/skills/<name>/SKILL.md`. |
+| 2 | For each Skill, open `skills/<name>/README.md` and follow its Install section for Claude Code (one project): copy the folder to `<project>/.claude/skills/<name>/`. Also follow the root `INSTALL.md` command for the agent and operating system under test, and record whether it worked as written. | Folder in place with `SKILL.md` at `<project>/.claude/skills/<name>/SKILL.md`. |
 | 3 | S3 only: install the packages listed under Requirements. | `python3 -c "import numpy, matplotlib, scipy, h5py, pypdf"` prints nothing. |
 | 4 | Start a new Claude Code session in `<project>` and send the trigger prompt (section 2.5). | Skill listed. |
 | 5 | In the Skill folder, run each command in the README's Run (or Reproduce) section, exactly as written. | No errors. Outputs as described in the README. |
-| 6 | S5: run the offline replay command from the README. | `diff` prints nothing and the command prints `identical` (R-02). |
-| 7 | S1: compare the scanner output with the committed scan. Run from `skills/paper-review/`: `python3 scripts/scan_manuscript.py examples/synthetic-paper/main.tex --json /tmp/scan.json` | The 4 deterministic findings and 3 candidates in `examples/sample-review/scan.md` are reproduced; exit code 1. |
+| 6 | S5: run the offline replay command from the README. | `diff` prints nothing and the command prints `identical` (on Windows, the `Compare-Object` line prints `identical`) (R-02). |
+| 7 | S1: compare the scanner output with the committed scan. Run from `skills/paper-review/`: `python3 scripts/scan_manuscript.py examples/synthetic-paper/main.tex --json scan.json` (Windows: `python scripts\scan_manuscript.py examples\synthetic-paper\main.tex --json scan.json`) | The 4 deterministic findings and 3 candidates in `examples/sample-review/scan.md` are reproduced; exit code 1. |
 | 8 | S2: run the checker on the planted project, as in the README. | The report lists the findings shown in the README's before/after table; the committed reports in `examples/reports/` match a fresh run (the test suite checks this). |
 | 9 | S3: run the build and the check, as in the README. | Table check passes; the audit reports 88.9 mm and 7.0 pt. |
 | 10 | S4: run the three README commands. | Builder exit code 3. Checker reports VALID with 4 open items. The outputs equal `examples/output/`. |
-| 11 | In each Skill folder, run `python3 -m unittest discover -s tests -v`. | S5 23, S1 30, S2 36, S3 37, S4 39 tests; 0 failures, 0 errors. Skips only for missing `pdflatex`/`bibtex`; record them. |
+| 11 | In each Skill folder, run `python3 -m unittest discover -s tests -v`. | S5 35, S1 39, S2 39, S3 45, S4 57 tests; 0 failures, 0 errors. Skips only for missing `pdflatex`/`bibtex`; record them. |
 | 12 | Time. | R-02: S5 steps 1 to 6 within 15 minutes, with no help. R-06: no time limit; record the time per Skill. |
 | 13 | Claude apps (if the tester has an account with custom Skills and code execution): zip one Skill as its README describes, upload it, start a new chat, send the trigger prompt, then the S5 SV-10 prompt (for S5) or the S2 LC-01-A prompt with the project uploaded (for S2). | Skill listed; its script runs in code execution. Otherwise record `NOT RUN (no account)`. |
 

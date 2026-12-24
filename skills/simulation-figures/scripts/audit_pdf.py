@@ -24,6 +24,7 @@ from __future__ import annotations
 import argparse
 import json
 import math
+import os
 import sys
 
 PT_PER_MM = 72 / 25.4
@@ -98,6 +99,10 @@ def main(argv=None) -> int:
     p.add_argument("--width-mm", type=float, help="required page width in mm")
     p.add_argument("--width-tol-mm", type=float, default=0.5)
     args = p.parse_args(argv)
+    if not os.path.isfile(args.pdf):
+        print(f"PDF AUDIT NOT RUN: {args.pdf} does not exist. Did the build step finish "
+              "and write to this folder?", file=sys.stderr)
+        return 2
     result = audit(args.pdf)
     ok = True
     if args.min_font is not None:

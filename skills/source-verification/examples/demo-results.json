@@ -1,5 +1,5 @@
 {
-  "tool_version": "0.1.0",
+  "tool_version": "0.2.0",
   "checked_at": "2026-12-20T10:32:52Z",
   "results": [
     {
@@ -46,7 +46,8 @@
       "evidence": [
         "https://doi.org/api/handles/10.1109/CVPR.2016.90",
         "https://api.crossref.org/works/10.1109/CVPR.2016.90"
-      ]
+      ],
+      "closest_candidate": null
     },
     {
       "id": "hochreiter1997lstm",
@@ -90,7 +91,8 @@
       "evidence": [
         "Crossref query.bibliographic search",
         "https://api.crossref.org/works/10.1162/neco.1997.9.8.1735"
-      ]
+      ],
+      "closest_candidate": null
     },
     {
       "id": "wakefield1998",
@@ -149,7 +151,8 @@
       "evidence": [
         "https://doi.org/api/handles/10.1016/S0140-6736(97)11096-0",
         "https://api.crossref.org/works/10.1016/S0140-6736(97)11096-0"
-      ]
+      ],
+      "closest_candidate": null
     },
     {
       "id": "shannon1948",
@@ -194,7 +197,8 @@
       "evidence": [
         "https://doi.org/api/handles/10.1002/j.1538-7305.1948.tb01338.x",
         "https://api.crossref.org/works/10.1002/j.1538-7305.1948.tb01338.x"
-      ]
+      ],
+      "closest_candidate": null
     },
     {
       "id": "hinton2015speech",
@@ -242,7 +246,8 @@
       "evidence": [
         "https://doi.org/api/handles/10.1038/nature14539",
         "https://api.crossref.org/works/10.1038/nature14539"
-      ]
+      ],
+      "closest_candidate": null
     },
     {
       "id": "shannon1949wrongyear",
@@ -289,7 +294,8 @@
       "evidence": [
         "https://doi.org/api/handles/10.1002/j.1538-7305.1948.tb01338.x",
         "https://api.crossref.org/works/10.1002/j.1538-7305.1948.tb01338.x"
-      ]
+      ],
+      "closest_candidate": null
     },
     {
       "id": "li2021fractional",
@@ -313,7 +319,8 @@
       "suggested_doi": "",
       "evidence": [
         "https://doi.org/api/handles/10.1016/j.jcp.2021.999999"
-      ]
+      ],
+      "closest_candidate": null
     },
     {
       "id": "zhang2019adaptive",
@@ -332,15 +339,7 @@
       },
       "status": "NOT_FOUND",
       "reason": "no Crossref record matched title, first author and year; not proof of fabrication (books, theses, reports and many older works have no DOI) - check the original source",
-      "record": {
-        "source": "crossref (closest candidate, not a match)",
-        "doi": "10.15476/elte.2016.088",
-        "title": "Dynamic models of epidemic spread on adaptive networks",
-        "first_author": "",
-        "years": [],
-        "container": "",
-        "type": "dissertation"
-      },
+      "record": null,
       "comparison": {
         "problems": [
           "title",
@@ -358,7 +357,16 @@
       "suggested_doi": "",
       "evidence": [
         "Crossref query.bibliographic search"
-      ]
+      ],
+      "closest_candidate": {
+        "source": "crossref (closest candidate, not a match)",
+        "doi": "10.15476/elte.2016.088",
+        "title": "Dynamic models of epidemic spread on adaptive networks",
+        "first_author": "",
+        "years": [],
+        "container": "",
+        "type": "dissertation"
+      }
     }
   ]
 }

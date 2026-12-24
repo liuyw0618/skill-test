@@ -45,12 +45,30 @@ def apply_rule(cols: dict, rule: dict | None, id_columns: list[str]):
     return ~hit, log
 
 
+_LATEX_SPECIAL = {
+    "\\": r"\textbackslash{}", "&": r"\&", "%": r"\%", "$": r"\$", "#": r"\#",
+    "_": r"\_", "{": r"\{", "}": r"\}", "~": r"\textasciitilde{}",
+    "^": r"\textasciicircum{}", "<": r"\textless{}", ">": r"\textgreater{}",
+}
+
+
+def latex_escape(text: str) -> str:
+    """Escape plain text for LaTeX text mode, so that words a user typed
+    (e.g. 'error > 1e3 & flag_bad = 1 (5%)') compile and print as typed."""
+    return "".join(_LATEX_SPECIAL.get(ch, ch) for ch in str(text))
+
+
 def caption_note(log: dict, describe_record) -> str:
-    """One sentence for the caption, e.g. 'Two runs were excluded ...'."""
+    """One sentence for the caption, e.g. 'Two runs were excluded ...'.
+
+    The note is LaTeX. The user's rule wording is plain text and is escaped
+    here; describe_record must return LaTeX (it may use math, e.g. '$N=4$'),
+    so it should escape any free text it inserts with latex_escape()."""
     k = log["n_excluded"]
     if k == 0:
         return ""
     words = {1: "One run was", 2: "Two runs were", 3: "Three runs were"}
     lead = words.get(k, f"{k} runs were")
     items = "; ".join(describe_record(r) for r in log["excluded"])
-    return f"{lead} excluded under the stated rule ``{log['rule']['wording']}'': {items}."
+    wording = latex_escape(log["rule"]["wording"])
+    return f"{lead} excluded under the stated rule ``{wording}'': {items}."

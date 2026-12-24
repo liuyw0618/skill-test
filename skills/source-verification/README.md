@@ -18,7 +18,7 @@ installation and reproducing the example.
 | `examples/demo.bib` | Demonstration input: 4 correct real references, 4 altered or invented ones. |
 | `examples/demo-report.md` | Real output of a live run on 2026-12-20. |
 | `examples/demo-results.json` | Same run, machine-readable. |
-| `tests/test_verify_refs.py` | Offline tests (23), including reproduction of the demo. |
+| `tests/test_verify_refs.py` | Offline tests, including reproduction of the demo. |
 | `tests/fixtures/demo-responses.json` | Registry responses recorded during the live run. |
 
 ## Install
@@ -36,6 +36,9 @@ agent loads Skills from.
   sandbox cannot reach `doi.org` and `api.crossref.org`, the Skill falls back
   to manual mode with web tools, or reports every entry as UNCHECKED.
 
+Commands for Codex (`~/.codex/skills/`), Antigravity (`.agents/skills/`)
+and Windows are in [`INSTALL.md`](../../INSTALL.md) at the repository root.
+
 Restart the session after installing. Check that the Skill is available by
 asking: "Check the references in examples/demo.bib."
 
@@ -43,17 +46,17 @@ asking: "Check the references in examples/demo.bib."
 
 From this folder:
 
+macOS, Linux:
+
 ```bash
-# 1. Offline, byte-for-byte reproduction of the committed report
-python3 scripts/verify_refs.py examples/demo.bib \
-  --replay tests/fixtures/demo-responses.json \
-  --checked-at 2026-12-20T10:32:52Z > /tmp/report.md
-diff /tmp/report.md examples/demo-report.md && echo "identical"
+# 1. Offline reproduction of the committed report (no network)
+python3 scripts/verify_refs.py examples/demo.bib --replay tests/fixtures/demo-responses.json --checked-at 2026-12-20T10:32:52Z --md demo-check.md
+diff demo-check.md examples/demo-report.md && echo "identical"
 ```
 
 ```bash
 # 2. Live run against the registries (needs internet access)
-python3 scripts/verify_refs.py examples/demo.bib
+python3 scripts/verify_refs.py examples/demo.bib --md live-report.md
 ```
 
 ```bash
@@ -61,8 +64,37 @@ python3 scripts/verify_refs.py examples/demo.bib
 python3 -m unittest discover -s tests -v
 ```
 
-Expected statuses for the live run: 3 VERIFIED (one of them flagged as
-retracted), 1 MATCHED, 2 MISMATCH, 1 DOI_NOT_FOUND, 1 NOT_FOUND. A live run
+Windows PowerShell:
+
+```powershell
+python scripts\verify_refs.py examples\demo.bib --replay tests\fixtures\demo-responses.json --checked-at 2026-12-20T10:32:52Z --md demo-check.md
+if (Compare-Object (Get-Content demo-check.md) (Get-Content examples\demo-report.md)) { "DIFFERENT" } else { "identical" }
+python scripts\verify_refs.py examples\demo.bib --md live-report.md
+python -m unittest discover -s tests -v
+```
+
+On Windows (PowerShell), write `python` instead of `python3` (`python3`
+is often a Microsoft Store placeholder that exits with code 9009), use `\`
+or `/` in paths, and write reports with the script's own `--md`/`--json`/
+`--out` options rather than `>`, which writes UTF-16 in Windows PowerShell 5.
+
+While it runs, the script prints one progress line per entry to stderr
+(`[3/8] wakefield1998: RETRACTED (metadata: VERIFIED)`) and ends with a
+summary line (`Check complete: 8 entries (...); 5 need attention ... Report:
+demo-check.md ...`). Exit code 1 means at least one entry needs attention;
+it is not a crash.
+
+Without network access, each request gives up after 8 seconds
+(`--timeout`), and after 3 failed connections in a row the script stops
+trying. It prints `error: could not reach doi.org or api.crossref.org ...`
+and marks the remaining entries UNCHECKED. An offline run therefore ends in
+seconds, not minutes.
+
+Expected statuses for the live run: 3 VERIFIED (one of them retracted, shown
+as `RETRACTED (metadata: VERIFIED)`), 1 MATCHED, 2 MISMATCH, 1
+DOI_NOT_FOUND, 1 NOT_FOUND. For the NOT_FOUND entry the report describes
+the closest registry candidate but leaves out its DOI, because that DOI
+belongs to a different work. A live run
 can differ from the committed report if a registry record changes later; the
 date of each run is printed in the report.
 

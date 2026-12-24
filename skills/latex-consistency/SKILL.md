@@ -42,12 +42,16 @@ results (see step 3).
 ### 2. Run the checker
 
 ```bash
-python3 scripts/check_latex.py path/to/main.tex --md /tmp/report.md --json /tmp/report.json
+python3 scripts/check_latex.py path/to/main.tex --md report.md --json report.json
 ```
 
-Python 3.8+, standard library only. The script is read-only and refuses to
-write a report into the project folder. Exit code 0 means no findings, 1
-means findings, 2 means bad input.
+Python 3.8+, standard library only. Write the reports to a working folder
+outside the project: the script is read-only and refuses to write a report
+into the project folder. On Windows, use `python` instead of `python3`
+(in PowerShell, `python3` is often a Microsoft Store placeholder that exits
+with code 9009). Exit code 0 means no findings, 1 means findings, 2 means
+bad input. The last line on stderr is always a one-line summary (counts by
+severity, and where the reports went), even when the reports go to files.
 
 Deterministic rules:
 

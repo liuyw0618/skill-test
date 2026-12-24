@@ -19,7 +19,14 @@ Inputs
                   {"status": "noted", "reply": "<author's reply>"}     (no change claimed)
                   {"status": "planned", "what": ...}                    (not made yet)
   revision.diff optional unified diff from the original to the revised
-                manuscript; used to check that every claimed change is there
+                manuscript; used to check that every claimed change is there.
+                Without it, every change written as made is marked
+                UNVERIFIED (a banner at the top of the letter and an
+                [AUTHOR INPUT NEEDED: UNVERIFIED ...] line in the point), and
+                each counts as an open item.
+
+To start a changes.json, run
+    python3 split_points.py reviews.txt --changes-template changes.json
 
 What the letter says for each point (state in the matrix):
   made          done + confirmed (+ inside the diff, if one is given):
@@ -61,6 +68,10 @@ REFERENCE_REQUEST = re.compile(r"\b(cite|citations?|references?|literature|relat
 OPENING = ("We thank the reviewers for their comments. Each comment is quoted below, "
            "followed by our response. Line numbers refer to the revised manuscript.")
 AUTHOR_FIELDS = ("what", "not_done", "reason", "reply")
+UNVERIFIED = ("UNVERIFIED - no diff was given, so this change was not checked against the "
+              "revised manuscript. Do not send or copy the response below until it is "
+              "verified: build again with --diff (original to revised).")
+UNVERIFIED_OPEN = "unverified (no diff)"
 
 
 def _significant(content: str) -> bool:
@@ -146,6 +157,10 @@ def assess(point, d, changed):
                     "works you choose to cite, if any.")
         return "no decision", [PLACEHOLDER.format(msg)], "no decision", "-"
     status = d.get("status")
+    if not status:
+        return "no decision", [PLACEHOLDER.format(
+            f"no decision is recorded for {pid} (status is empty). Give a decision and "
+            "the response.")], "no decision", "-"
     if status in ("done", "partial"):
         what = (d.get("what") or "").strip()
         loc = loc_lines(d.get("location"))
@@ -169,12 +184,17 @@ def assess(point, d, changed):
                     f"diff changes none of those lines. Check the change and its location: "
                     f"\"{what}\"")], "location not in diff", "NOT in diff")
         lines = [what, "", f"*Location:* {loc_text(d['location'])}."]
+        unverified = changed is None
+        if unverified:
+            lines = [PLACEHOLDER.format(UNVERIFIED), ""] + lines
         if status == "partial":
             nd = (d.get("not_done") or "").strip()
             lines += ["", "*Not changed:* " + (nd if nd else PLACEHOLDER.format(
                 "say what was not changed and why."))]
-            return ("partly made", lines, None if nd else "partial without reason", diff_status)
-        return "made", lines, None, diff_status
+            reasons = ([UNVERIFIED_OPEN] if unverified else []) + \
+                ([] if nd else ["partial without reason"])
+            return ("partly made", lines, "; ".join(reasons) or None, diff_status)
+        return "made", lines, UNVERIFIED_OPEN if unverified else None, diff_status
     if status == "declined":
         reason = (d.get("reason") or "").strip()
         if not reason:
@@ -218,17 +238,35 @@ def build(reviews_path: str, changes: dict, diff_text: str | None = None) -> dic
         left = {n for n in lines if not any(c[0] == f and c[1] <= n <= c[2] for c in claimed)}
         unmentioned += [(f, a, b) for a, b in _runs(left)]
     return {"points": split, "rows": rows, "unknown_ids": unknown,
+            "preamble_text": split_points.preamble_warning(split, _read(reviews_path)),
             "unmentioned_hunks": [{"file": f, "lines": [a, b]} for f, a, b in unmentioned],
             "diff_given": diff_text is not None}
 
 
+def _read(path: str) -> str:
+    with open(path, encoding="utf-8") as fh:
+        return fh.read()
+
+
+def unverified_ids(result: dict) -> list:
+    return [r["id"] for r in result["rows"] if UNVERIFIED_OPEN in (r["open"] or "")]
+
+
 def render_letter(result: dict) -> str:
-    out = ["# Response to reviewers", "", OPENING, ""]
+    out = ["# Response to reviewers", ""]
+    unverified = unverified_ids(result)
+    if unverified:
+        out += ["> **UNVERIFIED DRAFT - NOT READY TO SEND.** " + PLACEHOLDER.format(
+            "no diff was given, so the changes this letter describes as made ("
+            + ", ".join(unverified) + ") were not checked against the revised manuscript. "
+            "Each is marked UNVERIFIED below. Build again with --diff before you copy any "
+            "of this text into a real response."), ""]
+    out += [OPENING, ""]
     reviewer = None
     for r in result["rows"]:
         if r["reviewer"] != reviewer:
             reviewer = r["reviewer"]
-            out += [f"## Reviewer {reviewer}", ""]
+            out += [f"## {split_points.label(reviewer)}", ""]
         out += [f"### {r['id']}", "", f"> {r['point']}", "", "**Response.**", ""]
         out += r["response"] + [""]
     return "\n".join(out)
@@ -254,7 +292,9 @@ def consistency(result: dict) -> dict:
             "change_log_ids_not_in_reviews": result["unknown_ids"],
             "diff_given": result["diff_given"],
             "diff_changes_not_mentioned": result["unmentioned_hunks"],
-            "uncovered_review_lines": result["points"]["uncovered_lines"]}
+            "uncovered_review_lines": result["points"]["uncovered_lines"],
+            "preamble_lines": result["points"].get("preamble_lines", []),
+            "unverified_claims": unverified_ids(result)}
 
 
 def render_consistency(c: dict) -> str:
@@ -267,7 +307,9 @@ def render_consistency(c: dict) -> str:
         out += ["## Open items", ""] + [f"- {o['id']}: {o['reason']}" for o in c["open_items"]] + [""]
     out += ["## Diff", ""]
     if not c["diff_given"]:
-        out += ["No diff given; claimed changes were not checked against the manuscript.", ""]
+        out += ["No diff given; claimed changes were not checked against the manuscript."
+                + (" UNVERIFIED in the letter: " + ", ".join(c["unverified_claims"])
+                   + ". Build again with --diff." if c.get("unverified_claims") else ""), ""]
     elif c["diff_changes_not_mentioned"]:
         out += ["Changes in the diff that no change-log entry mentions (tell the reviewers, or "
                 "check that they are intended). Blank lines and % comment lines are not "
@@ -283,6 +325,12 @@ def render_consistency(c: dict) -> str:
     if c["uncovered_review_lines"]:
         out += ["## Review text not assigned to any point", "",
                 f"- lines {c['uncovered_review_lines']}", ""]
+    if c.get("preamble_lines"):
+        pl = c["preamble_lines"]
+        out += ["## Text before the first heading (not answered)", "",
+                f"- lines {pl[0]}-{pl[-1]} ({len(pl)} non-blank). If this is the editor's or "
+                "associate editor's text, put a line \"Editor\" or \"Associate Editor\" above "
+                "it and build again.", ""]
     return "\n".join(out)
 
 
@@ -320,7 +368,21 @@ def main(argv=None) -> int:
         with open(os.path.join(args.out, name), "w", encoding="utf-8") as fh:
             fh.write(text)
     print(render_consistency(c))
+    if result.get("preamble_text"):
+        print(result["preamble_text"], file=sys.stderr)
+    print(summary_line(c, args.out), file=sys.stderr)
     return 3 if c["open_items"] else 0
+
+
+def summary_line(c: dict, out_dir: str) -> str:
+    n = len(c["open_items"])
+    line = (f"Build complete: {c['points']} points, {n} open item(s)"
+            + (f" ({len(c['unverified_claims'])} UNVERIFIED: no diff)"
+               if c.get("unverified_claims") else "")
+            + f". Letter, matrix and consistency report written to {out_dir}.")
+    if n:
+        line += " Exit code 3 = letter written but NOT ready to send (see consistency.md)."
+    return line
 
 
 if __name__ == "__main__":

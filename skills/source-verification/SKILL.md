@@ -62,11 +62,23 @@ From this Skill's folder:
 python3 scripts/verify_refs.py path/to/refs.bib --md report.md --json report.json
 ```
 
+On Windows, use `python` instead of `python3` (in PowerShell, `python3` is
+often a placeholder that opens the Microsoft Store and exits with code
+9009).
+
 - Requires Python 3.8+ and outbound HTTPS to `doi.org` and `api.crossref.org`.
   Standard library only; nothing to install.
 - `--mailto you@example.org` (or `CROSSREF_MAILTO`) adds a contact address to
   requests, as Crossref asks of heavy users. Only add it if the user supplies
   an address and agrees; never guess one.
+- Progress is printed to stderr, one line per entry (`[3/8] key: STATUS`),
+  and the run ends with one summary line: the counts, how many entries need
+  attention, and where the report was written. `--quiet` drops the
+  per-entry lines.
+- Each request waits at most 8 seconds (`--timeout` changes this). After 3
+  failed connections in a row the script stops trying, prints
+  `error: could not reach doi.org or api.crossref.org ...` once, and marks
+  every remaining entry UNCHECKED, so an offline run ends in seconds.
 - Exit code 0 means every entry is VERIFIED or MATCHED with no retraction
   notice; 1 means at least one entry needs attention; 2 means bad input.
 
@@ -112,6 +124,16 @@ judged, because abbreviations vary.
 
 Flags are independent of status: an entry can be VERIFIED and retracted.
 Always surface a retraction, withdrawal or expression of concern prominently.
+The script's Markdown report puts the retraction first: the status column
+reads `RETRACTED (metadata: VERIFIED)` (or `WITHDRAWN (...)`), the summary
+names retracted entries above the counts, and they head the list of entries
+needing attention. In the JSON, `status` keeps the metadata status and the
+notice is in `flags`.
+
+For a NOT_FOUND entry the script may show the closest registry candidate.
+It is a different work: never present its DOI as the DOI of the cited
+reference. The report leaves the candidate's DOI out on purpose; in the
+JSON it is under `closest_candidate`, not `record`.
 
 ### 5. Follow up on entries that need attention (bounded)
 

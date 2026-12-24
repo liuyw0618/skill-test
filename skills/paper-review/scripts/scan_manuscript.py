@@ -31,6 +31,9 @@ Comments are ignored. `\\input` and `\\include` are followed if the files
 exist; missing files are listed, because the checks above may then report
 something that the missing file would have resolved.
 
+A one-line summary goes to stderr in every case: how many deterministic
+findings and candidates there are, and where the reports were written.
+
 Exit codes: 0 = no deterministic findings; 1 = deterministic findings;
 2 = usage or input error.
 """
@@ -292,7 +295,20 @@ def main(argv=None) -> int:
             fh.write(md)
     else:
         sys.stdout.write(md)
+    print(summary_line(report, args.md, args.json), file=sys.stderr)
     return 1 if any(f["kind"] == "deterministic" for f in report["findings"]) else 0
+
+
+def summary_line(report: dict, md_path, json_path) -> str:
+    det = sum(1 for f in report["findings"] if f["kind"] == "deterministic")
+    cand = len(report["findings"]) - det
+    where = "; ".join(x for x in (f"Markdown: {md_path}" if md_path else "Markdown: standard output",
+                                  f"JSON: {json_path}" if json_path else "") if x)
+    line = (f"Scan complete: {det} deterministic finding(s), {cand} candidate(s) for the "
+            f"reviewer to judge. {where}.")
+    if det:
+        line += " Exit code 1 = deterministic findings to report or dismiss (not an error)."
+    return line
 
 
 if __name__ == "__main__":

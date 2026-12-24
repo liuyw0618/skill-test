@@ -15,3 +15,7 @@
 Changes in the diff that no change-log entry mentions (tell the reviewers, or check that they are intended). Blank lines and % comment lines are not counted:
 
 - revised.tex, lines 99-101
+
+## Text before the first heading (not answered)
+
+- lines 1-3 (3 non-blank). If this is the editor's or associate editor's text, put a line "Editor" or "Associate Editor" above it and build again.

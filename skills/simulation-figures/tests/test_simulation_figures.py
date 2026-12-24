@@ -8,6 +8,8 @@ Needs NumPy, Matplotlib, SciPy, h5py and pypdf. The LaTeX compile test runs
 only if `pdflatex` is on PATH (it is reported as skipped otherwise).
 """
 
+import contextlib
+import io
 import json
 import os
 import re
@@ -319,6 +321,47 @@ class TestExclusions(unittest.TestCase):
         self.assertIn("Drop bad runs", note)
         self.assertIn("One run was excluded", note)
 
+    SPECIAL_WORDING = "Exclude runs with error > 1e3 & is_bad = 1 (top 5% #2, ~x^2) {a} <b> \\"
+
+    def special_note(self):
+        rule = {"column": "status", "op": "==", "value": "bad", "stated_by": "user",
+                "wording": self.SPECIAL_WORDING}
+        _, log = exclusions.apply_rule(self.cols, rule, ["id"])
+        return exclusions.caption_note(log, lambda r: r["id"])
+
+    def test_rule_wording_is_escaped_for_latex(self):
+        note = self.special_note()
+        for raw, escaped in [("&", r"\&"), ("%", r"\%"), ("_", r"\_"), ("#", r"\#"),
+                             (">", r"\textgreater{}"), ("<", r"\textless{}"),
+                             ("{a}", r"\{a\}"), ("~", r"\textasciitilde{}"),
+                             ("^", r"\textasciicircum{}"), ("\\", r"\textbackslash{}")]:
+            self.assertIn(escaped, note, raw)
+        unescaped = re.sub(r"\\(?:[&%_#{}]|text\w+\{\})", "", note)
+        for ch in "&%_#<>~^":
+            self.assertNotIn(ch, unescaped, ch)
+
+    def test_latex_escape_leaves_plain_text_alone(self):
+        self.assertEqual(exclusions.latex_escape("status = diverged (RK4)"),
+                         "status = diverged (RK4)")
+
+    @unittest.skipUnless(shutil.which("pdflatex"), "pdflatex not installed")
+    def test_escaped_note_compiles_and_prints_as_typed(self):
+        doc = ("\\documentclass{article}\\usepackage[T1]{fontenc}\\begin{document}\n"
+               "\\begin{figure}\\caption{" + self.special_note() + "}\\end{figure}\n"
+               "\\end{document}\n")
+        with tempfile.TemporaryDirectory() as tmp:
+            with open(os.path.join(tmp, "note.tex"), "w") as fh:
+                fh.write(doc)
+            r = subprocess.run(["pdflatex", "-interaction=nonstopmode", "-halt-on-error",
+                                "note.tex"], cwd=tmp, capture_output=True, text=True,
+                               timeout=120)
+            self.assertEqual(r.returncode, 0, r.stdout[-2000:])
+            if shutil.which("pdftotext"):
+                subprocess.run(["pdftotext", "note.pdf", "note.txt"], cwd=tmp, check=True)
+                with open(os.path.join(tmp, "note.txt")) as fh:
+                    text = " ".join(fh.read().split())
+                self.assertIn("error > 1e3 & is_bad = 1 (top 5% #2", text)
+
 
 class TestBuildOutputs(unittest.TestCase):
     @classmethod
@@ -398,6 +441,87 @@ class TestBeforeSample(unittest.TestCase):
         self.assertNotIn("\\toprule", tex)
         self.assertEqual(len(re.findall(r"\\\\$", tex, re.M)), 25)
 
+
+class TestFreshOutputChecks(unittest.TestCase):
+    """New-user acceptance: the checks read freshly generated files, handle
+    PowerShell's UTF-16 output, and refuse to pass on files that are missing."""
+
+    @classmethod
+    def setUpClass(cls):
+        cls.tmp = tempfile.mkdtemp()
+        cls.out = os.path.join(cls.tmp, "check-v73")
+        with contextlib.redirect_stdout(io.StringIO()):
+            cls.build_code = build.main(["--source", os.path.join(DATA, "source_v73.mat"),
+                                         "--out", cls.out])
+        with contextlib.redirect_stderr(io.StringIO()):
+            cls.recompute_code = recompute.main([os.path.join(DATA, "source.npz"), "--out",
+                                                 os.path.join(cls.out, "recomputed.json")])
+            cls.recompute_new_folder = recompute.main([os.path.join(DATA, "source.npz"), "--out",
+                                                       os.path.join(cls.tmp, "new", "r.json")])
+
+    @classmethod
+    def tearDownClass(cls):
+        shutil.rmtree(cls.tmp)
+
+    def quiet(self, fn, argv):
+        with contextlib.redirect_stdout(io.StringIO()) as out, \
+                contextlib.redirect_stderr(io.StringIO()) as err:
+            code = fn(argv)
+        return code, out.getvalue() + err.getvalue()
+
+    def test_readme_chain_passes_on_fresh_output(self):
+        self.assertEqual((self.build_code, self.recompute_code, self.recompute_new_folder),
+                         (0, 0, 0))
+        code, text = self.quiet(tt.main, ["check", os.path.join(self.out, "table.tex"),
+                                          os.path.join(self.out, "table_values.json"),
+                                          "--recomputed", os.path.join(self.out, "recomputed.json")])
+        self.assertEqual(code, 0, text)
+        self.assertIn("independent recomputation", text)
+        code, text = self.quiet(audit_pdf.main, [os.path.join(self.out, "figure.pdf"),
+                                                 "--width-mm", "88.9", "--min-font", "7"])
+        self.assertEqual(code, 0, text)
+
+    def test_missing_outputs_do_not_pass(self):
+        empty = os.path.join(self.tmp, "empty")
+        os.makedirs(empty, exist_ok=True)
+        code, text = self.quiet(tt.main, ["check", os.path.join(empty, "table.tex"),
+                                          os.path.join(empty, "table_values.json")])
+        self.assertEqual(code, 2)
+        self.assertIn("TABLE CHECK NOT RUN", text)
+        self.assertNotIn("PASSED", text)
+        code, text = self.quiet(audit_pdf.main, [os.path.join(empty, "figure.pdf")])
+        self.assertEqual(code, 2)
+        self.assertIn("PDF AUDIT NOT RUN", text)
+
+    def test_utf16_recomputed_json_is_read(self):
+        with open(os.path.join(self.out, "recomputed.json"), encoding="utf-8") as fh:
+            values = json.load(fh)
+        path = os.path.join(self.tmp, "recomputed-utf16.json")
+        with open(path, "w", encoding="utf-16") as fh:   # what PowerShell 5 `>` writes
+            json.dump(values, fh)
+        self.assertEqual(tt.load_json(path), values)
+        self.assertEqual(tt.check(os.path.join(self.out, "table.tex"),
+                                  os.path.join(self.out, "table_values.json"), path), [])
+
+    def test_unreadable_json_gives_a_clear_error(self):
+        path = os.path.join(self.tmp, "bad.json")
+        with open(path, "wb") as fh:
+            fh.write(b"\xfa\xfb not json")
+        with self.assertRaises(ValueError):
+            tt.load_json(path)
+
+    def test_readme_checks_read_the_fresh_output_folder(self):
+        with open(os.path.join(SKILL, "README.md"), encoding="utf-8") as fh:
+            readme = fh.read()
+        run = readme.split("## Run", 1)[1].split("\n## ", 1)[0]
+        checks = [l for l in run.splitlines()
+                  if "table_tools.py check" in l or "audit_pdf.py" in l]
+        self.assertGreaterEqual(len(checks), 4)   # bash and PowerShell
+        for line in checks:
+            self.assertIn("$OUT", line, line)
+            self.assertNotIn("after", line, line)
+        self.assertNotIn("/tmp", run)
+        self.assertNotIn("> ", "\n".join(l for l in run.splitlines() if "recompute.py" in l))
 
 @unittest.skipUnless(shutil.which("pdflatex"), "pdflatex not installed")
 class TestLatexCompile(unittest.TestCase):

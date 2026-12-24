@@ -1,0 +1,4 @@
+# Scratch outputs from the README commands and Python caches
+out/
+__pycache__/
+*.pyc

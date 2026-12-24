@@ -16,12 +16,13 @@ not been done.
 |---|---|
 | `SKILL.md` | Instructions the agent follows. |
 | `LICENSE` | MIT licence for this Skill. |
-| `scripts/split_points.py` | Splits reviewer reports into points (`R1.0`, `R1.1`, ...) and checks that all text is covered. Read-only, standard library. |
+| `scripts/split_points.py` | Splits reviewer reports into points (`E.1`, `AE.0`, `R1.0`, `R1.1`, ...), checks that all text is covered and warns about text before the first heading. With `--changes-template FILE`, writes a `changes.json` skeleton. Standard library. |
 | `scripts/build_response.py` | Builds the response matrix, letter draft and consistency report from the reviews, the change log and an optional diff. Standard library; writes only to `--out`. |
 | `scripts/check_response.py` | Checks a letter (generated or edited) against the reviews and the change log. Read-only, standard library. |
 | `examples/synthetic-revision/` | **Synthetic** inputs: `reviews.txt` (2 reviewers, 11 points), `original.tex` and `revised.tex` (the S1 synthetic manuscript before and after revision), `revision.diff`, and the author's change log `changes.json` with planted problems. |
 | `examples/output/` | What `build_response.py` produces from those inputs: `points.json`, `matrix.md`, `letter.md`, `consistency.md`, `consistency.json`. |
-| `tests/test_reviewer_response.py` | Offline tests (39). |
+| `examples/changes-template.json` | The `--changes-template` output for the example reviews: one empty decision per point and a field guide. |
+| `tests/test_reviewer_response.py` | Offline tests. |
 
 No fixture is a real review, manuscript or change log.
 
@@ -40,6 +41,9 @@ agent loads Skills from.
 
 Requirements: Python 3.8 or later; the scripts use the standard library
 only.
+
+Commands for Codex (`~/.codex/skills/`), Antigravity (`.agents/skills/`)
+and Windows are in [`INSTALL.md`](../../INSTALL.md) at the repository root.
 
 Restart the session after installing. Check that the Skill is available
 by asking the agent which Skills it has; `reviewer-response` should be listed.
@@ -102,16 +106,55 @@ python3 scripts/split_points.py examples/synthetic-revision/reviews.txt
 ```
 
 ```bash
-python3 scripts/build_response.py examples/synthetic-revision/reviews.txt examples/synthetic-revision/changes.json --diff examples/synthetic-revision/revision.diff --out /tmp/response
+python3 scripts/build_response.py examples/synthetic-revision/reviews.txt examples/synthetic-revision/changes.json --diff examples/synthetic-revision/revision.diff --out out/response
 ```
 
 ```bash
-python3 scripts/check_response.py /tmp/response/letter.md examples/synthetic-revision/reviews.txt examples/synthetic-revision/changes.json --diff examples/synthetic-revision/revision.diff
+python3 scripts/check_response.py out/response/letter.md examples/synthetic-revision/reviews.txt examples/synthetic-revision/changes.json --diff examples/synthetic-revision/revision.diff
+```
+
+```bash
+# Start your own change log: one empty entry per point, with a field guide
+python3 scripts/split_points.py examples/synthetic-revision/reviews.txt --changes-template out/changes.json
 ```
 
 ```bash
 python3 -m unittest discover -s tests -v
 ```
+
+Windows PowerShell:
+
+```powershell
+python scripts\split_points.py examples\synthetic-revision\reviews.txt
+python scripts\build_response.py examples\synthetic-revision\reviews.txt examples\synthetic-revision\changes.json --diff examples\synthetic-revision\revision.diff --out out\response
+python scripts\check_response.py out\response\letter.md examples\synthetic-revision\reviews.txt examples\synthetic-revision\changes.json --diff examples\synthetic-revision\revision.diff
+python -m unittest discover -s tests -v
+```
+
+On Windows (PowerShell), write `python` instead of `python3` (`python3`
+is often a Microsoft Store placeholder that exits with code 9009), use `\`
+or `/` in paths, and write reports with the script's own `--md`/`--json`/
+`--out` options rather than `>`, which writes UTF-16 in Windows PowerShell 5.
+
+To make the diff of your own revision on any system with Git:
+`git diff --no-index original.tex revised.tex > revision.diff` (bash). In
+PowerShell use `git diff --no-index original.tex revised.tex | Out-File
+-Encoding utf8 revision.diff`.
+
+What to expect:
+
+- `split_points.py` prints a WARNING for text before the first heading. In
+  the example, that is the three-line "SYNTHETIC REVIEWER REPORTS" header.
+  Editor or associate editor comments need a line `Editor` or `Associate
+  Editor` above them; they then become points `E.1` or `AE.1`.
+- `build_response.py` exits with code 3: the letter is written but has open
+  items, so it is NOT ready to send. Its last line says how many.
+- If you leave out `--diff`, every change written as made is marked
+  UNVERIFIED in the letter (a banner at the top and a mark in each point),
+  and `check_response.py` lists them as unverified claims.
+- `examples/changes-template.json` shows the template for the example
+  reviews. The field-by-field explanation is in [`SKILL.md`](SKILL.md)
+  under "Collect the inputs".
 
 ## Licence
 

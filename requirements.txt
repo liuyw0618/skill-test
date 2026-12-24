@@ -1,0 +1,14 @@
+# Python packages for the simulation-figures (S3) Skill. The other four
+# Skills use the Python standard library only and need nothing from here.
+#
+#   python3 -m pip install -r requirements.txt      (macOS, Linux)
+#   python -m pip install -r requirements.txt       (Windows)
+#
+# CI tests with Python 3.13, numpy 2.5.3 and matplotlib 3.11.2 (see
+# .github/workflows/offline-skills.yml). PDF bytes differ between
+# Matplotlib versions; measured sizes and table values do not.
+numpy
+matplotlib
+scipy
+h5py
+pypdf
