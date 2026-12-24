@@ -7,14 +7,6 @@
 
 Martin makes the final decisions on product direction and publication. Muse coordinates the four AI collaborators, resolves conflicts, reviews deliverables, and maintains the validation ledger.
 
-## Language rule
-
-- Instructions to Claude must be written entirely in English.
-- Instructions to ChatGPT/Codex, Gemini, and Grok may be written in English.
-- **Every material uploaded to this GitHub repository must be in English**, including README files, Skills, documentation, examples, landing-page copy, research notes, launch drafts, test notes, commit messages, and pull-request descriptions.
-- Chinese-language sources may be cited by link, but repository notes about them must be English summaries.
-- Chinese launch copy may be drafted in chat, but it must not be committed to this repository.
-
 ## Objective
 
 Build a Research and Mathematical Modelling Agent Skills Pack that researchers actually install and use, and learn from real use whether it deserves further investment.
@@ -47,7 +39,14 @@ Claude works only in the GitHub repository, never in a local folder.
 
 ## Current phase: agent and install tests
 
-The Skills are written and CI-green. The agent and install tests with three agent families are done, on the bundled examples only:
+The Skills are written and CI-green. The three-family agent and install tests are done on the bundled examples (results below); real-manuscript and Windows PowerShell runs are still NOT RUN. Before any relaunch post:
+
+1. Codex, Gemini, and Grok each install the five Skills as a new user, following only the README/INSTALL documentation, then invoke each Skill in a fresh session on its bundled example. (Done.)
+2. Each reports only: what installed, what ran, where a new user gets stuck. No code changes in the test round.
+3. Installation or documentation problems found are fixed first; no new features.
+4. Only after all three families can install and run the Skills does Martin relaunch on X and Xiaohongshu as free and open source.
+
+Results of step 1:
 
 | Agent | Result |
 |---|---|
@@ -63,17 +62,27 @@ Still NOT RUN:
 ## Git workflow
 
 - Each collaborator works on a separate English-named branch and opens a pull request.
-- Do not commit directly to `main`.
+- Do not commit directly to `main`. Martin merges.
 - Do not overwrite another collaborator's files.
 - If requirements conflict, stop and ask Muse to decide; Martin has final authority.
 - Every commit message and pull-request description must be in English.
-- Report the branch name, pull-request link, changed files, and test or evidence summary when finished.
+- Report the branch name, pull-request link, changed files, and test or evidence summary when finished. State NOT RUN items plainly; never report a test that was not run.
+
+## Schedule from 2026-12-22
+
+- **2026-12-22:** All-free rewrite merged (PR #7). Three-family agent/install test instructions prepared.
+- **2026-12-23:** Codex, Gemini, and Grok run the agent/install tests; fix installation problems they surface.
+- **2026-12-24:** Relaunch the complete pack on X (English post) and Xiaohongshu as free and open source, with a real demonstration, after Martin approves the posts.
+- **2026-12-25:** Answer comments and issues; fix documentation. No new features.
+- **2026-12-26:** Review stars, saves, installs, and feedback; choose the next distribution channel.
+- **2026-12-27:** One-week review against the success measures above; Martin decides the next direction.
 
 ## Acceptance standard
 
 - Repository materials are entirely in English.
-- A new user can install the Skills from the documentation and reproduce the examples.
+- A new user can install each Skill from the documentation and reproduce its example.
 - Demonstration inputs and outputs are real, not schematic results presented as evidence.
+- Every Skill is MIT licensed, and no price, payment, or pre-order wording appears outside the D16 decision record.
 - No ghostwriting, AI-detection evasion, fabricated references, or acceptance guarantees.
-- User and competitor claims include sources.
-- The project does not displace Martin's graduation-paper work.
+- Revenue, user, and competitor claims include sources.
+- The experiment does not displace Martin's graduation-paper work.
